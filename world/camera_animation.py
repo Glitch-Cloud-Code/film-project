@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import build_tavern as bt
+import osrs_style as S
 
 OUT_DIR = os.path.join(HERE, "flythrough")
 VIDEO_PATH = os.path.join(OUT_DIR, "tavern_flythrough.mp4")
@@ -141,6 +142,7 @@ def render_video(scene, cam):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
+    S.reset_materials()
 
     bt.build_shell()
     bt.build_slab()

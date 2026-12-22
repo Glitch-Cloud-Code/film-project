@@ -16,6 +16,8 @@ greensolve/data/test_footage/run_*/frames/
 greensolve/data/synthetic/run_*/frames/
 # - world marker test renders (regenerable with world/marker_test_render.py)
 world/markertest/frames/
+# - world flythrough test renders (regenerable with world/flythrough_solve_render.py)
+world/flythroughtest/frames/
 # - CorridorKey intermediate renders (EXRs and the local GPU settings)
 greensolve/data/demo/corridorkey_out/
 greensolve/data/test_footage/run_*/corridorkey_out/

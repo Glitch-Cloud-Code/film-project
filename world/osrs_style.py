@@ -38,6 +38,16 @@ BOTTLE_TINTS = ("bottle_green", "bottle_brown", "bottle_amber", "bottle_blue")
 _materials = {}
 
 
+def reset_materials():
+    """Clear the material cache after a factory reset.
+
+    read_factory_settings purges datablocks, so cached references raise
+    ReferenceError on first use. Every entry point that resets the scene
+    must call this before building.
+    """
+    _materials.clear()
+
+
 def material(colour):
     """Return the shared flat material for a palette colour name."""
     mat = _materials.get(colour)
@@ -57,9 +67,8 @@ def emission_material(colour, strength=6.0):
     """Return a glowing material for fire, lanterns and lamps.
 
     The cache key includes the strength, so two strengths for one colour
-    stay separate. Note: _materials survives read_factory_settings; a
-    fresh build in the same Blender session reuses cached datablocks,
-    which Blender resolves correctly, so no reset is needed.
+    stay separate. read_factory_settings purges datablocks, so call
+    reset_materials() after a scene reset in the same Blender session.
     """
     name = f"{colour}_glow_{strength}"
     mat = _materials.get(name)

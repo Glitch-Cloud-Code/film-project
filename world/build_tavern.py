@@ -173,7 +173,7 @@ def build_hearth():
     S.box("hearth_fire", (3.12, 0.0, 0.55), (0.06, 0.6, 0.45), "fire",
           glow=True, glow_strength=3.0)
     for dy in (-0.18, 0.18):
-        S.cylinder(f"hearth_log_{dy}", (3.05, dy, 0.3), 0.07, 0.55,
+        S.cylinder(f"hearth_log_{dy}", (3.05, dy, 0.07), 0.07, 0.55,
                    "wood_dark", rotation=(math.pi / 2, 0.0, 0.0),
                    vertices=6)
     # Mantel above the opening.
@@ -239,7 +239,7 @@ def build_bar():
     S.box("bar_return_top", (-3.6, -1.15, 3.87), (0.78, 1.78, 0.06),
           "wood_light")
     # Back bar carcass.
-    S.box("backbar_back", (-1.4, -2.86, 3.93), (3.8, 0.07, 2.14),
+    S.box("backbar_back", (-1.4, -2.76, 3.93), (3.8, 0.07, 2.14),
           "wood_dark")
     S.box("backbar_side_w", (-3.27, -2.72, 3.93), (0.07, 0.32, 2.14),
           "wood_dark")
@@ -402,7 +402,6 @@ def add_lights(scene):
     aim(sun, (0.0, 0.0, 2.0))
 
     world = bpy.data.worlds.new("tavern_world")
-    world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     if bg is not None:
         bg.inputs["Color"].default_value = (0.09, 0.09, 0.12, 1.0)
@@ -478,6 +477,7 @@ def render_previews(scene, cameras):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
+    S.reset_materials()
 
     build_shell()
     build_slab()

@@ -340,6 +340,22 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
    gap. Blender 5.2 notes: image_settings.media_type must be VIDEO
    before file_format FFMPEG, and action fcurves live in layer strips.
 
+8. Second building: world/build_smithy.py builds an OSRS-style smithy
+   west of the tavern (open-front shed, forge with recessed fire pit,
+   anvil, quench barrel) and renders two preview stills. Review fixes:
+   roof seated on the frame, fire recessed into a stone rim, and the
+   deprecated World.use_nodes line removed from both builders.
+
+9. Flythrough solver test: world/flythrough_solve_render.py renders
+   twenty frames along the walk with ground tags 21 and 22 added;
+   greensolve/tests/test_flythrough_solve.py solves 70% of frames at
+   89.6 mm and 0.81 deg, skipping frames whose nearest tag is beyond
+   5 m (too small on screen for a stable PnP). Review fixes: smithy
+   roof and walls seated on the frame, forge and props grounded,
+   hearth logs on the floor, back-bar panel moved into view, and
+   osrs_style.reset_materials() so two builds in one Blender session
+   do not reuse purged material datablocks.
+
 ## Saved memories
 
 Cross-session memories already hold the X-drive preference, the Blender

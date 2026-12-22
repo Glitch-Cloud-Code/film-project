@@ -54,6 +54,7 @@ FACING_AXES = {
     "+Y": ((-1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
     "+X": ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0)),
     "-X": ((0.0, -1.0, 0.0), (0.0, 0.0, 1.0), (-1.0, 0.0, 0.0)),
+    "-Y": ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)),
 }
 
 CAM_HEIGHT_M = 4.5
@@ -180,6 +181,7 @@ def render_frames(scene):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
+    S.reset_materials()
 
     bt.build_shell()
     bt.build_slab()

@@ -69,8 +69,8 @@ and targets, millimetres) and `markertest/layout.json` (tag corners in
 millimetres, order TL TR BR BL as seen from the room).
 
 `greensolve/tests/test_world_solve.py` solves those frames against the
-ground truth and checks the pose chain end to end. Current result: 10 of
-12 frames solved, 34.6 mm mean position error, 0.58 deg mean rotation
+ground truth and checks the pose chain end to end. Current result: 9 of
+12 frames solved, 33.4 mm mean position error, 0.58 deg mean rotation
 error. Note: the tavern world is Z-up, so the test passes
 `up=(0, 0, 1)` to `camera_pose`.
 
@@ -89,6 +89,23 @@ the walking camera passes through the gap without clipping a panel.
 
 `probe_waypoints.py` renders one still per waypoint for composition
 checks before a full render.
+
+`flythrough_solve_render.py` renders twenty frames along that same walk
+with tag plates on the ground and first-floor walls (ids 21 and 22 are
+extra ground tags), and `greensolve/tests/test_flythrough_solve.py`
+solves them: 70% of frames solved, 89.6 mm and 0.81 deg on the frames
+whose nearest tag is within 5 m; farther tags are too small on screen
+for a stable PnP and are reported but skipped.
+
+## Smithy
+
+`build_smithy.py` builds the second building, an OSRS-style smithy west
+of the tavern (footprint x -10.8..-7.2, y 0.6..3.4, metres, Z up): an
+open-front shed on a stone pad with a forge and bellows, an anvil on a
+stump and a quench barrel. It renders as its own preview scene with two
+cameras (`cam_smithy`, `cam_forge`) into `world/smithy/renders/`. The
+ground plane is local to the preview; place both buildings together by
+importing both builders in one scene.
 
 ## Lighting notes
 

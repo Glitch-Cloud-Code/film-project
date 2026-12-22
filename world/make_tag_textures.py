@@ -1,8 +1,8 @@
-"""Write the AprilTag plate PNGs used by the world marker test.
+"""Write the AprilTag plate PNGs used by the world marker tests.
 
 Each plate is a 512 px white square carrying one AprilTag 36h11 bitmap
-at 240 mm of a 300 mm plate, so the quiet zone is printed. The Blender
-script loads these images onto tag planes in the tavern world.
+at 320 mm of a 400 mm plate, so the quiet zone is printed. The Blender
+scripts load these images onto tag planes in the tavern world.
 
 Run: python make_tag_textures.py
 """
@@ -15,7 +15,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAG_DIR = os.path.join(HERE, "markertest", "tags")
 
-TAG_IDS = (11, 12, 13, 14, 15, 16, 17)
+TAG_IDS = (11, 12, 13, 14, 15, 16, 21, 22)
 PLATE_PX = 512
 # 240 mm tag on a 300 mm plate: the bitmap occupies 80 percent.
 TAG_PX = int(PLATE_PX * 0.8)
