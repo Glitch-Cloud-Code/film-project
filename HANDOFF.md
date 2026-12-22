@@ -307,31 +307,19 @@ visually and numerically.
    .gitignore excludes corridorkey_out directories (EXR frames and the
    local GPU settings.json). HANDOFF.md carries the living state.
 
-Known symptoms from the user's screenshot, not fixed by request:
-- In the solid viewport the person renders as a spiked star with spheres
-  at the spike tips. The N-panel object "Person" shows location
-  (-2.49, 0.97, 0) and scale about 0.56.
-- In the shaded viewport the keyed card figure looks thin and sits near
-  the drum, which may be correct card placement or a card size problem.
+Resolved symptom from the user's screenshot (fixed in add_person):
+- The spiked star in the solid viewport was the person rig, not the
+  meshes: 16 empty end-bone nodes at the source file's internal unit
+  scale (up to 20 m from the origin), plus the armature bone display,
+  which keeps those units. Probe measurements before the fix:
+  vanguard_Mesh world size (0.77, 0.86, 1.75) m was already correct,
+  person_rig scale 0.0101, empties scattered out to 20 m.
+- Fix: add_person removes every empty under the rig recursively and
+  hides the armature in the viewport. The armature modifier keeps
+  deforming the meshes, and the meshes stay at 1.75 m.
 
-Hypotheses for a fresh context to test, in order:
-1. The add_person scale step multiplies the armature object scale.
-   Skinned meshes and bone display may not follow uniformly. Test scaling
-   through a parent empty above the armature instead.
-2. The star may be armature bone display or stray GLB meshes. The
-   Icosphere removal matched an exact name and may have missed objects;
-   an earlier probe showed mixamorig empties at odd local positions.
-3. The Person location in the N-panel does not match the intended
-   (0.2, 0.6). Check which object carries the name Person and what the
-   GLB origin was before the offset.
-4. The card shows premultiplied CorridorKey alpha on a Principled
-   material; verify the blend and the card size and placement.
-
-Investigation pointers:
-- Open the saved blend headless and print every object name, parent,
-  scale and matrix_world. Identify which object draws the star.
-- Render the person alone with and without the scale step.
-- Render the card alone with an emission material to confirm placement.
-- Do not trust earlier "verified" claims about the person: the headless
-  check renders passed, but the interactive solid viewport shows the
-  person rig wrong.
+Still open:
+- The card shows premultiplied CorridorKey alpha on a Principled
+  material; verify the blend and the card size and placement. The card
+  sits behind the drum prop, so the keyed figure can look like it
+  stands on the drum.

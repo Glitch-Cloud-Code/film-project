@@ -356,6 +356,19 @@ def add_person(scene):
     # runs and away from any keyframe edits on other objects.
     if arm.animation_data is not None:
         arm.animation_data.action = None
+    # The importer leaves empty end-bone nodes behind. They sit at the
+    # source file's internal unit scale and read as spikes far outside
+    # the room. A static person needs none of them.
+    def remove_empties(parent):
+        for child in list(parent.children):
+            if child.type == "EMPTY":
+                remove_empties(child)
+                bpy.data.objects.remove(child, do_unlink=True)
+    remove_empties(arm)
+    # The bone display keeps the source units, so it does not match the
+    # skinned mesh. Hide the armature in the viewport; the armature
+    # modifier keeps deforming the meshes regardless.
+    arm.hide_set(True)
     skin = [o for o in bpy.data.objects
             if o.type == "MESH" and o.parent is arm]
     lo, hi = 1e9, -1e9
