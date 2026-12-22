@@ -14,6 +14,13 @@ import numpy as np
 from .detection import MarkerDetector
 from .solve import camera_center, solve_frame
 
+# Continuity budget in millimetres. A chained solve refines the previous
+# accepted pose; if it lands further than this from the previous camera
+# centre it flipped to the other branch of the pose ambiguity (coplanar
+# tags admit two poses with equal reprojection), and the independent
+# result is kept instead.
+CHAIN_MAX_JUMP_MM = 4000.0
+
 
 def solve_sequence(frames, layout, intrinsics, family="apriltag",
                    chain=True, max_center_step_mm=None):
@@ -22,10 +29,15 @@ def solve_sequence(frames, layout, intrinsics, family="apriltag",
     Pass 1 solves each frame independently. Pass 2 re-solves each frame
     from the previous frame's accepted pose as an initial guess and keeps
     the chained result only when its reprojection error is not worse than
-    the independent solve. The independent pass anchors the sequence so a
-    stale guess cannot trap a frame with a large camera jump in a local
-    minimum; the chained pass keeps the independent result on
-    well-determined frames and refines frames with few tags.
+    the independent solve and its camera centre stays within
+    CHAIN_MAX_JUMP_MM of the previous centre. Coplanar tags admit two
+    poses with equal reprojection, so a chained solve that lands far from
+    the previous centre may have flipped to the other branch; a genuine
+    camera jump larger than the budget lands far too. The independent
+    result is kept in both cases. The independent pass anchors the
+    sequence so a stale guess cannot trap a frame with a large camera
+    jump in a local minimum; the chained pass refines frames with few
+    tags.
 
     max_center_step_mm: when set, a solved frame whose camera centre is
     further from the previous accepted centre than this budget gets
@@ -49,11 +61,22 @@ def solve_sequence(frames, layout, intrinsics, family="apriltag",
         guessed = False
         if chain and prev_pose is not None:
             chained = solve_frame(dets, layout, intrinsics, guess=prev_pose)
-            if chained is not None and (
-                base is None or chained["reproj_mean_px"] <= base["reproj_mean_px"]
-            ):
-                use = chained
-                guessed = True
+            if chained is not None:
+                # When there is no independent result, the chained solve
+                # is the only candidate and is accepted without a jump
+                # check. Otherwise a chained result must not be worse on
+                # reprojection and must stay within CHAIN_MAX_JUMP_MM of
+                # the previous centre: a far landing is a branch flip or
+                # a genuine large jump, and the independent result is the
+                # safer anchor in both cases.
+                c_chain = camera_center(chained["rvec"], chained["tvec"])
+                if base is None or (
+                    chained["reproj_mean_px"] <= base["reproj_mean_px"]
+                    and float(np.linalg.norm(c_chain - prev_center))
+                    <= CHAIN_MAX_JUMP_MM
+                ):
+                    use = chained
+                    guessed = True
 
         if use is None:
             results.append(
