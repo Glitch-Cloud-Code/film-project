@@ -316,12 +316,12 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
      the README no longer overstates the no-hardcoding claim.
    - .gitignore now ignores synthetic run frames as well.
 
-## Saved memories
-
-Cross-session memories already hold the X-drive preference, the Blender
-5.2 and CorridorKey install facts, the Phase 0 solve pass, the relight
-pipeline decision and the sample-footage dry run. Use memory recall in
-the new chat instead of rediscovering them.
+5. A fifth synthetic scenario, tests/test_moving_occluder.py, passes.
+   A sliding box crosses wall tag 11 across the arc: fully hidden on
+   8 frames, partially on 10. Checks: 30 of 30 solved, 3.67 mm mean
+   position error, hidden tag never detected, visible tag always
+   detected when the whole tag is inside the frame, and crosses match
+   within 1 px. Sample frame in data/synthetic/run_005_moving_occluder.
 
 ## Handoff for a fresh context: intent of every recent change
 

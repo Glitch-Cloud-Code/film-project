@@ -45,3 +45,5 @@ call `paths.run_dir("test_footage", "run_002_13tag")`.
   wall tag 11 on every frame. One sample frame kept.
 - `synthetic/run_004_fast_pan` — 60 fps whip pan scenario. One sample
   frame kept.
+- `synthetic/run_005_moving_occluder` — a sliding box crosses the wall
+  tags across the arc. One sample frame kept.
