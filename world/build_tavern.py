@@ -233,10 +233,11 @@ def build_bar():
           "wood_dark")
     S.box("bar_main_top", (-1.4, -2.25, 3.87), (4.0, 0.78, 0.06),
           "wood_light")
-    # Return counter along the left wall.
-    S.box("bar_return_panel", (-3.6, -1.15, 3.35), (0.6, 1.6, 0.98),
+    # Return counter along the left wall. Panel sits on the wall face;
+    # the top butts the main top at the L corner without overlapping.
+    S.box("bar_return_panel", (-3.5, -1.15, 3.35), (0.6, 1.6, 0.98),
           "wood_dark")
-    S.box("bar_return_top", (-3.6, -1.15, 3.87), (0.78, 1.78, 0.06),
+    S.box("bar_return_top", (-3.5, -1.03, 3.87), (0.78, 1.66, 0.06),
           "wood_light")
     # Back bar carcass.
     S.box("backbar_back", (-1.4, -2.76, 3.93), (3.8, 0.07, 2.14),
@@ -355,7 +356,7 @@ def build_outdoor():
     S.box("well_post_a", (6.8, 0.8, 1.4), (0.10, 0.10, 1.2), "wood_dark")
     S.box("well_post_b", (6.8, 2.2, 1.4), (0.10, 0.10, 1.2), "wood_dark")
     S.box("well_crossbar", (6.8, 1.5, 1.85), (0.08, 1.4, 0.08), "wood_dark")
-    S.cylinder("well_bucket", (6.8, 1.5, 1.45), 0.16, 0.30, "metal",
+    S.cylinder("well_bucket", (6.8, 1.5, 1.71), 0.16, 0.30, "metal",
                vertices=8)
     S.tri_prism("well_roof",
                 ((6.1, 0.6, 2.0), (6.1, 2.4, 2.0), (6.1, 1.5, 2.6)),
@@ -476,11 +477,8 @@ def render_previews(scene, cameras):
         print(f"rendered {name}")
 
 
-def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    S.reset_materials()
-
+def build_all():
+    """Build every tavern part, without lights or cameras."""
     build_shell()
     build_slab()
     build_roof()
@@ -490,6 +488,14 @@ def main():
     build_ground_floor()
     build_bar()
     build_hall()
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    S.reset_materials()
+
+    build_all()
     add_lights(scene)
 
     scene.render.fps = 30

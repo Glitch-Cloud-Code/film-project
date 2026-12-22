@@ -1,8 +1,8 @@
 """Build the village scene: tavern and smithy on one ground plane.
 
 Combines the two building modules into a single scene with a shared
-grass ground and a dirt path between them, and renders one village wide
-shot into world/village/renders/.
+grass ground and a dirt path from the tavern's west wall to the smithy
+pad, and renders one village wide shot into world/village/renders/.
 
 Run headless:
   blender.exe --background --python build_world.py
@@ -26,8 +26,8 @@ BLEND_PATH = os.path.join(OUT_DIR, "village.blend")
 
 
 def build_village_path():
-    """Dirt path from the tavern door west to the smithy pad."""
-    S.box("path_west", (-5.6, -1.0, -0.09), (3.6, 1.2, 0.02), "soil")
+    """Dirt path from the tavern's west wall to the smithy pad."""
+    S.box("path_west", (-5.7, -1.0, -0.09), (3.4, 1.2, 0.02), "soil")
     S.box("path_west_turn", (-8.0, 0.2, -0.09), (1.2, 2.6, 0.02), "soil")
 
 
@@ -36,16 +36,8 @@ def main():
     scene = bpy.context.scene
     S.reset_materials()
 
-    # Ground and tavern.
-    bt.build_ground_exterior()
-    bt.build_shell()
-    bt.build_slab()
-    bt.build_roof()
-    bt.build_exterior_timber()
-    bt.build_outdoor()
-    bt.build_ground_floor()
-    bt.build_bar()
-    bt.build_hall()
+    # Ground and tavern. build_all() includes the exterior ground.
+    bt.build_all()
 
     # Smithy on the same ground.
     bs.build_pad()
@@ -58,15 +50,13 @@ def main():
     bt.add_lights(scene)
     bt.set_engine(scene)
 
-    from mathutils import Vector
     cam_data = bpy.data.cameras.new("cam_village")
     cam_data.lens = 24.0
     cam = bpy.data.objects.new("cam_village", cam_data)
     cam.location = (-8.0, -12.0, 5.0)
     scene.collection.objects.link(cam)
     scene.camera = cam
-    d = Vector((-4.5, 0.5, 1.6)) - Vector(cam.location)
-    cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    bt.aim(cam, (-4.5, 0.5, 1.6))
 
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 720

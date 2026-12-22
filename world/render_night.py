@@ -59,15 +59,7 @@ def main():
     scene = bpy.context.scene
     S.reset_materials()
 
-    bt.build_shell()
-    bt.build_slab()
-    bt.build_roof()
-    bt.build_exterior_timber()
-    bt.build_outdoor()
-    bt.build_ground_exterior()
-    bt.build_ground_floor()
-    bt.build_bar()
-    bt.build_hall()
+    bt.build_all()
     bt.add_lights(scene)
     bt.set_engine(scene)
     night_lights()
