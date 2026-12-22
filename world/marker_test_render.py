@@ -38,15 +38,15 @@ TAG_SIDE_M = TAG_SIDE_MM / 1000.0
 
 # Tag plates on the first-floor walls: centre in metres and facing.
 # The back bar blocks the front wall, so tags go to the clear side walls
-# plus the clear right part of the front wall. Front wall faces +Y into
-# the room, left wall +X, right wall -X.
+# plus the clear right part of the front wall, low and clear of the
+# windows. Front wall faces +Y into the room, left wall +X, right wall -X.
 TAGS = {
     11: ((-3.78, -1.5, 4.3), "+X"),
     12: ((-3.78, 0.0, 4.3), "+X"),
     13: ((-3.78, 1.5, 4.3), "+X"),
     14: ((3.78, -1.0, 4.3), "-X"),
     15: ((3.78, 1.0, 4.3), "-X"),
-    16: ((3.0, -2.78, 4.3), "+Y"),
+    16: ((3.4, -2.78, 3.2), "+Y"),
 }
 
 # Facing to (right, up, normal) in world axes, for the corner order.

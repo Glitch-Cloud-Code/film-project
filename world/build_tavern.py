@@ -198,7 +198,8 @@ def build_stairs():
     rise, tread = 0.2, 0.25
     for i in range(1, n_steps + 1):
         x = 3.4 - tread * (i - 0.5)
-        top = rise * i
+        # The top step meets the first-floor surface exactly.
+        top = 2.86 if i == n_steps else rise * i
         S.box(f"step_{i:02d}", (x, 2.35, top / 2), (tread, 0.9, top),
               "wood_dark")
 
@@ -242,15 +243,15 @@ def build_bar():
     # Back bar carcass.
     S.box("backbar_back", (-1.4, -2.76, 3.93), (3.8, 0.07, 2.14),
           "wood_dark")
-    S.box("backbar_side_w", (-3.27, -2.72, 3.93), (0.07, 0.32, 2.14),
+    S.box("backbar_side_w", (-3.27, -2.765, 3.93), (0.07, 0.23, 2.14),
           "wood_dark")
-    S.box("backbar_side_e", (0.47, -2.72, 3.93), (0.07, 0.32, 2.14),
+    S.box("backbar_side_e", (0.47, -2.765, 3.93), (0.07, 0.23, 2.14),
           "wood_dark")
     for shelf, z in enumerate((3.35, 3.95, 4.55)):
-        S.box(f"backbar_shelf_{shelf}", (-1.4, -2.72, z), (3.72, 0.3, 0.05),
+        S.box(f"backbar_shelf_{shelf}", (-1.4, -2.72, z), (3.66, 0.3, 0.05),
               "wood_mid")
         for k in range(10):
-            x = -3.0 + k * 0.35
+            x = -3.05 + k * 0.36
             tint = S.BOTTLE_TINTS[(shelf + k) % len(S.BOTTLE_TINTS)]
             S.bottle(f"bottle_{shelf}_{k}", (x, -2.72, z + 0.025), tint)
     # Three brass taps on the main counter.
@@ -281,8 +282,9 @@ def build_hall():
     # glass never fills the frame.
     S.lantern("ff_lantern_a", (-1.0, -1.5, 4.55))
     S.lantern("ff_lantern_b", (-1.0, 1.5, 4.55))
-    # Two windows in the front wall with warm light outside.
-    for k, x in enumerate((-2.0, 2.0)):
+    # Two windows in the front wall, both east of the back bar so the
+    # carcass never buries them. Warm light outside.
+    for k, x in enumerate((2.0, 3.2)):
         S.box(f"window_glass_{k}", (x, -2.79, 4.2), (0.9, 0.08, 1.0),
               "glass_dark")
         S.box(f"window_frame_t_{k}", (x, -2.78, 4.72), (1.02, 0.1, 0.08),
@@ -356,7 +358,9 @@ def build_outdoor():
     S.box("well_post_a", (6.8, 0.8, 1.4), (0.10, 0.10, 1.2), "wood_dark")
     S.box("well_post_b", (6.8, 2.2, 1.4), (0.10, 0.10, 1.2), "wood_dark")
     S.box("well_crossbar", (6.8, 1.5, 1.85), (0.08, 1.4, 0.08), "wood_dark")
-    S.cylinder("well_bucket", (6.8, 1.5, 1.71), 0.16, 0.30, "metal",
+    S.cylinder("well_rope", (6.8, 1.5, 1.79), 0.02, 0.10, "wood_dark",
+               vertices=6)
+    S.cylinder("well_bucket", (6.8, 1.5, 1.62), 0.16, 0.30, "metal",
                vertices=8)
     S.tri_prism("well_roof",
                 ((6.1, 0.6, 2.0), (6.1, 2.4, 2.0), (6.1, 1.5, 2.6)),
@@ -374,8 +378,10 @@ def build_outdoor():
               (0.08, 0.08, 0.72), "wood_dark")
     for k, (dx, dy) in enumerate(((-0.85, -0.4), (0.85, -0.4),
                                   (-0.85, 0.4), (0.85, 0.4))):
-        S.box(f"stall_post{k}", (-6.5 + dx, -4.5 + dy, 0.9),
-              (0.08, 0.08, 2.0), "wood_dark")
+        # North posts are taller: the awning tilts up toward them.
+        h = 2.0 if dy < 0 else 2.14
+        S.box(f"stall_post{k}", (-6.5 + dx, -4.5 + dy, -0.1 + h / 2),
+              (0.08, 0.08, h), "wood_dark")
     S.box("stall_awning", (-6.5, -4.5, 2.0), (2.2, 1.4, 0.06), "brick",
           rotation=(0.18, 0.0, 0.0))
     S.bottle("stall_bottle_a", (-6.9, -4.5, 0.70), "bottle_green")

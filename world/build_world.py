@@ -31,21 +31,23 @@ def build_village_path():
     S.box("path_west_turn", (-8.0, 0.2, -0.09), (1.2, 2.6, 0.02), "soil")
 
 
-def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    S.reset_materials()
-
-    # Ground and tavern. build_all() includes the exterior ground.
+def build_scene():
+    """Build the village scene: tavern, smithy and path. No lights."""
     bt.build_all()
-
-    # Smithy on the same ground.
     bs.build_pad()
     bs.build_frame()
     bs.build_roof()
     bs.build_forge()
     bs.build_anvil_area()
     build_village_path()
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    S.reset_materials()
+
+    build_scene()
 
     bt.add_lights(scene)
     bt.set_engine(scene)

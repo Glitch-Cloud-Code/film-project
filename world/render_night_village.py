@@ -17,7 +17,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import build_tavern as bt
-import build_smithy as bs
 import build_world as bw
 import render_night as rn
 import osrs_style as S
@@ -30,13 +29,7 @@ def main():
     scene = bpy.context.scene
     S.reset_materials()
 
-    bt.build_all()
-    bs.build_pad()
-    bs.build_frame()
-    bs.build_roof()
-    bs.build_forge()
-    bs.build_anvil_area()
-    bw.build_village_path()
+    bw.build_scene()
     bt.add_lights(scene)
     bt.set_engine(scene)
     rn.night_lights()
