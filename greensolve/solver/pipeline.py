@@ -15,37 +15,77 @@ from .detection import MarkerDetector
 from .solve import camera_center, solve_frame
 
 
-def solve_sequence(frames, layout, intrinsics, family="apriltag"):
+def solve_sequence(frames, layout, intrinsics, family="apriltag",
+                   chain=True, max_center_step_mm=None):
     """Solve every frame in the sequence.
+
+    Pass 1 solves each frame independently. Pass 2 re-solves each frame
+    from the previous frame's accepted pose as an initial guess and keeps
+    the chained result only when its reprojection error is not worse than
+    the independent solve. The independent pass anchors the sequence so a
+    stale guess cannot trap a frame with a large camera jump in a local
+    minimum; the chained pass keeps the independent result on
+    well-determined frames and refines frames with few tags.
+
+    max_center_step_mm: when set, a solved frame whose camera centre is
+    further from the previous accepted centre than this budget gets
+    large_step=True. The result is still reported; the flag is for QC.
 
     Returns a list of per-frame result dicts. Failed frames carry ok=False.
     """
     detector = MarkerDetector(family)
+    all_detections = [detector.detect(frame) for frame in frames]
+
+    # Pass 1: independent solves.
+    pass1 = [solve_frame(dets, layout, intrinsics) for dets in all_detections]
+
+    # Pass 2: chained refinement over the pass-1 results.
+    prev_pose = None    # (rvec, tvec) of the last accepted pose
+    prev_center = None  # camera centre of the last accepted pose, mm
     results = []
-    for i, frame in enumerate(frames):
-        detections = detector.detect(frame)
-        result = solve_frame(detections, layout, intrinsics)
-        if result is None:
+    for i, dets in enumerate(all_detections):
+        base = pass1[i]
+        use = base
+        guessed = False
+        if chain and prev_pose is not None:
+            chained = solve_frame(dets, layout, intrinsics, guess=prev_pose)
+            if chained is not None and (
+                base is None or chained["reproj_mean_px"] <= base["reproj_mean_px"]
+            ):
+                use = chained
+                guessed = True
+
+        if use is None:
             results.append(
-                {"frame": i, "ok": False, "n_tags": len(detections), "n_points": 0}
+                {"frame": i, "ok": False, "n_tags": len(dets),
+                 "n_points": 0, "guessed": False, "large_step": False}
             )
             continue
-        center = camera_center(result["rvec"], result["tvec"])
+
+        center = camera_center(use["rvec"], use["tvec"])
+        large_step = False
+        if max_center_step_mm is not None and prev_center is not None:
+            large_step = float(np.linalg.norm(center - prev_center)) > max_center_step_mm
         results.append(
             {
                 "frame": i,
                 "ok": True,
-                "n_tags": len(detections),
-                "n_points": result["n_points"],
+                "n_tags": len(dets),
+                "n_points": use["n_points"],
                 "cx_mm": float(center[0]),
                 "cy_mm": float(center[1]),
                 "cz_mm": float(center[2]),
-                "rvec": [float(v) for v in np.asarray(result["rvec"]).reshape(3)],
-                "tvec": [float(v) for v in np.asarray(result["tvec"]).reshape(3)],
-                "reproj_mean_px": result["reproj_mean_px"],
-                "reproj_max_px": result["reproj_max_px"],
+                "rvec": [float(v) for v in np.asarray(use["rvec"]).reshape(3)],
+                "tvec": [float(v) for v in np.asarray(use["tvec"]).reshape(3)],
+                "reproj_mean_px": use["reproj_mean_px"],
+                "reproj_max_px": use["reproj_max_px"],
+                "guessed": guessed,
+                "large_step": large_step,
             }
         )
+        prev_pose = (np.asarray(use["rvec"], dtype=np.float64),
+                     np.asarray(use["tvec"], dtype=np.float64))
+        prev_center = center
     return results
 
 

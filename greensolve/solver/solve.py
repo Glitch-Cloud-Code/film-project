@@ -13,12 +13,16 @@ from .intrinsics import Intrinsics
 MIN_POINTS = 4
 
 
-def solve_frame(detections, layout, intrinsics):
+def solve_frame(detections, layout, intrinsics, guess=None):
     """Solve one frame from its detections.
 
     detections: list of Detection objects.
     layout: dict tag_id -> (4, 3) float64 world corner positions in mm.
     intrinsics: Intrinsics with the known focal length.
+    guess: optional (rvec, tvec) starting estimate, usually the previous
+        frame's solved pose. When given, the solver refines from this
+        estimate instead of starting from scratch. This anchors frames
+        with few tags, where an independent solve can drift or flip.
 
     Returns a dict with rvec, tvec, point count, and reprojection error,
     or None when the frame has too few usable points.
@@ -38,10 +42,19 @@ def solve_frame(detections, layout, intrinsics):
     if len(obj) < MIN_POINTS:
         return None
 
-    ok, rvec, tvec = cv2.solvePnP(
-        obj, img, intrinsics.K, intrinsics.dist,
-        flags=cv2.SOLVEPNP_ITERATIVE,
-    )
+    if guess is None:
+        ok, rvec, tvec = cv2.solvePnP(
+            obj, img, intrinsics.K, intrinsics.dist,
+            flags=cv2.SOLVEPNP_ITERATIVE,
+        )
+    else:
+        ok, rvec, tvec = cv2.solvePnP(
+            obj, img, intrinsics.K, intrinsics.dist,
+            rvec=np.asarray(guess[0], dtype=np.float64).reshape(3, 1),
+            tvec=np.asarray(guess[1], dtype=np.float64).reshape(3, 1),
+            useExtrinsicGuess=True,
+            flags=cv2.SOLVEPNP_ITERATIVE,
+        )
     if not ok:
         return None
 
