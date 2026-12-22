@@ -2,7 +2,7 @@
  "frames": 20,
  "solved": 14,
  "deep_frames_skipped": 5,
- "pos_mean_mm": 89.61662644551022,
- "rot_mean_deg": 0.8059055627469001,
+ "pos_mean_mm": 89.61656642321802,
+ "rot_mean_deg": 0.8059048418104865,
  "unknown_ids": []
 }

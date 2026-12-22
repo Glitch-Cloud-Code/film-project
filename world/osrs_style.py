@@ -31,6 +31,9 @@ PALETTE = {
     "bottle_brown": (0.35, 0.20, 0.08),
     "bottle_amber": (0.55, 0.35, 0.10),
     "bottle_blue":  (0.12, 0.22, 0.40),
+    # Interior decor.
+    "paper":        (0.85, 0.82, 0.70),
+    "rug_red":      (0.30, 0.09, 0.08),
 }
 
 BOTTLE_TINTS = ("bottle_green", "bottle_brown", "bottle_amber", "bottle_blue")
@@ -188,6 +191,15 @@ def bottle(name, location, tint):
     cylinder(name, (x, y, z + 0.11), 0.035, 0.22, tint, vertices=6)
     cylinder(f"{name}_neck", (x, y, z + 0.245), 0.015, 0.05, tint,
              vertices=5)
+
+
+def tankard(name, location, colour="wood_dark"):
+    """A small tankard: chunky cylinder body with a side handle."""
+    x, y, z = location
+    cylinder(f"{name}_body", (x, y, z + 0.05), 0.045, 0.10, colour,
+             vertices=8)
+    box(f"{name}_handle", (x + 0.06, y, z + 0.05), (0.03, 0.03, 0.06),
+        "wood_dark")
 
 
 def lantern(name, location):

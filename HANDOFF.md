@@ -4,6 +4,8 @@ Read this file first. It carries the state forward into a fresh chat.
 Written 2026-12-22, around 00:45 local time. Updated 2026-12-22, around
 12:35 local time (test footage import step added). Updated again 2026-12-22,
 around 14:05 local time (git repo, chained solver, two-floor scenario).
+Updated again 2026-12-22, around 21:10 local time (tavern decor iteration,
+chained-solve continuity guard).
 
 ## Project goal
 
@@ -479,6 +481,79 @@ Still open:
 - The world now has the tavern, the smithy, a village scene, night
   lighting and two solver-tested camera paths. Next world work: more
   buildings and props, or real-footage measurements when available.
+- The tavern flythrough render (world/flythrough) predates the tavern
+  decor iteration; re-render it with camera_animation.py when wanted.
 - Real footage work is still blocked on user measurements (tag size,
   set layout, rolling shutter).
 - The review is done; its findings are addressed in the follow-up commit and recorded in the session section above.
+
+## Session 2026-12-22 (evening): tavern decor iteration, solver tie fix
+
+1. Tavern interior decor (build_tavern.py: build_ground_decor,
+   build_hall_decor).
+   First floor: wood wainscot on the lower wall, split clear of the
+   back bar, the bar return and the top stair steps; a red rug under
+   the first table; a notice board with paper sheets on the back wall;
+   one tankard on each table. Ground floor: a bench on the back wall
+   short of the steps; a notice board beside the door; a pot hanging
+   from the slab in front of the hearth, clear of the mantel; a
+   firewood stack against the right wall; a shelf with three pots on
+   the left wall; a barrel and a crate beside the stair foot; a rug in
+   front of the hearth. The hearth logs now rest on the floor in front
+   of the fire panel.
+
+2. Tavern exterior decor (build_tavern.py: build_exterior_decor).
+   A stone plinth skirts the wall bases, split into five runs so the
+   front run leaves the door gap clear. Two shuttered ground-floor
+   windows with warm interior lights flank the door. Door trim jambs
+   and a header. Flower boxes with green tufts under the hall windows,
+   set proud of the timber studs. A hand cart with a barrel east of
+   the door. Ivy patches on the front corner and the west wall. The
+   ground-floor window glass sits proud of the exterior face so it
+   reads from outside.
+
+3. Style kit (osrs_style.py).
+   New palette colours: paper and rug_red. New tankard helper: a
+   chunky cylinder body with a side handle, wood_dark by default so it
+   reads against the wood_light table tops.
+
+4. Blender 4.5 trap, found by a failed build.
+   bpy.data.worlds.new() leaves use_nodes False and node_tree None on
+   Blender 4.5, so add_lights crashed on world.node_tree.nodes. The
+   fix sets world.use_nodes = True before reading the Background node.
+   Building with the portable 4.5.18 blender is now verified.
+
+5. Solver fix: chained-solve continuity guard (solver/pipeline.py).
+   The world solve test regressed to 750 mm mean position error: frame
+   6, where tags 14 and 15 are coplanar on the right wall, admitted two
+   poses with equal reprojection (0.813031 vs 0.812997 px) and the
+   chained solve flipped to the far branch, 7.5 m from the previous
+   accepted centre. The old acceptance rule ("not worse") kept the
+   flip. The fix adds CHAIN_MAX_JUMP_MM = 4000.0: a chained result is
+   accepted only when its camera centre is within that budget of the
+   previous accepted centre, so a branch flip is rejected and the
+   independent pose is kept. 4000 mm is deliberate: the legitimate
+   near/far jumps in test_chained_solve are about 2 m per frame and its
+   outlier frame chains at 3.5 m, while the observed flip was 7.5 m.
+   All eight greensolve tests pass again. World solve: 10 of 12
+   solved, 33.7 mm position, 0.58 deg rotation.
+
+6. Marker test tag move (marker_test_render.py).
+   The wainscot covers the low front wall, so tag 16 moved from
+   (3.4, -2.78, 3.2) to (-3.55, -2.78, 4.2), the clear west corner of
+   the front wall above the wainscot, facing +Y.
+
+7. Review passes.
+   A fresh agent reviewed the decor diff: nine findings (floating
+   hearth logs, bench into the steps, plinth filling the doorway,
+   wainscot through the bar return, flower boxes into the studs, pot
+   chain through the mantel, buried window glass, floating cart wheels,
+   wainscot clipping the steps and window frames). All nine are
+   addressed in the code above. The pipeline guard was reviewed
+   separately by the same fresh agent.
+
+8. Renders regenerated.
+   Tavern day previews, night stills, the village wide shot and the
+   night village shot were all rebuilt and re-rendered after the decor
+   changes. The flythrough was not re-rendered; it is stale against the
+   new geometry (see Still open).

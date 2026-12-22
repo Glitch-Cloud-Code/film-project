@@ -172,10 +172,14 @@ def build_hearth():
           "wood_dark")
     S.box("hearth_fire", (3.12, 0.0, 0.55), (0.06, 0.6, 0.45), "fire",
           glow=True, glow_strength=3.0)
-    for dy in (-0.18, 0.18):
-        S.cylinder(f"hearth_log_{dy}", (3.05, dy, 0.07), 0.07, 0.55,
+    for dy in (-0.12, 0.12):
+        S.cylinder(f"hearth_log_{dy}", (3.10, dy, 0.07), 0.07, 0.5,
                    "wood_dark", rotation=(math.pi / 2, 0.0, 0.0),
                    vertices=6)
+    S.cylinder("hearth_log_top", (3.10, 0.0, 0.21), 0.07, 0.5,
+               "wood_dark", rotation=(math.pi / 2, 0.0, 0.0), vertices=6)
+    # Rug in front of the hearth.
+    S.box("hearth_rug", (2.5, 0.0, 0.01), (1.4, 1.0, 0.02), "rug_red")
     # Mantel above the opening.
     S.box("hearth_mantel", (3.15, 0.0, 1.35), (0.35, 1.3, 0.12),
           "wood_dark")
@@ -391,6 +395,172 @@ def build_outdoor():
     S.barrel("out_barrel", (4.9, -2.2, -0.1))
 
 
+def build_ground_decor():
+    """Ground-floor dressing: firewood stack, hanging pot, wall shelf.
+
+    The firewood sits against the right wall, clear of the hearth breast
+    and the stair run. The pot hangs from the slab in front of the fire.
+    The shelf holds three pots on the left wall.
+    """
+    # Firewood: five logs against the right wall, two rows.
+    firewood_spots = ((1.25, 0.07), (1.45, 0.07), (1.65, 0.07),
+                      (1.35, 0.21), (1.55, 0.21))
+    for k, (y, z) in enumerate(firewood_spots):
+        S.cylinder(f"firewood_{k}", (3.55, y, z), 0.07, 0.45, "wood_dark",
+                   rotation=(0.0, math.pi / 2, 0.0), vertices=6)
+    # Pot hanging from the slab in front of the fire opening, clear of
+    # the mantel.
+    S.cylinder("hearth_pot_chain", (2.8, 0.0, 1.79), 0.015, 1.62, "metal",
+               vertices=5)
+    S.cylinder("hearth_pot", (2.8, 0.0, 0.86), 0.17, 0.22, "metal",
+               vertices=8)
+    S.cylinder("hearth_pot_rim", (2.8, 0.0, 0.98), 0.18, 0.03, "metal",
+               vertices=8)
+    # Storage beside the stair foot: a barrel and a crate.
+    S.barrel("gf_barrel_stair", (2.2, 1.45, 0.0), radius=0.3, height=0.75,
+             colour="wood_dark")
+    S.box("gf_crate_stair", (2.9, 1.3, 0.25), (0.5, 0.5, 0.5), "wood_mid")
+    # Bench along the back wall, left of the stair run. The seat stops
+    # short of the top steps.
+    S.box("gf_bench_seat", (-1.3, 2.55, 0.45), (1.8, 0.45, 0.08),
+          "wood_mid")
+    for k, x in enumerate((-2.0, -0.5)):
+        S.box(f"gf_bench_leg{k}", (x, 2.55, 0.2), (0.1, 0.4, 0.4),
+              "wood_dark")
+    # Notice board on the front wall, beside the door.
+    S.box("gf_notice_board", (-2.6, -2.77, 1.6), (0.7, 0.05, 0.5),
+          "wood_dark")
+    for k, dx in enumerate((-0.18, 0.15)):
+        S.box(f"gf_notice_paper_{k}", (-2.6 + dx, -2.74, 1.6),
+              (0.18, 0.02, 0.24), "paper")
+    # Shelf with three pots on the left wall.
+    S.box("gf_shelf", (-3.65, 0.8, 1.5), (0.25, 1.6, 0.05), "wood_mid")
+    for k, y in enumerate((0.35, 0.8, 1.25)):
+        S.cylinder(f"gf_pot_{k}", (-3.65, y, 1.60), 0.06, 0.15, "wood_dark",
+                   vertices=6)
+
+
+def build_hall_decor():
+    """First-floor hall dressing: wainscot, rug, notice board, tankards.
+
+    Wood wainscot panels run along the lower wall on three sides. The
+    front wall keeps its east section only, west of which the back bar
+    already covers the wall.
+    """
+    wainscot_h, wainscot_z = 0.84, FF_Z0 + 0.42
+    cap_z = FF_Z0 + wainscot_h + 0.03
+    # Back wall panels, split clear of the top stair steps at x -0.15..0.45.
+    S.box("wainscot_back_w", (-1.975, 2.775, wainscot_z),
+          (3.65, 0.05, wainscot_h), "wood_mid")
+    S.box("wainscot_back_w_cap", (-1.975, 2.77, cap_z),
+          (3.65, 0.09, 0.06), "wood_dark")
+    S.box("wainscot_back_e", (2.125, 2.775, wainscot_z),
+          (3.35, 0.05, wainscot_h), "wood_mid")
+    S.box("wainscot_back_e_cap", (2.125, 2.77, cap_z),
+          (3.35, 0.09, 0.06), "wood_dark")
+    # Left wall panels, split clear of the bar return at y -2.0..-0.3.
+    S.box("wainscot_left_s", (-3.775, -2.375, wainscot_z),
+          (0.05, 0.75, wainscot_h), "wood_mid")
+    S.box("wainscot_left_s_cap", (-3.77, -2.375, cap_z),
+          (0.09, 0.75, 0.06), "wood_dark")
+    S.box("wainscot_left_n", (-3.775, 1.225, wainscot_z),
+          (0.05, 3.05, wainscot_h), "wood_mid")
+    S.box("wainscot_left_n_cap", (-3.77, 1.225, cap_z),
+          (0.09, 3.05, 0.06), "wood_dark")
+    # Right wall panel, clear of everything at this height.
+    S.box("wainscot_right", (3.775, 0.0, wainscot_z),
+          (0.05, 5.5, wainscot_h), "wood_mid")
+    S.box("wainscot_right_cap", (3.77, 0.0, cap_z),
+          (0.09, 5.5, 0.06), "wood_dark")
+    # Front wall east section, clear of the back bar carcass.
+    S.box("wainscot_front_e", (2.2, -2.775, wainscot_z), (3.2, 0.05,
+                                                          wainscot_h),
+          "wood_mid")
+    S.box("wainscot_front_e_cap", (2.2, -2.77, cap_z),
+          (3.2, 0.09, 0.06), "wood_dark")
+    # Rug under the first table.
+    S.box("hall_rug", (1.6, -1.2, FF_Z0 + 0.075), (2.0, 1.5, 0.02),
+          "rug_red")
+    # Notice board on the back wall, beside the stair head.
+    S.box("notice_board", (-2.0, 2.75, 4.0), (0.9, 0.06, 0.7), "wood_dark")
+    for k, dx in enumerate((-0.25, 0.1, 0.3)):
+        S.box(f"notice_paper_{k}", (-2.0 + dx, 2.71, 4.0 + (k % 2) * 0.08),
+              (0.2, 0.02, 0.26), "paper")
+    # One tankard on each table top.
+    S.tankard("ff_tankard_a", (1.75, -1.05, FF_Z0 + 0.875))
+    S.tankard("ff_tankard_b", (2.55, 0.85, FF_Z0 + 0.875))
+
+
+def build_exterior_decor():
+    """Exterior dressing: plinth, ground windows, door trim, cart, ivy.
+
+    A stone plinth skirts the wall bases. Two shuttered windows light
+    the front ground wall. A hand cart with a barrel stands east of the
+    door. Ivy patches climb the wall corners.
+    """
+    # Stone plinth, protruding past the walls. The front run leaves the
+    # door gap clear so the plinth does not fill the doorway.
+    S.box("plinth_front_w", (-2.375, -3.05, 0.125), (3.55, 0.2, 0.45),
+          "stone_dark")
+    S.box("plinth_front_e", (2.375, -3.05, 0.125), (3.55, 0.2, 0.45),
+          "stone_dark")
+    S.box("plinth_back", (0.0, 3.05, 0.125), (8.3, 0.2, 0.45), "stone_dark")
+    S.box("plinth_west", (-4.05, 0.0, 0.125), (0.2, 6.3, 0.45), "stone_dark")
+    S.box("plinth_east", (4.05, 0.0, 0.125), (0.2, 6.3, 0.45), "stone_dark")
+    # Ground-floor windows with shutters, one each side of the door.
+    for k, x in enumerate((-2.2, 2.2)):
+        S.box(f"gf_window_glass_{k}", (x, -3.03, 1.5), (0.9, 0.08, 0.9),
+              "glass_dark")
+        S.box(f"gf_window_t_{k}", (x, -3.02, 2.0), (1.02, 0.08, 0.08),
+              "wood_dark")
+        S.box(f"gf_window_b_{k}", (x, -3.02, 0.98), (1.02, 0.08, 0.08),
+              "wood_dark")
+        for dx in (-0.47, 0.47):
+            S.box(f"gf_window_s{k}_{dx}", (x + dx, -3.02, 1.5),
+                  (0.08, 0.08, 1.1), "wood_dark")
+        for side, sx in (("w", -0.7), ("e", 0.7)):
+            S.box(f"gf_shutter_{k}{side}", (x + sx, -3.05, 1.5),
+                  (0.3, 0.06, 0.95), "wood_dark")
+        # Warm light inside each window, aimed into the room.
+        light_data = bpy.data.lights.new(f"gf_window_light_{k}", "AREA")
+        light_data.energy = 40.0
+        light_data.size = 0.7
+        light_data.color = (1.0, 0.8, 0.6)
+        light = bpy.data.objects.new(f"gf_window_light_{k}", light_data)
+        light.location = (x, -2.5, 1.5)
+        bpy.context.collection.objects.link(light)
+        aim(light, (x * 0.3, 0.5, 0.8))
+    # Door trim: jambs and header on the wall face.
+    for dx in (-0.68, 0.68):
+        S.box(f"door_jamb_{dx}", (dx, -3.02, 1.05), (0.12, 0.1, 2.1),
+              "wood_dark")
+    S.box("door_header", (0.0, -3.02, 2.16), (1.48, 0.1, 0.12), "wood_dark")
+    # Flower boxes under the hall windows, set clear of the timber studs.
+    for k, x in enumerate((2.0, 3.2)):
+        S.box(f"flower_box_{k}", (x, -3.18, 3.5), (1.0, 0.22, 0.22),
+              "wood_dark")
+        for j, jx in enumerate((-0.3, 0.0, 0.3)):
+            S.sphere(f"flower_{k}_{j}", (x + jx, -3.18, 3.66), 0.07, "green",
+                     segments=6, rings=4)
+    # Hand cart east of the door, barrel on the bed. The wheels meet the
+    # bed and the ground.
+    S.box("cart_bed", (5.6, -0.5, 0.60), (0.9, 1.5, 0.08), "wood_mid")
+    for side, x in (("a", 5.15), ("b", 6.05)):
+        S.cylinder(f"cart_wheel_{side}", (x, -0.5, 0.23), 0.33, 0.08,
+                   "wood_dark", rotation=(0.0, math.pi / 2, 0.0),
+                   vertices=8)
+    S.box("cart_handle_a", (5.35, -1.45, 0.5), (0.06, 0.7, 0.06),
+          "wood_dark", rotation=(0.35, 0.0, 0.0))
+    S.box("cart_handle_b", (5.85, -1.45, 0.5), (0.06, 0.7, 0.06),
+          "wood_dark", rotation=(0.35, 0.0, 0.0))
+    S.barrel("cart_barrel", (5.6, -0.3, 0.64), radius=0.28, height=0.7)
+    # Ivy patches on the wall corners.
+    S.box("ivy_front_corner", (-3.6, -3.05, 0.9), (0.5, 0.06, 0.7), "green")
+    S.box("ivy_front_corner_hi", (-3.7, -3.05, 1.7), (0.3, 0.06, 0.6),
+          "green")
+    S.box("ivy_west_wall", (-4.05, 2.0, 1.2), (0.06, 0.6, 0.8), "green")
+
+
 def build_ground_exterior():
     """Grass ground plane and the chimney outside the building."""
     S.box("ground", (0.0, 0.0, -0.16), (26.0, 26.0, 0.12), "green")
@@ -411,6 +581,7 @@ def add_lights(scene):
     aim(sun, (0.0, 0.0, 2.0))
 
     world = bpy.data.worlds.new("tavern_world")
+    world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     if bg is not None:
         bg.inputs["Color"].default_value = (0.09, 0.09, 0.12, 1.0)
@@ -491,9 +662,12 @@ def build_all():
     build_exterior_timber()
     build_outdoor()
     build_ground_exterior()
+    build_exterior_decor()
     build_ground_floor()
     build_bar()
     build_hall()
+    build_ground_decor()
+    build_hall_decor()
 
 
 def main():
