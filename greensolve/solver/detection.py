@@ -76,3 +76,39 @@ class MarkerDetector:
                 )
             )
         return detections
+
+
+def detect_crosses(frame_bgr, dark_threshold=80, min_area=30):
+    """Detect dark cross registration marks in one frame.
+
+    Returns a list of (cx, cy) float centres in pixel coordinates.
+    Crosses are dark plus shapes on the green background. Solid blobs
+    (AprilTag squares) and noise are filtered out by shape. Centroids of
+    the plus shapes coincide with the cross centres.
+    """
+    if frame_bgr.ndim == 3:
+        gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
+    else:
+        gray = frame_bgr
+    dark = (gray < dark_threshold).astype(np.uint8) * 255
+    dark = cv2.morphologyEx(dark, cv2.MORPH_CLOSE,
+                            np.ones((3, 3), dtype=np.uint8))
+    contours, _ = cv2.findContours(dark, cv2.RETR_EXTERNAL,
+                                   cv2.CHAIN_APPROX_SIMPLE)
+    centres = []
+    for contour in contours:
+        area = cv2.contourArea(contour)
+        if area < min_area:
+            continue
+        x, y, w, h = cv2.boundingRect(contour)
+        aspect = w / max(h, 1)
+        if not (0.6 <= aspect <= 1.6):
+            continue
+        fill = area / max(w * h, 1)
+        if fill > 0.35:
+            continue  # dense blob (AprilTag outer contour), not a cross
+        m = cv2.moments(contour)
+        if m["m00"] == 0:
+            continue
+        centres.append((float(m["m10"] / m["m00"]), float(m["m01"] / m["m00"])))
+    return centres

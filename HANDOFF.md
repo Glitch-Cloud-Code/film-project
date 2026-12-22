@@ -2,7 +2,8 @@
 
 Read this file first. It carries the state forward into a fresh chat.
 Written 2026-12-22, around 00:45 local time. Updated 2026-12-22, around
-12:35 local time (test footage import step added).
+12:35 local time (test footage import step added). Updated again 2026-12-22,
+around 14:05 local time (git repo, chained solver, two-floor scenario).
 
 ## Project goal
 
@@ -106,6 +107,43 @@ Scope from the user: world plus a camera solver. Post is the user's job.
   markers now land 0.2 to 0.6 px from the detected footage tags in
   frame 1, so the whole render path is verified end to end.
 
+## Git repo and solver updates (latest)
+
+- The project is a git repo at X:\film-project, branch main, public remote
+  https://github.com/Glitch-Cloud-Code/film-project.git. GitHub auth comes
+  from Windows Credential Manager (Git Credential Manager); gh CLI is not
+  installed. Commit often; the repo is the rollback safety net.
+- .gitignore excludes __pycache__, *.pyc, *.blend1, extracted frame folders
+  (sample_footage/frames, sample_footage/annotated, test_footage/frames),
+  corridorkey_out and *.exr. Everything regenerable stays out of git.
+- All scripts now resolve data paths against the repo via __file__. No
+  hardcoded drive letters remain.
+- solver/pipeline.py solve_sequence is now a two-pass solve. Pass 1 solves
+  each frame independently. Pass 2 re-solves each frame from the previous
+  accepted pose (initial guess) and keeps the chained result only when its
+  reprojection error is not worse. This anchors single-tag frames and stops
+  a stale guess from trapping a large camera jump in a local minimum. New
+  per-frame fields: guessed (chained result used) and large_step (camera
+  centre moved more than max_center_step_mm, QC flag only). Default
+  chain=True; pass chain=False to opt out.
+- solver/solve.py solve_frame accepts an optional guess=(rvec, tvec) and
+  uses it as the solvePnP initial estimate (useExtrinsicGuess=True).
+- solver/synthetic.py adds make_two_floor_layout (wall tags at y=2400 and
+  y=3000 for the second floor, placeholder until real measurements),
+  make_cross_positions (one dark cross beside every tag) and
+  draw_cross_segments. render_frame accepts an optional crosses argument.
+- solver/detection.py adds detect_crosses(frame_bgr): finds dark plus
+  shapes, filters AprilTag blobs by fill ratio, returns centre points.
+- tests/test_chained_solve.py validates chaining on a near/far scenario
+  with single-tag frames and a large-jump outlier frame. All checks pass.
+- tests/test_two_floor_scenario.py renders a 30-frame (0.5 s at 60 fps)
+  two-floor scene with crosses. Result: 30/30 frames solved, mean position
+  error 5.4 mm, mean rotation 0.09 deg, 8 of 8 crosses detected within
+  0.8 px of ground truth. All checks pass.
+- Set facts from the user: 60 fps. Two floors, floor covered with green
+  screen. Walls and floor get markers that stay consistent. Props will be
+  marked and may obstruct existing markers. Real measurements are pending.
+
 ## Blender 5.x traps, all verified the hard way
 
 - scene.node_tree is gone. Use scene.compositing_node_group.
@@ -142,8 +180,16 @@ Scope from the user: world plus a camera solver. Post is the user's job.
    (7.33 mm lens, 13.2 mm sensor) and re-run the import script.
 3. Keying pass with CorridorKey 2.0 through the Film Kit panel.
 4. Relight pass and EXR layer export for handoff.
-5. Open user questions: frame rate target, final tag size and physical
-   set layout, Pocket 3 rolling-shutter readout timing.
+5. Fold detect_crosses into the solve as extra correspondences once the
+   real tag sizes and set layout are measured. Consider locking the
+   camera position when several tags are in shot and applying only small
+   corrections afterwards. Known cross-detector margins from review: a
+   partially occluded AprilTag can look like an L-shaped cross, and
+   crosses with a projected arm shorter than about 11 px fall below the
+   fill bound. Retune both when props and real distances are in place.
+6. Open user questions: final tag size and physical set measurements
+   (pending from the user), Pocket 3 rolling-shutter readout timing.
+   Frame rate is settled: 60 fps.
 
 ## Saved memories
 

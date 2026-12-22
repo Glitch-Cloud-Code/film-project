@@ -63,6 +63,84 @@ def make_layout(tag_side_mm=120.0):
     return layout
 
 
+def make_two_floor_layout(tag_side_mm=120.0):
+    """Two-floor set: wall tags on both levels plus ground floor tags.
+
+    Ground floor: wall tags on the z=0 plane at y=400 and y=1400, floor
+    tags on the y=0 plane. Second floor: wall tags on the z=0 plane at
+    y=2400 and y=3000 (2.4 m floor-to-floor placeholder until the real
+    set measurements arrive). Wall tags avoid the mirror problem for
+    cameras below the second-floor slab.
+    """
+    layout = make_layout(tag_side_mm)
+    h = tag_side_mm / 2.0
+    upper_positions = {30: (-1200.0, 2400.0), 31: (1200.0, 2400.0),
+                       32: (-400.0, 3000.0), 33: (400.0, 3000.0)}
+    for tag_id, (x, y) in upper_positions.items():
+        layout[tag_id] = np.array(
+            [[x - h, y + h, 0.0], [x + h, y + h, 0.0],
+             [x + h, y - h, 0.0], [x - h, y - h, 0.0]],
+            dtype=np.float64,
+        )
+    return layout
+
+
+def make_cross_positions(layout, offset_mm=110.0, arm_mm=60.0):
+    """Secondary registration marks: one cross beside every tag.
+
+    Returns dict key -> {"center": (3,), "arm": (3,), "half": float}.
+    The cross sits offset_mm from the tag centre, along world X for wall
+    tags (z constant) and along world Z for floor tags (y constant). The
+    arm direction lies in the tag plane. Crosses give extra correspondences
+    and keep alignment consistent when a tag is partly obstructed.
+    """
+    crosses = {}
+    for tag_id, corners in layout.items():
+        corners = np.asarray(corners, dtype=np.float64)
+        centre = corners.mean(axis=0)
+        if abs(corners[0, 2] - corners[3, 2]) < 1e-9:
+            # Wall tag: plane z constant, arms along world X and Y.
+            centre = centre + np.array([offset_mm, 0.0, 0.0])
+            arms = [np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])]
+        else:
+            # Floor tag: plane y constant, arms along world X and Z.
+            centre = centre + np.array([0.0, 0.0, offset_mm])
+            arms = [np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0])]
+        crosses[f"cross_{tag_id}"] = {
+            "center": centre, "arm": arms[0], "half": arm_mm / 2.0,
+            "arm2": arms[1],
+        }
+    return crosses
+
+
+def draw_cross_segments(frame, cross, R, C, intrinsics, color, thickness=3):
+    """Draw one cross by projecting both arm segments.
+
+    cross: one entry from make_cross_positions. Arms are drawn as true
+    projected segments, so oblique views stay correct.
+    """
+    centre = np.asarray(cross["center"], dtype=np.float64)
+    half = float(cross["half"])
+    for key in ("arm", "arm2"):
+        direction = np.asarray(cross[key], dtype=np.float64)
+        ends = []
+        for sign in (-1.0, 1.0):
+            p_cam = (centre + direction * half * sign - C) @ R.T
+            if p_cam[2] <= 1.0:
+                ends = None
+                break
+            proj = intrinsics.K @ p_cam
+            ends.append(proj[:2] / proj[2])
+        if ends is None:
+            continue
+        u1, u2 = ends
+        if not (0.0 <= u1[0] <= frame.shape[1] and 0.0 <= u1[1] <= frame.shape[0]
+                and 0.0 <= u2[0] <= frame.shape[1] and 0.0 <= u2[1] <= frame.shape[0]):
+            continue
+        cv2.line(frame, (int(u1[0]), int(u1[1])), (int(u2[0]), int(u2[1])),
+                 color, thickness, cv2.LINE_AA)
+
+
 def make_tag_images(dictionary, tag_ids, side_px=200):
     """Render the fiducial bitmaps for the given tag ids."""
     return {
@@ -72,11 +150,13 @@ def make_tag_images(dictionary, tag_ids, side_px=200):
 
 
 def render_frame(R, C, intrinsics, layout, tag_images,
-                 size=(1920, 1080), background=GREEN_BGR):
+                 size=(1920, 1080), background=GREEN_BGR,
+                 crosses=None, cross_color=(20, 20, 20)):
     """Render one frame of the synthetic scene.
 
     R, C: world-to-camera rotation and camera centre in mm.
     Tags are composited far-to-near (painter's algorithm).
+    crosses: optional dict from make_cross_positions; drawn over the tags.
     """
     W, H = size
     frame = np.full((H, W, 3), background, dtype=np.uint8)
@@ -110,6 +190,10 @@ def render_frame(R, C, intrinsics, layout, tag_images,
         mask = cv2.warpPerspective(mask_src, M, (W, H), borderValue=0)
         keep = mask > 127
         frame[keep] = warped[keep]
+
+    if crosses:
+        for cross in crosses.values():
+            draw_cross_segments(frame, cross, R, C, intrinsics, cross_color)
     return frame
 
 
