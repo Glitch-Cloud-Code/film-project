@@ -207,3 +207,141 @@ Sourced facts only. "(unverified)" = could not confirm from a primary source thi
 - Rolling-shutter-specific OpenCV citation (general/Wikipedia only).
 - Exact Blender "Shadow Catcher" manual page URL.
 - Meaning of "PFoT" in the original question (assumed PFTrack).
+
+---
+
+# World-Building with AI — Local 3D Models, Blender Add-ons, and Cloud Generators
+
+**Compiled 2026-12-22.** Sources are primary where possible (GitHub READMEs/LICENSE files, Hugging Face model cards, official product/docs pages). Items that could not be verified are marked **(unverified)**. Target hardware: Windows, RTX 3070 8 GB VRAM, Ryzen 5 3600X, 64 GB RAM. Pipeline: code-generated low-poly OSRS-style world in Blender (`world/osrs_style.py`, `world/build_tavern.py` — flat-shaded plain-colour primitives, no textures).
+
+---
+
+## 0. Summary and recommendation
+
+**What to try first on this hardware:**
+
+- **(a) Prop and building generation:** two viable routes.
+  1. *Local:* **TripoSG** (MIT, image→3D shape mesh, needs ≥8 GB VRAM, `--faces` flag caps polygon count) — generate shape-only meshes from sketches/renders, then decimate and re-colour with the `osrs_style.py` palette. **TripoSR** / **Stable Fast 3D** (~6 GB, MIT / Stability community licence) also fit and are faster, but output is shape-only (TripoSR) or photo-textured (SF3D).
+  2. *Cloud free/paid:* **Meshy** free plan (100 credits/month, exports GLB/FBX/OBJ/**BLEND**, plus a "Smart low-poly"/T2.5 ≤30k-face game-asset mode) and **Tripo API** ("Smart Low-poly" and "Quad Mesh" add-ons, retopology endpoints). These are the only verified services with an explicit low-poly/quad output option.
+- **(b) Textures for the flat-colour style:** mostly *not needed* — the OSRS look is plain saturated colours, so generated PBR textures are usually discarded and replaced by palette materials. If a stylised texture is ever wanted, **Dream Textures** (Stable Diffusion inside Blender, GPL-3.0, active) is the local option; **extensions.blender.org "Mat2Palette Lite"** (paint low-poly models with one material + palette texture) matches the workflow directly.
+- **(c) LLM-driven scene scripting:** **MCP for Blender** (ahujasid/mcp-for-blender, formerly `blender-mcp`; GPL-3.0, ~40.7k stars, actively maintained as of 2026-12-21). It exposes `execute_blender_code`, scene inspection, viewport "look", plus cloud 3D generation and CC0 asset search (Poly Haven/Poly Pizza). It works with any MCP client, so a local **Qwen3** model (Apache 2.0, tool-calling + MCP support per Qwen's own blog; Qwen3-8B fits 8 GB at 4-bit, 14B needs partial CPU offload — estimate) can drive it. Since the world is already rebuilt from Python scripts every run, the highest-value LLM use is *writing/editing the build scripts*, which needs no GPU at all.
+
+**Bottom line:** full local pipelines (TRELLIS, TRELLIS.2, Hunyuan3D-2.1 shape+texture) exceed 8 GB (16 GB / 24 GB / 10+21+29 GB respectively), so on this machine: use TripoSG/TripoSR/SF3D locally for shapes, Meshy/Tripo free tiers for textured game-ready props, and MCP for Blender + a local Qwen3 (or cloud frontier model) for scripting. All generated meshes are far denser than OSRS style, so every asset needs decimation + flat-shading + palette re-materialing regardless of source.
+
+---
+
+## 1. Direction 1 — local small AI models for 3D
+
+### TRELLIS (Microsoft) — https://github.com/microsoft/TRELLIS
+- Text- or image-to-3D; outputs 3D Gaussians, radiance fields, and meshes from a unified structured-latent model (up to 2B params).
+- Hardware: "An NVIDIA GPU with at least 16GB of memory is necessary"; tested on A100/A6000; **Linux only** (Windows setup via issue #3, not fully tested).
+- Output/Blender path: `postprocessing_utils.to_glb()` exports a textured-mesh GLB with `simplify` (triangle-ratio) and `texture_size` options; Gaussians export as PLY.
+- Licence: MIT for models and majority of code (submodules diffoctreerast, modified Flexicubes under other licences).
+- **Verdict:** does not fit 8 GB (needs ≥16 GB) and is Linux-first — skip locally; strong candidate on a cloud GPU later. MIT makes fine-tuning cheap.
+
+### TRELLIS.2 (Microsoft, Dec 2025) — https://github.com/microsoft/TRELLIS.2
+- 4B-parameter image-to-3D with "O-Voxel" sparse-voxel representation; full PBR materials (base colour, roughness, metallic, opacity); handles open surfaces/non-manifold geometry.
+- Hardware: "An NVIDIA GPU with at least 24GB of memory is necessary"; Linux only. Speeds on **H100**: ~3 s (512³), ~17 s (1024³), ~60 s (1536³).
+- Output: textured GLB via `o_voxel.postprocess.to_glb` with `decimation_target`, `remesh`, `texture_size` — i.e. decimation is a first-class export option. Separate PBR-texturing example for existing shapes (`example_texturing.py`).
+- Licence: MIT (model + code).
+- **Verdict:** same story as TRELLIS — great pipeline (decimation + PBR baking built in) but 24 GB requirement rules out the 3070.
+
+### Hunyuan3D 2.1 (Tencent, Jun 2025) — https://github.com/tencent-hunyuan/Hunyuan3D-2.1
+- Fully open framework: shape model (Hunyuan3D-Shape-v2-1, 3.3B, image→shape) + texture model (Hunyuan3D-Paint-v2-1, 2B, PBR textures); weights **and training code** released.
+- VRAM (stated in README): **10 GB shape, 21 GB texture, 29 GB shape+texture total**; Gradio app has a `--low_vram_mode` flag (how far it gets on 8 GB: **(unverified)**).
+- Windows/macOS/Linux supported; Python 3.10 + PyTorch 2.5.1+cu124; ComfyUI node by visualbruno (https://github.com/visualbruno/ComfyUI-Hunyuan3d-2-1).
+- Licence: **Tencent Hunyuan 3D 2.1 Community License** (https://github.com/tencent-hunyuan/Hunyuan3D-2.1/blob/main/LICENSE): free use while ≤1M monthly active users; **territory excludes the EU, UK and South Korea** (we are in the EU — legal review advised); outputs may not be used to improve other AI models.
+- Related: Hunyuan3D-1.0 (text+image→3D), Hunyuan3D-2.0 (arXiv 2501.12202).
+- **Verdict:** best open *textured* pipeline, but 10 GB shape-only already exceeds 8 GB and the licence has an EU gap. Use via cloud API (also integrated in MCP for Blender) rather than locally.
+
+### TripoSR (Tripo AI + Stability AI, 2024) — https://github.com/VAST-AI-Research/TripoSR
+- Single image → mesh in **<0.5 s on an A100**; default options take about **6 GB VRAM** per image.
+- Output: mesh with vertex colours; `--bake-texture` and `--texture-resolution` for a baked texture instead.
+- Licence: **MIT including pretrained models** ("source code, pretrained models, and an interactive online demo").
+- **Verdict:** fits the 3070 comfortably; shape-only output suits our pipeline (decimate, flat-shade, palette-colour). Fast iteration on prop ideas.
+
+### Stable Fast 3D (SF3D, Stability AI) — https://huggingface.co/stabilityai/stable-fast-3d
+- Single image → **UV-unwrapped, textured mesh with relatively low polygon count**; <1 s; predicts roughness/metallic; includes a delighting step for game-engine use; 512×512 input.
+- Licence: **Stability AI Community License** — free for research/non-commercial and commercial use under US $1M annual revenue; enterprise licence above that (https://stability.ai/license).
+- VRAM: not stated on the model card; a comparison blog reports ~6 GB (https://triposr.org/blog/triposr-vs-sf3d — **secondary source**).
+- **Verdict:** fits budget-wise and the "low polygon count + delighting" output is the closest open-model match to game-ready assets; but photo-style textures are still discarded for the flat-colour look.
+
+### TripoSG (VAST/TRIPO, 2025) — https://github.com/VAST-AI-Research/TripoSG
+- 1.5B rectified-flow image→3D **shape** model (SDF-based VAE, trained on 2M image-SDF pairs); scribble+prompt variant for fast prototyping.
+- Hardware: "CUDA-enabled GPU with at least **8GB VRAM**" (README) — fits the 3070.
+- Output: GLB mesh; `--faces 5000` caps face count directly in the CLI — useful for low-poly targets. Shape only (no texture stage in the repo).
+- Licence: **MIT** (repo LICENSE file; weights on HF at VAST-AI/TripoSG — weights licence not separately verified, **(unverified)**).
+- **Verdict:** the best local fit for our pipeline: MIT, 8 GB, shape-only, explicit face-count control. Primary local candidate for prop/building shapes.
+
+### LGM (3DTopia, ECCV 2024 oral) — https://github.com/3DTopia/LGM
+- "Large Multi-View Gaussian Model": multi-view images → high-resolution **3D Gaussian splats** (with mesh export in the repo). MIT licence (GitHub API licence field). 2,128 stars; last push 2024-08-20 (repo stale since 2024). VRAM requirement **(unverified)**.
+- **Verdict:** splat-first output is a poor match for flat-shaded meshes; superseded by 2025 entrants. Skip.
+
+### Zero123-style view synthesis (2023 lineage)
+- Zero123/Zero123++/One-2-3-45-era single-view novel-view synthesis fed multi-view reconstructions (LRM family). Superseded by direct image-to-3D models above; I could not verify the original repo URL this session (suirzz/Zero123 returned 404) — **(unverified)**.
+- **Verdict:** no action needed; the feed-forward models (TripoSR/SF3D) replaced this approach.
+
+### Local LLMs to drive Blender
+- **MCP for Blender** (ahujasid/mcp-for-blender, formerly `blender-mcp`; nearceil/BlenderMCP now 404s — renamed/moved) — https://github.com/ahujasid/mcp-for-blender:
+  - Community plugin controlling Blender with **any LLM**; Blender addon runs a socket server; MCP server bridges to the client. Requirements: Blender 3.0+, Python 3.10+, `uv`; Windows supported (installer script; Smart App Control workaround documented).
+  - Tools: `execute_blender_code`, `look` (viewport/camera/wireframe views), `get_scene_info`, `generate_3d` (Tripo, Hunyuan3D, Hyper3D Rodin, Meshy APIs), `generate_gaussian_world` (World Labs Atlas splats, Blender 5.3+), `search_assets`/`import_asset` (Poly Haven CC0, **Poly Pizza low-poly GLBs**, Sketchfab), plus safe-mode script validation.
+  - Licence: **GPL-3.0-or-later from v2.4.0** (earlier MIT). ~40,700 stars; actively pushed (2026-12-21).
+  - **Verdict:** the standard way to let an LLM script Blender; works headlessly-ish (addon socket; Blender must run). Pairs with any MCP client.
+- **Qwen3** (Alibaba, Apr 2025) — https://qwenlm.github.io/blog/qwen3/: Apache 2.0; dense 0.6B–32B plus MoE 30B-A3B/235B; "strengthened the support of MCP" and tool-calling; official local-run recommendations: Ollama, LM Studio, llama.cpp.
+  - On 8 GB: Qwen3-8B at 4-bit (~5–6 GB) fits; Qwen3-14B at 4-bit (~9 GB) needs partial CPU offload into the 64 GB RAM (estimate from model size, **(unverified)** measurement). Whether 8–14B tool-calling is reliable enough for multi-step Blender scripting is only backed by community reports — **(partially unverified)**.
+  - **Verdict:** try `ollama run qwen3:8b` (or 14b with offload) as the MCP client model; if tool-call reliability frustrates, fall back to a cloud frontier model through the same MCP server. Llama-3.x-8B is a comparable alternative (Meta community licence — well-known, not re-verified here).
+
+---
+
+## 2. Direction 2 — AI-assisted modelling software exporting to Blender
+
+### Blender add-ons
+- **Dream Textures** — https://github.com/carson-katri/dream-textures: "Stable Diffusion built-in to Blender"; text-to-texture, inpainting, SD-based generation inside Blender. **GPL-3.0**, 8,310 stars, last push 2026-09-17 (active). VRAM requirement for SDXL-class models **(unverified)**; typical SDXL use implies ~8 GB+ with offloading. Not listed on extensions.blender.org (search "ai" → 29 results, no Dream Textures).
+  - **Verdict:** local option if we ever want AI-painted textures; our flat-colour style makes it optional.
+- **MCP for Blender** — see §1; it is also the umbrella that exposes Meshy/Tripo/Rodin/Hunyuan3D generation *inside* Blender.
+- **Scenario Blender plugin** — https://github.com/scenario-labs/blender-plugin: Blender 5.0+ extension, GPL-3.0, "AI images, video, 3D and PBR materials in the viewport, plus a local MCP server for agents" (repo metadata). Cloud-service backed (Scenario subscription) — pricing **(unverified)**.
+- **Mat2Palette Lite** — https://extensions.blender.org/add-ons/mat2palette-lite/ (PlayBear, 134 downloads): "Paint low-poly models with one material and a palette texture" — directly matches the OSRS palette workflow.
+- **Humboldt** — could **not verify** a current repo this session (GitHub search inconclusive) — **(unverified)**. Known as a node/geometry-based procedural modelling helper; not AI-core.
+- Search note: extensions.blender.org "ai" returns 29 mostly-unrelated results; the platform has **no** text-to-3D or AI-texture-generation add-on of note — the AI tooling lives on GitHub (Dream Textures, MCP for Blender) or in cloud services. Source: https://extensions.blender.org/search/?q=ai
+
+### Cloud services with export into Blender
+- **Meshy** — https://docs.meshy.ai/ (fetched 2026-12-22):
+  - **Free plan: 100 credits/month, no credit card** (docs FAQ). Exports **GLB, FBX, OBJ, BLEND** (embedded textures), STL, 3MF, USDZ, DXF. Models: Meshy 7.5/7.1 (2026), 6, 6 Lite, and game-asset models **T2.5 (up to 30,000 faces)** and T2; Meshy 7.5 "can also make a low-poly version of the model in the same generation". Blender plugin documented (docs.meshy.ai webapp/plugins/blender); MCP server + CLI for agents; REST API.
+  - **Verdict:** best cloud free-tier for our use — T2.5/low-poly modes + BLEND export; generate shape, decimate/flat-shade in Blender.
+- **Tripo (Tripo3D)** — https://developers.tripo3d.ai/en/pricing:
+  - Pay-as-you-go API: H3.1 image→3D $0.20 (no texture) / $0.30 (standard); H3.5 $0.30 / $0.40; add-ons incl. **Smart Low-poly +$0.10** and **Quad Mesh +$0.05** (H3.1), retopology $0.10–$0.40, format conversion; **P2.0** model line = "native quad topology built for games and real-time pipelines". Output formats GLB, FBX, OBJ, USDZ. MCP server + CLI; Blender logo among integrations. Consumer web-app free tier: **(unverified)**.
+  - **Verdict:** the Smart Low-poly/quad-mesh/retopo endpoints are the most explicit "game-asset" API options; cheap per-asset costs.
+- **Rodin / Hyper3D (Deemos)** — https://hyper3d.ai/:
+  - Active (fetched 2026-12-22). Products: Rodin (image/text→3D, WorldGen), ChatAvatar; **7-Day free trial** + subscription (pricing details **(unverified)**). Official **Blender add-on** (https://docs.hyper3d.ai/en/addons/blender-addon), also Unity/Unreal/Godot/Maya/3dsMax, ComfyUI, MCP support. Style presets include **Low Poly, Flat, Voxel, Pixel Art** — stylistically the closest match to OSRS. OmniCraft includes an AI texture generator.
+  - **Verdict:** worth a trial specifically for its Low-Poly/Flat style presets; no verified free tier beyond the 7-day trial.
+- **CSM.ai** — csm.ai and 3d.csm.ai both failed DNS resolution on 2026-12-22; site unreachable, status/ownership change **(unverified)**. Treat as effectively gone unless a new domain is found.
+- **Kaedim** — https://www.kaedim3d.com/ (fetched 2026-12-22): alive but repositioned as a **studio/enterprise 3D-production platform** ("Talk to us", ISO27001, IP isolation, revision loops). No self-serve free tier or published consumer pricing visible on the homepage — **(unverified)**; export formats not stated on the page fetched.
+  - **Verdict:** skip for a small indie pipeline; it is now a B2B service.
+
+### Scene-level generators with usable code
+- **Holodeck** (AI2) — https://github.com/allenai/Holodeck (CVPR 2024): language-guided generation of 3D **indoor embodied-AI environments** on AI2-THOR. Requires macOS/Ubuntu, an **OpenAI API key** (pins gpt-4o-2024-05-13), conda env; scenes are JSON loaded into **Unity via AI2-THOR**, not directly into Blender; assets via the objathor downloader. Licence **(unverified)**.
+  - **Verdict:** excellent for indoor room layouts; for an outdoor OSRS village it is mostly an idea source (its LLM→layout solver pattern is reusable), not a Blender asset pipeline.
+- **ProcTHOR** (AI2, NeurIPS 2022 Outstanding Paper) — https://github.com/allenai/procTHOR: `pip install procthor`; procedurally generates interactive houses compatible with AI2-THOR. No Blender export; same Unity/AI2-THOR constraint.
+  - **Verdict:** same as Holodeck — layout inspiration, not direct pipeline.
+- **HunyuanWorld-1.0** (Tencent, Jul 2025) — https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0: open-source text/image→**explorable 3D world**: panoramic world proxy → semantically layered mesh decomposition with **mesh export** (Draco) and disentangled foreground objects. **1.0-lite quantised version runs on consumer GPUs "such as 4090"** (Aug 2025 news item); fp8 quantisation/cache flags documented. Successors: WorldMirror (video/multi-view→world), WorldPlay (real-time), **HY-World-2.0** (Apr 2026). Licence **(unverified)**; 8 GB feasibility of the lite version **(unverified)**.
+  - **Verdict:** the most promising open *scene-scale* generator; outputs are photoreal-ish layered meshes, so treat as blockout/reference for village composition, then rebuild in `osrs_style.py` primitives.
+
+---
+
+## 3. Claims that could NOT be verified
+
+1. Tripo consumer web-app free-tier credits/limits (only API pricing verified).
+2. Hyper3D/Rodin subscription prices and free-tier specifics beyond the "7-Day Trial" link.
+3. Meshy: how many credits each generation costs (free 100 credits/month verified; per-generation credit cost not verified — pricing page is Cloudflare-blocked).
+4. Dream Textures VRAM requirement (SDXL-class inference on an 8 GB card).
+5. LGM VRAM requirement and current maintenance status beyond "last push 2024-08".
+6. Zero123 original repo URL/status (suirzz/Zero123 404 this session).
+7. CSM.ai current status/owner (DNS dead for csm.ai and 3d.csm.ai).
+8. Kaedim export formats and any remaining self-serve pricing.
+9. Humboldt — no current repo/add-on page confirmed this session.
+10. Holodeck and ProcTHOR licences; HunyuanWorld-1.0 licence and its VRAM on 8 GB.
+11. Hunyuan3D-2.1 `--low_vram_mode` actual behaviour on 8 GB; whether the EU-territory gap of its Community License also affects the separately-licensed code (code-vs-weights split not fully parsed).
+12. Reliability of local Qwen3-8B/14B (or Llama-8B) tool-calling for multi-step Blender scripting — community reports only.
+13. SF3D VRAM (only a secondary comparison blog states ~6 GB; model card silent).
+14. TripoSG weights licence on Hugging Face (repo code is MIT; weights card not checked).
+15. Actual polygon counts/quality of generated meshes vs OSRS chunkiness (no headless generation run was performed this session).
