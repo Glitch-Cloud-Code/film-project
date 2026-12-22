@@ -481,8 +481,9 @@ Still open:
 - The world now has the tavern, the smithy, a village scene, night
   lighting and two solver-tested camera paths. Next world work: more
   buildings and props, or real-footage measurements when available.
-- The tavern flythrough render (world/flythrough) predates the tavern
-  decor iteration; re-render it with camera_animation.py when wanted.
+- The tavern flythrough was re-rendered after the decor iteration with
+  Blender 5.2 (the portable 4.5 blender has no image_settings.media_type,
+  so camera_animation.py must run under 5.2).
 - Real footage work is still blocked on user measurements (tag size,
   set layout, rolling shutter).
 - The review is done; its findings are addressed in the follow-up commit and recorded in the session section above.
@@ -555,5 +556,7 @@ Still open:
 8. Renders regenerated.
    Tavern day previews, night stills, the village wide shot and the
    night village shot were all rebuilt and re-rendered after the decor
-   changes. The flythrough was not re-rendered; it is stale against the
-   new geometry (see Still open).
+   changes. The flythrough was re-rendered as well, under Blender 5.2:
+   the portable 4.5 blender fails on image_settings.media_type, which
+   camera_animation.py needs for MPEG-4 output. Check frames at 30%,
+   55% and 80% of the clip show no clipping against the new props.
