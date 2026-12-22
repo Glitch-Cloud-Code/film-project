@@ -356,6 +356,12 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
    osrs_style.reset_materials() so two builds in one Blender session
    do not reuse purged material datablocks.
 
+10. Village scene: world/build_world.py combines tavern and smithy on
+    one ground plane with a dirt path between them and renders the
+    cam_village wide shot into world/village/renders/, saving
+    village/village.blend. The village camera sits southwest so both
+    buildings read together.
+
 ## Saved memories
 
 Cross-session memories already hold the X-drive preference, the Blender

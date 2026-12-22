@@ -9,9 +9,19 @@ saturated colours, no textures.
 - `osrs_style.py` — the style kit. One palette, one material cache, and
   the primitive helpers (`box`, `cylinder`, `sphere`, `tri_prism`) plus
   reusable props (`barrel`, `stool`, `round_table`, `bottle`, `lantern`).
-  Every helper forces flat shading, so scenes stay consistent.
+  Every helper forces flat shading, so scenes stay consistent. Call
+  `reset_materials()` after a factory reset when building twice in one
+  Blender session.
 - `build_tavern.py` — builds the tavern, saves `tavern/tavern.blend`
   and renders four preview stills into `tavern/renders/`.
+- `build_smithy.py` — builds the smithy shed and renders two previews
+  into `smithy/renders/`.
+- `build_world.py` — one scene with tavern, smithy, shared ground and a
+  village path; renders `village/renders/cam_village.png` and saves
+  `village/village.blend`.
+- `marker_test_render.py`, `flythrough_solve_render.py`,
+  `camera_animation.py`, `make_tag_textures.py`, `probe_waypoints.py` —
+  the solver tests and the flythrough (see below).
 
 ## Run
 
@@ -105,7 +115,9 @@ open-front shed on a stone pad with a forge and bellows, an anvil on a
 stump and a quench barrel. It renders as its own preview scene with two
 cameras (`cam_smithy`, `cam_forge`) into `world/smithy/renders/`. The
 ground plane is local to the preview; place both buildings together by
-importing both builders in one scene.
+importing both builders in one scene. `build_world.py` does exactly that
+and adds a dirt path from the tavern door to the smithy pad; its
+`cam_village` wide shot shows both buildings.
 
 ## Lighting notes
 
