@@ -381,6 +381,14 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
     village/renders/night_cam_village.png; the forge and door glows
     carry the shot against a dark sky.
 
+14. Fourth review pass: back-bar shelves centred and bottles refitted,
+    side panels shortened clear of the counter top, the buried west
+    window moved east, the stair head meets the first floor, the well
+    bucket hangs from a rope, north stall posts reach the awning, and
+    tag 16 sits low on the clear front wall so orbit frames keep a
+    second tag plane in view. All seven tests green; all renders
+    regenerated.
+
 ## Saved memories
 
 Cross-session memories already hold the X-drive preference, the Blender
