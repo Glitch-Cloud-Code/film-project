@@ -1,0 +1,153 @@
+# Film Project Handoff
+
+Read this file first. It carries the state forward into a fresh chat.
+Written 2026-12-22, around 00:45 local time. Updated 2026-12-22, around
+12:35 local time (test footage import step added).
+
+## Project goal
+
+Actors are filmed in front of a green screen, holding props. Camera
+movement is captured in 3D with printed AprilTag markers, solved into
+game-world camera motion, and the world is built in Blender. Keying and
+post-production are done by the user with CorridorKey 2.0 inside
+Blender. The assistant writes all custom software.
+Scope from the user: world plus a camera solver. Post is the user's job.
+
+## Locked decisions
+
+- Blender-native world. Keying via the CorridorKey 2.0 Blender extension.
+- Camera is a DJI Osmo Pocket 3. Fixed lens, about 7.33 mm focal, 13.2 mm
+  sensor. Film 4K, deliver 1080p. Solve on 4K.
+- Markers are AprilTag 36h11 printed on A4 matte paper, placed across the
+  room. Known focal length fixes the metric scale.
+- Software budget zero. OpenCV (Apache), Blender (GPL), AprilTag (BSD).
+- Work and downloads live on X:, never C:.
+
+## Environment facts
+
+- Windows. Session workspace is X:\film-project.
+- User Blender: D:\Blender\blender.exe, version 5.2.0 LTS.
+- Portable Blender 4.5.18: X:\tools\blender-4.5.18-windows-x64\blender.exe.
+- System Python 3.11 with OpenCV 5.1 and numpy 2.3. No ffmpeg on PATH.
+  OpenCV writes mp4v but not HEVC. Encode clips with mp4v.
+- CorridorKey 2.0: OFX bundle plus Blender extension installed under
+  Blender 5.2 user extensions (id corridorkey). The Film Kit panel addon
+  lives in %APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\filmkit.
+- Hardware: Ryzen 5 3600X, 64 GB RAM, RTX 3070. Background EEVEE renders
+  about 15 s per frame at 720p on this machine. Plan render times around it.
+
+## Repository map (X:\film-project)
+
+- PLAN.md v0.6. Pipeline plan. Kept lint-clean with the STE linter.
+- greensolve/solver/ contains intrinsics.py, detection.py, solve.py,
+  pipeline.py and synthetic.py. The synthetic solve test passes with
+  30 of 30 frames and millimetre-level position error.
+- greensolve/scripts/ holds the demo chain (demo_footage, demo_solve,
+  demo_blender_scene, demo_composite), the marker printing tools
+  (make_print_sheet, build_layout) and the test-footage tools
+  (make_test_tags, make_test_footage, encode_test_footage,
+  validate_test_footage). It also holds enable_filmkit, verify_filmkit,
+  smoke tests and probe scripts.
+- greensolve/blender_addon/filmkit/ is the Blender panel. Current design:
+  one labeled row per input, one built-in folder icon per path field.
+- greensolve/data/ holds demo artifacts, print sheets, set_layout.json,
+  sample footage and the test_footage folder.
+- MARKERS.md explains printing and placement.
+
+## Test footage work (latest)
+
+- make_test_footage.py builds a green room with four 300 mm AprilTag
+  planes at surveyed world positions using emission materials. It imports
+  data/test_footage/person.glb, a free rigged model with Mixamo bones and
+  Walk, Run and Idle clips. A parent empty carries the walking path. The
+  Walk NLA strip drives the limbs in place after its object-level
+  channels are removed. A 35 mm camera arcs around the set. Sun and area
+  lights provide key, fill and rim. It renders 90 PNG frames at
+  1280x720 and writes gt.json with ground-truth camera matrices.
+- encode_test_footage.py turns the frames into test_footage.mp4.
+- validate_test_footage.py solves the clip against gt.json and writes
+  test_camera.csv and test_report.json with position and rotation errors.
+- The background job finished. The clip and validation exist:
+  data/test_footage/test_footage.mp4 (90 frames, 1.4 MB), plus
+  test_camera.csv and test_report.json. Solver results on the clip:
+  83 of 90 frames solved, mean reprojection 0.25 px, mean position
+  error 66 mm, mean rotation error 0.53 degrees.
+- Blender 5.2 dropped the BLENDER_EEVEE_NEXT engine name, so the old
+  script silently fell back to Cycles CPU. That is why Task Manager
+  showed CPU near 90 percent and GPU idle. The script now tries the
+  EEVEE names in order and enables Cycles GPU otherwise.
+- import_test_footage.py imports the solved poses into
+  data/test_footage/test_footage_scene.blend: it keys a camera from the
+  csv, builds four 3D marker quads from the surveyed corners, loads the
+  clip into the VSE, and builds a compositor node group that overlays
+  the markers on the footage. It renders check frames 1, 45 and 75 into
+  data/test_footage/check_frames.
+- render_markers.py renders the markers alone on transparent film into
+  data/test_footage/markers_*.png. blend_alignment.py blends those with
+  the footage frames into data/test_footage/aligned. probe_alignment.py
+  measures the corner error in pixels against detected AprilTags.
+- Verified conventions, checked against gt.json and the mp4:
+  csv row N is the solve of footage frame N+1 (gt index N), so the
+  camera is keyed at scene frame N+1. The csv rvec is the OpenCV
+  world-to-camera rotation vector. cx/cy/cz mm is the camera centre.
+  The blender_matrix conversion in import_test_footage.py matches.
+- Alignment result on the check frames: frame 1 mean 1.04 px, frame 75
+  mean 1.00 px, frame 45 mean 9.26 px (tag 12 at 0.86 px, tag 13 at
+  17.65 px). Frame 45 comes from a one-tag solve (csv row 44), whose
+  pose carries about 211 mm of error. The other solved frames sit at
+  about 1 px. The scene camera uses the gt.json intrinsics (35 mm lens,
+  36 mm sensor) to match the test footage; real Pocket 3 footage needs
+  7.33 mm and 13.2 mm instead.
+- Scene camera verification: probe_scene_cam.py opens the saved scene
+  and compares the camera to the csv at frames 1, 45 and 75. Result
+  after the QUATERNION fix: 0.0 mm position error and 0.02 deg forward
+  error at every check frame. probe_fcurves.py dumps the camera
+  animation channels and showed the identity-quaternion bug. Rendered
+  markers now land 0.2 to 0.6 px from the detected footage tags in
+  frame 1, so the whole render path is verified end to end.
+
+## Blender 5.x traps, all verified the hard way
+
+- scene.node_tree is gone. Use scene.compositing_node_group.
+- image_settings.file_format has no FFMPEG entry in 5.x. Render PNG
+  frames, then encode outside Blender.
+- Action.fcurves is gone. Use action.layers, strips and channelbags.
+- An imported GLB action can drive object-level location and scale and
+  silently override your keyframes. Strip those channels or move a
+  parent carrier instead.
+- Panel class names must contain _PT_. PointerProperty comes from
+  bpy.props, not bpy.
+- CompositorNodeComposite is gone in 5.2. Give the compositor node
+  group an interface output socket and feed a NodeGroupOutput node.
+- A VSE strip renders as opaque footage on top of the 3D overlay. Set
+  render.use_sequencer to False and keep the strip for playback only.
+- Keyframing rotation_quaternion while the camera rotation_mode is XYZ
+  stores the identity quaternion in every key, so the rotation stays
+  stuck while the location keys work. Set rotation_mode to QUATERNION
+  before keying. import_test_footage.py does this in build_camera.
+- cv2.aruco.AprilTagDetector does not exist in OpenCV 5.1. Use
+  ArucoDetector(getPredefinedDictionary(DICT_APRILTAG_36h11),
+  DetectorParameters()) and call detectMarkers.
+
+## Next steps
+
+1. Walk the user through opening data/test_footage/test_footage_scene.blend
+   in Blender 5.2: scrub the timeline, use Rendered shading to see the
+   footage with the solved-camera markers over it, and mute the overlay
+   for clean renders. The residual tag offset at frame 45 is solver
+   error, not a setup bug.
+2. When real footage is ready: print markers with make_print_sheet.py,
+   measure the set into data/set_layout.json, run build_layout.py, then
+   solve on set. Swap the scene intrinsics to the Pocket 3 values
+   (7.33 mm lens, 13.2 mm sensor) and re-run the import script.
+3. Keying pass with CorridorKey 2.0 through the Film Kit panel.
+4. Relight pass and EXR layer export for handoff.
+5. Open user questions: frame rate target, final tag size and physical
+   set layout, Pocket 3 rolling-shutter readout timing.
+
+## Saved memories
+
+Cross-session memories already hold the X-drive preference, the Blender
+5.2 and CorridorKey install facts, the Phase 0 solve pass, the relight
+pipeline decision and the sample-footage dry run. Use memory recall in
+the new chat instead of rediscovering them.

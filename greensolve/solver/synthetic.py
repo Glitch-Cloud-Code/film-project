@@ -1,0 +1,132 @@
+"""Synthetic green-screen scene for Phase 0 validation.
+
+The renderer draws fiducials on a uniform green background with a known
+camera path. Ground-truth poses make the solver error measurable without
+any real footage. World units are millimetres. World axes: X right,
+Y up, Z toward the camera. The green wall sits at z=0 and the floor at
+y=0.
+"""
+
+import cv2
+import numpy as np
+
+from .intrinsics import Intrinsics
+
+GREEN_BGR = (34, 165, 64)
+WORLD_UP = np.array([0.0, 1.0, 0.0], dtype=np.float64)
+
+
+def camera_pose(center, target):
+    """World-to-camera rotation and translation for a look-at camera.
+
+    Returns (R, tvec) in the OpenCV convention. X right, Y down, Z
+    forward in camera coordinates. R has determinant +1, so it is a true
+    rotation. The camera x axis is down cross forward.
+    """
+    center = np.asarray(center, dtype=np.float64)
+    target = np.asarray(target, dtype=np.float64)
+    forward = target - center
+    forward = forward / np.linalg.norm(forward)
+    up_perp = WORLD_UP - np.dot(WORLD_UP, forward) * forward
+    up_perp = up_perp / np.linalg.norm(up_perp)
+    down = -up_perp
+    R = np.vstack([np.cross(down, forward), down, forward])
+    tvec = -R @ center
+    return R, tvec
+
+
+def make_layout(tag_side_mm=120.0):
+    """Wall tags plus floor tags. Corners in mm, order TL, TR, BR, BL.
+
+    Wall tags sit on the z=0 plane. Floor tags sit on the y=0 plane.
+    """
+    h = tag_side_mm / 2.0
+    layout = {}
+    wall_positions = {10: (-1200.0, 400.0), 11: (1200.0, 400.0),
+                      12: (-400.0, 1400.0), 13: (400.0, 1400.0)}
+    # Corner order must match the marker bitmap as seen from the camera
+    # side: TL, TR, BR, BL. A reversed cycle mirrors the tag and the
+    # AprilTag decoder rejects mirrors.
+    for tag_id, (x, y) in wall_positions.items():
+        layout[tag_id] = np.array(
+            [[x - h, y + h, 0.0], [x + h, y + h, 0.0],
+             [x + h, y - h, 0.0], [x - h, y - h, 0.0]],
+            dtype=np.float64,
+        )
+    floor_positions = {20: (-800.0, 1500.0), 21: (800.0, 1500.0)}
+    for tag_id, (x, z) in floor_positions.items():
+        layout[tag_id] = np.array(
+            [[x - h, 0.0, z - h], [x + h, 0.0, z - h],
+             [x + h, 0.0, z + h], [x - h, 0.0, z + h]],
+            dtype=np.float64,
+        )
+    return layout
+
+
+def make_tag_images(dictionary, tag_ids, side_px=200):
+    """Render the fiducial bitmaps for the given tag ids."""
+    return {
+        tag_id: cv2.aruco.generateImageMarker(dictionary, tag_id, side_px, 1)
+        for tag_id in tag_ids
+    }
+
+
+def render_frame(R, C, intrinsics, layout, tag_images,
+                 size=(1920, 1080), background=GREEN_BGR):
+    """Render one frame of the synthetic scene.
+
+    R, C: world-to-camera rotation and camera centre in mm.
+    Tags are composited far-to-near (painter's algorithm).
+    """
+    W, H = size
+    frame = np.full((H, W, 3), background, dtype=np.uint8)
+    ids = list(layout.keys())
+
+    depths = []
+    for tag_id in ids:
+        corners = np.asarray(layout[tag_id], dtype=np.float64)
+        p_cam = (corners - C) @ R.T
+        depths.append(float(p_cam[:, 2].mean()))
+    order = np.argsort(np.asarray(depths))[::-1]
+
+    for idx in order:
+        tag_id = ids[idx]
+        corners = np.asarray(layout[tag_id], dtype=np.float64)
+        p_cam = (corners - C) @ R.T
+        if np.any(p_cam[:, 2] <= 1.0):
+            continue  # tag is behind or at the camera plane
+        proj = (intrinsics.K @ p_cam.T).T
+        uv = proj[:, :2] / proj[:, 2:3]
+        tag = tag_images[tag_id]
+        s = tag.shape[0]
+        src = np.array(
+            [[0.0, 0.0], [s - 1.0, 0.0], [s - 1.0, s - 1.0], [0.0, s - 1.0]],
+            dtype=np.float32,
+        )
+        M = cv2.getPerspectiveTransform(src, uv.astype(np.float32))
+        warped = cv2.warpPerspective(tag, M, (W, H))
+        warped = cv2.cvtColor(warped, cv2.COLOR_GRAY2BGR)
+        mask_src = np.full((s, s), 255, dtype=np.uint8)
+        mask = cv2.warpPerspective(mask_src, M, (W, H), borderValue=0)
+        keep = mask > 127
+        frame[keep] = warped[keep]
+    return frame
+
+
+def camera_path(n_frames, radius_x=600.0, height=1500.0, depth=2500.0,
+                target=(0.0, 900.0, 0.0)):
+    """A gentle arc in front of the wall. Returns (centers, R, tvec) lists."""
+    centers = []
+    rotations = []
+    translations = []
+    for i in range(n_frames):
+        theta = np.linspace(-0.35, 0.35, n_frames)[i]
+        C = np.array(
+            [radius_x * np.sin(theta), height, depth * np.cos(theta)],
+            dtype=np.float64,
+        )
+        R, tvec = camera_pose(C, np.asarray(target, dtype=np.float64))
+        centers.append(C)
+        rotations.append(R)
+        translations.append(tvec)
+    return centers, rotations, translations

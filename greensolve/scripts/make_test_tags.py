@@ -1,0 +1,10 @@
+﻿import os
+import cv2
+
+out = r"X:\film-project\greensolve\data\test_footage\tags"
+os.makedirs(out, exist_ok=True)
+dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36H11)
+for tag_id in (10, 11, 12, 13):
+    image = cv2.aruco.generateImageMarker(dictionary, tag_id, 512, 1)
+    cv2.imwrite(os.path.join(out, f"tag_{tag_id}.png"), image)
+print("tags written:", sorted(os.listdir(out)))

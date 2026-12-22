@@ -1,0 +1,9 @@
+{
+  "origin_note": "Millimetres. Origin at a fixed floor corner behind the camera. X right, Y up, Z toward the green screen. Measure tag centres with a tape measure and fill in real values on set.",
+  "tags": [
+    {"id": 10, "center_mm": [-800, 1200, 2500], "facing": "-z", "side_mm": 120.0},
+    {"id": 11, "center_mm": [900, 1200, 3500], "facing": "-z", "side_mm": 120.0},
+    {"id": 12, "center_mm": [-2200, 1500, 3000], "facing": "+x", "side_mm": 120.0},
+    {"id": 13, "center_mm": [600, 0, 2000], "facing": "+y", "side_mm": 120.0}
+  ]
+}

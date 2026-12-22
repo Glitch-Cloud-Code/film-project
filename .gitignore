@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Blender backups
+*.blend1
+
+# Large regenerable media (rebuild with scripts/):
+# - extracted frames from sample footage
+greensolve/data/sample_footage/frames/
+greensolve/data/sample_footage/annotated/
+# - generated test footage frames
+greensolve/data/test_footage/frames/
+# - CorridorKey intermediate renders
+greensolve/data/demo/corridorkey_out/
+*.exr
