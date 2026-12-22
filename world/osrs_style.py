@@ -11,7 +11,7 @@ World units are metres. Z is up. Run inside Blender headless:
 import bpy
 
 PALETTE = {
-    "wood_dark":  (0.16, 0.10, 0.06),
+    "wood_dark":  (0.22, 0.14, 0.08),
     "wood_mid":   (0.30, 0.19, 0.10),
     "wood_light": (0.44, 0.29, 0.15),
     "stone":      (0.44, 0.44, 0.42),
@@ -20,6 +20,7 @@ PALETTE = {
     "roof":       (0.33, 0.23, 0.14),
     "brick":      (0.46, 0.22, 0.15),
     "metal":      (0.38, 0.38, 0.42),
+    "glass_dark": (0.10, 0.12, 0.16),
     "brass":      (0.62, 0.48, 0.20),
     "green":      (0.24, 0.42, 0.17),
     "soil":       (0.30, 0.24, 0.17),
@@ -83,7 +84,8 @@ def _finish(obj, colour, glow=False, glow_strength=6.0):
     return obj
 
 
-def box(name, location, size, colour, rotation=(0.0, 0.0, 0.0), glow=False):
+def box(name, location, size, colour, rotation=(0.0, 0.0, 0.0), glow=False,
+        glow_strength=6.0):
     """Add one axis-scaled box at location with size in metres."""
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=location,
                                     rotation=rotation)
@@ -91,7 +93,7 @@ def box(name, location, size, colour, rotation=(0.0, 0.0, 0.0), glow=False):
     obj.name = name
     obj.scale = size
     bpy.context.view_layer.update()
-    return _finish(obj, colour, glow)
+    return _finish(obj, colour, glow, glow_strength)
 
 
 def cylinder(name, location, radius, depth, colour,
@@ -123,7 +125,7 @@ def tri_prism(name, points_a, points_b, colour):
     """
     mesh = bpy.data.meshes.new(name)
     verts = [tuple(p) for p in points_a] + [tuple(p) for p in points_b]
-    faces = [(0, 1, 2), (3, 5, 4), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)]
+    faces = [(2, 1, 0), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)]
     mesh.from_pydata(verts, [], faces)
     mesh.validate()
     obj = bpy.data.objects.new(name, mesh)
@@ -181,10 +183,11 @@ def lantern(name, location):
     x, y, z = location
     cylinder(f"{name}_rod", (x, y, z + 0.25), 0.012, 0.5, "metal",
              vertices=5)
-    box(f"{name}_body", (x, y, z), (0.14, 0.14, 0.20), "lantern", glow=True)
+    box(f"{name}_body", (x, y, z), (0.14, 0.14, 0.20), "lantern", glow=True,
+        glow_strength=2.0)
     box(f"{name}_cap", (x, y, z + 0.13), (0.18, 0.18, 0.04), "metal")
     light_data = bpy.data.lights.new(f"{name}_light", "POINT")
-    light_data.energy = 25.0
+    light_data.energy = 80.0
     light_data.color = (1.0, 0.72, 0.42)
     light_data.shadow_soft_size = 0.10
     light = bpy.data.objects.new(f"{name}_light", light_data)

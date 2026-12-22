@@ -1,0 +1,441 @@
+"""Build the OSRS-style tavern: a two-floor building, bar on the first floor.
+
+The building follows the British reading: the ground floor holds the
+entrance, the hearth and storage; a stair runs up to the first floor,
+which is the tavern hall with the bar counter, the back bar and the
+tables. Everything is low-poly, flat shaded and plain coloured, in the
+Old School RuneScape manner (see osrs_style.py).
+
+Run headless:
+  blender.exe --background --python build_tavern.py
+
+Writes world/tavern/tavern.blend and renders four preview stills into
+world/tavern/renders/.
+"""
+
+import math
+import os
+import sys
+
+import bpy
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import osrs_style as S
+
+OUT_DIR = os.path.join(HERE, "tavern")
+RENDER_DIR = os.path.join(OUT_DIR, "renders")
+BLEND_PATH = os.path.join(OUT_DIR, "tavern.blend")
+
+# Building shell, metres, Z up.
+# Footprint x -4..4, y -3..3. Wall thickness 0.2.
+# Ground floor z 0..2.6, slab 2.6..2.8, first floor 2.8..5.2.
+# Roof: eaves z 5.05 at y +/-3.4, ridge z 6.8 along x.
+WALL_T = 0.2
+GF_H = 2.6          # ground floor wall height
+SLAB_Z0, SLAB_Z1 = 2.6, 2.8
+FF_Z0 = 2.8         # first floor surface (slab top)
+FF_H = 2.4          # first floor wall height
+FF_TOP = FF_Z0 + FF_H
+RIDGE_Z = 6.8
+EAVE_Z = 5.05
+EAVE_Y = 3.4
+
+
+def aim(obj, target):
+    """Point one object at a world target."""
+    from mathutils import Vector
+    d = Vector(target) - obj.location
+    obj.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+
+# ---------------------------------------------------------------- shell
+
+def build_shell():
+    """Walls for both floors, with the ground-floor door gap."""
+    # Ground floor front wall with a door gap x -0.6..0.6, z 0..2.0.
+    S.box("wall_front_gf_left", (-2.3, -2.9, GF_H / 2), (3.4, WALL_T, GF_H),
+          "plaster")
+    S.box("wall_front_gf_right", (2.3, -2.9, GF_H / 2), (3.4, WALL_T, GF_H),
+          "plaster")
+    S.box("wall_front_gf_lintel", (0.0, -2.9, 2.3), (1.2, WALL_T, 0.6),
+          "plaster")
+    # Ground floor back, left, right walls.
+    S.box("wall_back_gf", (0.0, 2.9, GF_H / 2), (8.0, WALL_T, GF_H),
+          "plaster")
+    S.box("wall_left_gf", (-3.9, 0.0, GF_H / 2), (WALL_T, 6.0, GF_H),
+          "plaster")
+    S.box("wall_right_gf", (3.9, 0.0, GF_H / 2), (WALL_T, 6.0, GF_H),
+          "plaster")
+    # First floor walls, full.
+    S.box("wall_front_ff", (0.0, -2.9, FF_Z0 + FF_H / 2), (8.0, WALL_T, FF_H),
+          "plaster")
+    S.box("wall_back_ff", (0.0, 2.9, FF_Z0 + FF_H / 2), (8.0, WALL_T, FF_H),
+          "plaster")
+    S.box("wall_left_ff", (-3.9, 0.0, FF_Z0 + FF_H / 2), (WALL_T, 6.0, FF_H),
+          "plaster")
+    S.box("wall_right_ff", (3.9, 0.0, FF_Z0 + FF_H / 2), (WALL_T, 6.0, FF_H),
+          "plaster")
+    # Ground floor: stone slab floor.
+    S.box("floor_gf", (0.0, 0.0, -0.05), (8.0, 6.0, 0.1), "stone")
+    # Timber posts and beams, the Tudor look.
+    for x, y in ((-3.85, -2.85), (3.85, -2.85), (-3.85, 2.85), (3.85, 2.85),
+                 (0.0, 2.85), (-3.85, 0.0), (3.85, 0.0)):
+        S.box(f"post_{x}_{y}", (x, y, GF_H / 2), (0.16, 0.16, GF_H),
+              "wood_dark")
+    for y in (-2.85, 2.85):
+        S.box(f"beam_gf_x{y}", (0.0, y, GF_H - 0.12), (7.7, 0.14, 0.2),
+              "wood_dark")
+    for x in (-3.85, 3.85):
+        S.box(f"beam_gf_y{x}", (x, 0.0, GF_H - 0.12), (0.14, 5.7, 0.2),
+              "wood_dark")
+
+
+def build_slab():
+    """Floor slab with a stair hole over the back-right stair run."""
+    pieces = [
+        ("slab_a", (0.0, -0.6, (SLAB_Z0 + SLAB_Z1) / 2), (8.0, 4.8, 0.2)),
+        ("slab_b", (-2.1, 2.4, (SLAB_Z0 + SLAB_Z1) / 2), (3.8, 1.2, 0.2)),
+        ("slab_c", (3.85, 2.4, (SLAB_Z0 + SLAB_Z1) / 2), (0.3, 1.2, 0.2)),
+    ]
+    for name, loc, size in pieces:
+        S.box(name, loc, size, "stone")
+        # Wood floor overlay on the first floor.
+        S.box(f"{name}_wood", (loc[0], loc[1], FF_Z0 + 0.03),
+              (size[0], size[1], 0.06), "wood_mid")
+
+
+def build_roof():
+    """Steep gable roof, two sloped planes and plaster gable ends."""
+    dy = EAVE_Y
+    dz = RIDGE_Z - EAVE_Z
+    length = math.sqrt(dy * dy + dz * dz)
+    angle = math.atan2(dz, dy)
+    mid_y = dy / 2.0
+    mid_z = (RIDGE_Z + EAVE_Z) / 2.0
+    S.box("roof_south", (0.0, -mid_y, mid_z), (8.6, length + 0.15, 0.12),
+          "roof", rotation=(angle, 0.0, 0.0))
+    S.box("roof_north", (0.0, mid_y, mid_z), (8.6, length + 0.15, 0.12),
+          "roof", rotation=(-angle, 0.0, 0.0))
+    # Gable ends: triangular prisms at both x ends.
+    for side, x in (("west", -4.0), ("east", 3.8)):
+        tri_a = [(x, -3.0, FF_TOP), (x, 3.0, FF_TOP), (x, 0.0, RIDGE_Z)]
+        tri_b = [(x + 0.2, -3.0, FF_TOP), (x + 0.2, 3.0, FF_TOP),
+                 (x + 0.2, 0.0, RIDGE_Z)]
+        S.tri_prism(f"gable_{side}", tri_a, tri_b, "plaster")
+    # Ridge beam.
+    S.box("ridge", (0.0, 0.0, RIDGE_Z + 0.05), (8.6, 0.16, 0.16),
+          "wood_dark")
+
+
+def build_chimney():
+    """Chimney from the hearth through the roof, with a cap."""
+    S.box("chimney", (3.55, 0.0, 3.65), (0.9, 1.1, 7.3), "stone_dark")
+    S.box("chimney_cap", (3.55, 0.0, 7.35), (1.1, 1.3, 0.12), "stone_dark")
+
+
+# ---------------------------------------------------------------- ground
+
+def build_door():
+    """Double door in the front gap, slightly ajar panels and handles."""
+    S.box("door_left", (-0.31, -2.9, 1.0), (0.58, 0.09, 2.0), "wood_dark")
+    S.box("door_right", (0.31, -2.9, 1.0), (0.58, 0.09, 2.0), "wood_dark")
+    for x in (-0.06, 0.06):
+        S.box(f"door_handle_{x}", (x, -2.83, 1.05), (0.05, 0.05, 0.16),
+              "metal")
+    # Hanging sign outside, the OSRS tavern way.
+    S.box("sign_post", (1.6, -3.35, 1.4), (0.1, 0.1, 2.8), "wood_dark")
+    S.box("sign_arm", (1.6, -3.6, 2.7), (0.08, 0.55, 0.08), "wood_dark")
+    S.box("sign_board", (1.6, -3.75, 2.35), (0.7, 0.06, 0.45), "wood_mid")
+
+
+def build_hearth():
+    """Open hearth on the right wall: fire glow, logs and a warm light."""
+    # Chimney breast inside the room.
+    S.box("hearth_breast", (3.55, 0.0, 1.3), (0.7, 1.6, 2.6), "stone_dark")
+    S.box("hearth_opening", (3.18, 0.0, 0.75), (0.08, 0.95, 0.95),
+          "wood_dark")
+    S.box("hearth_fire", (3.12, 0.0, 0.55), (0.06, 0.6, 0.45), "fire",
+          glow=True, glow_strength=3.0)
+    for dy in (-0.18, 0.18):
+        S.cylinder(f"hearth_log_{dy}", (3.05, dy, 0.3), 0.07, 0.55,
+                   "wood_dark", rotation=(math.pi / 2, 0.0, 0.0),
+                   vertices=6)
+    # Mantel above the opening.
+    S.box("hearth_mantel", (3.15, 0.0, 1.35), (0.35, 1.3, 0.12),
+          "wood_dark")
+    light_data = bpy.data.lights.new("hearth_light", "POINT")
+    light_data.energy = 150.0
+    light_data.color = (1.0, 0.5, 0.2)
+    light_data.shadow_soft_size = 0.15
+    light = bpy.data.objects.new("hearth_light", light_data)
+    light.location = (2.85, 0.0, 0.7)
+    bpy.context.collection.objects.link(light)
+
+
+def build_stairs():
+    """Solid step stair from the ground floor to the first floor.
+
+    The stair runs along the back wall from x 3.4 down to x 0, rising
+    0.2 m per step. The slab hole above it is cut in build_slab.
+    """
+    n_steps = 14
+    rise, tread = 0.2, 0.25
+    for i in range(1, n_steps + 1):
+        x = 3.4 - tread * (i - 0.5)
+        top = rise * i
+        S.box(f"step_{i:02d}", (x, 2.35, top / 2), (tread, 0.9, top),
+              "wood_dark")
+
+
+def build_ground_floor():
+    build_door()
+    build_hearth()
+    build_stairs()
+    # Two tables with stools on the left side.
+    for i, (tx, ty) in enumerate(((-2.3, -0.9), (-2.3, 1.3))):
+        S.round_table(f"gf_table_{i}", (tx, ty, 0.0))
+        S.stool(f"gf_stool_{i}a", (tx - 0.8, ty + 0.2, 0.0))
+        S.stool(f"gf_stool_{i}b", (tx + 0.5, ty - 0.6, 0.0))
+    # Barrels in the back-left corner.
+    S.barrel("gf_barrel_a", (-3.4, 2.35, 0.0))
+    S.barrel("gf_barrel_b", (-2.85, 2.5, 0.0), colour="wood_dark")
+    # One lantern near the door. The rod reaches the slab above.
+    S.lantern("gf_lantern", (-1.3, -2.3, 2.1))
+
+
+# ---------------------------------------------------------------- first
+
+def build_bar():
+    """L-shaped bar counter with the back bar, shelves and taps.
+
+    The main counter runs along the front wall, the return along the
+    left wall. The back bar stands against the front wall behind the
+    counter: back panel, two side panels, three shelves, bottles.
+    """
+    # Main counter.
+    S.box("bar_main_panel", (-1.4, -2.25, 3.35), (3.8, 0.6, 0.98),
+          "wood_dark")
+    S.box("bar_main_top", (-1.4, -2.25, 3.87), (4.0, 0.78, 0.06),
+          "wood_light")
+    # Return counter along the left wall.
+    S.box("bar_return_panel", (-3.6, -1.15, 3.35), (0.6, 1.6, 0.98),
+          "wood_dark")
+    S.box("bar_return_top", (-3.6, -1.15, 3.87), (0.78, 1.78, 0.06),
+          "wood_light")
+    # Back bar carcass.
+    S.box("backbar_back", (-1.4, -2.86, 3.93), (3.8, 0.07, 2.14),
+          "wood_dark")
+    S.box("backbar_side_w", (-3.27, -2.72, 3.93), (0.07, 0.32, 2.14),
+          "wood_dark")
+    S.box("backbar_side_e", (0.47, -2.72, 3.93), (0.07, 0.32, 2.14),
+          "wood_dark")
+    for shelf, z in enumerate((3.35, 3.95, 4.55)):
+        S.box(f"backbar_shelf_{shelf}", (-1.4, -2.72, z), (3.72, 0.3, 0.05),
+              "wood_mid")
+        for k in range(10):
+            x = -3.0 + k * 0.35
+            tint = S.BOTTLE_TINTS[(shelf + k) % len(S.BOTTLE_TINTS)]
+            S.bottle(f"bottle_{shelf}_{k}", (x, -2.72, z + 0.025), tint)
+    # Three brass taps on the main counter.
+    for k, x in enumerate((-2.3, -1.7, -1.1)):
+        S.cylinder(f"tap_{k}", (x, -2.45, 3.98), 0.03, 0.16, "brass",
+                   vertices=6)
+        S.sphere(f"tap_handle_{k}", (x, -2.45, 4.08), 0.035, "brass",
+                 segments=8, rings=5)
+
+
+def build_hall():
+    """First-floor hall: tables, stools, lanterns, ceiling beams, windows."""
+    # Tables with stools, clear of the stair hole at y > 1.8.
+    for i, (tx, ty) in enumerate(((1.6, -1.2), (2.7, 0.7))):
+        S.round_table(f"ff_table_{i}", (tx, ty, FF_Z0 + 0.06))
+        S.stool(f"ff_stool_{i}a", (tx - 0.75, ty + 0.3, FF_Z0 + 0.06))
+        S.stool(f"ff_stool_{i}b", (tx + 0.45, ty - 0.6, FF_Z0 + 0.06))
+        S.stool(f"ff_stool_{i}c", (tx + 0.2, ty + 0.75, FF_Z0 + 0.06))
+    # A barrel used as a side table.
+    S.barrel("ff_barrel", (0.9, 1.2, FF_Z0 + 0.06), colour="wood_dark",
+             radius=0.3, height=0.7)
+    # Ceiling beams and two hanging lanterns.
+    for y in (-1.5, 0.0, 1.5):
+        S.box(f"ceiling_beam_{y}", (0.0, y, FF_TOP - 0.15), (7.7, 0.18, 0.26),
+              "wood_dark")
+    S.lantern("ff_lantern_a", (-1.0, -0.6, 4.55))
+    S.lantern("ff_lantern_b", (1.9, -0.9, 4.55))
+    # Two windows in the front wall with warm light outside.
+    for k, x in enumerate((-2.0, 2.0)):
+        S.box(f"window_glass_{k}", (x, -2.79, 4.2), (0.9, 0.08, 1.0),
+              "glass_dark")
+        S.box(f"window_frame_t_{k}", (x, -2.78, 4.72), (1.02, 0.1, 0.08),
+              "wood_dark")
+        S.box(f"window_frame_b_{k}", (x, -2.78, 3.68), (1.02, 0.1, 0.08),
+              "wood_dark")
+        for dx in (-0.47, 0.47):
+            S.box(f"window_frame_s{k}_{dx}", (x + dx, -2.78, 4.2),
+                  (0.08, 0.1, 1.12), "wood_dark")
+        # Daylight fill just inside the window, aimed into the room.
+        light_data = bpy.data.lights.new(f"window_light_{k}", "AREA")
+        light_data.energy = 90.0
+        light_data.size = 0.8
+        light_data.color = (1.0, 0.85, 0.65)
+        light = bpy.data.objects.new(f"window_light_{k}", light_data)
+        light.location = (x, -2.55, 4.2)
+        bpy.context.collection.objects.link(light)
+        aim(light, (x * 0.5, 0.6, 3.0))
+    # A soft warm fill above the hall centre keeps the room readable.
+    fill_data = bpy.data.lights.new("hall_fill", "POINT")
+    fill_data.energy = 80.0
+    fill_data.color = (1.0, 0.8, 0.6)
+    fill_data.shadow_soft_size = 0.3
+    fill = bpy.data.objects.new("hall_fill", fill_data)
+    fill.location = (0.0, -0.5, 4.5)
+    bpy.context.collection.objects.link(fill)
+
+
+def build_exterior_timber():
+    """Dark timber boards on the outside of the first floor, the Tudor look.
+
+    Vertical studs and two horizontal bands on the front, east and west
+    walls. The ground floor keeps its plaster and door.
+    """
+    for k, x in enumerate((-3.5, -2.5, -1.5, 1.5, 2.5, 3.5)):
+        S.box(f"timber_front_v{k}", (x, -3.03, FF_Z0 + FF_H / 2),
+              (0.18, 0.07, FF_H), "wood_dark")
+    for k, z in enumerate((FF_Z0 + 0.1, FF_TOP - 0.1)):
+        S.box(f"timber_front_h{k}", (0.0, -3.03, z), (8.0, 0.07, 0.18),
+              "wood_dark")
+    for wall, x in (("east", 4.03), ("west", -4.03)):
+        for k, y in enumerate((-2.5, -1.5, -0.5, 0.5, 1.5, 2.5)):
+            S.box(f"timber_{wall}_v{k}", (x, y, FF_Z0 + FF_H / 2),
+                  (0.07, 0.18, FF_H), "wood_dark")
+        for k, z in enumerate((FF_Z0 + 0.1, FF_TOP - 0.1)):
+            S.box(f"timber_{wall}_h{k}", (x, 0.0, z), (0.07, 6.0, 0.18),
+                  "wood_dark")
+
+
+def build_ground_exterior():
+    """Grass ground plane and the chimney outside the building."""
+    S.box("ground", (0.0, 0.0, -0.16), (26.0, 26.0, 0.12), "green")
+    build_chimney()
+
+
+# ---------------------------------------------------------------- scene
+
+def add_lights(scene):
+    """Sun plus a dark world; interior warmth comes from props."""
+    sun_data = bpy.data.lights.new("sun", "SUN")
+    sun_data.energy = 1.6
+    sun_data.angle = math.radians(4.0)
+    sun_data.color = (1.0, 0.95, 0.85)
+    sun = bpy.data.objects.new("sun", sun_data)
+    sun.location = (-7.0, -9.0, 8.0)
+    scene.collection.objects.link(sun)
+    aim(sun, (0.0, 0.0, 2.0))
+
+    world = bpy.data.worlds.new("tavern_world")
+    world.use_nodes = True
+    bg = world.node_tree.nodes.get("Background")
+    if bg is not None:
+        bg.inputs["Color"].default_value = (0.09, 0.09, 0.12, 1.0)
+    scene.world = world
+
+
+def add_cameras(scene):
+    """Four preview cameras: exterior, ground floor, bar, hall overview."""
+    specs = [
+        ("cam_exterior", (10.5, -9.5, 4.5), (0.0, 0.0, 2.6), 35.0),
+        ("cam_ground", (0.4, -2.0, 1.5), (3.0, 0.2, 1.0), 24.0),
+        ("cam_bar", (2.3, 0.2, 4.5), (-1.7, -2.4, 3.3), 24.0),
+        ("cam_hall", (3.2, 2.2, 4.9), (-1.0, -0.8, 3.0), 20.0),
+    ]
+    from mathutils import Vector
+    cameras = {}
+    for name, loc, target, lens in specs:
+        cam_data = bpy.data.cameras.new(name)
+        cam_data.lens = lens
+        cam = bpy.data.objects.new(name, cam_data)
+        cam.location = loc
+        scene.collection.objects.link(cam)
+        d = Vector(target) - Vector(loc)
+        cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+        cameras[name] = cam
+    return cameras
+
+
+def set_engine(scene):
+    """Prefer EEVEE, fall back to Cycles on the GPU.
+
+    The view transform is Standard: flat, saturated colours in the OSRS
+    manner. AgX would wash the palette out and darken the interiors.
+    """
+    scene.view_settings.view_transform = "Standard"
+    for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+        try:
+            scene.render.engine = engine
+            print(f"render engine: {engine}")
+            return engine
+        except TypeError:
+            continue
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 32
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for ctype in ("OPTIX", "CUDA"):
+        try:
+            prefs.compute_device_type = ctype
+        except TypeError:
+            continue
+        prefs.get_devices()
+        if any(d.type == ctype for d in prefs.devices):
+            for dev in prefs.devices:
+                dev.use = dev.type in ("OPTIX", "CUDA")
+            scene.cycles.device = "GPU"
+            print(f"cycles on {ctype}")
+            break
+    return scene.render.engine
+
+
+def render_previews(scene, cameras):
+    os.makedirs(RENDER_DIR, exist_ok=True)
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 720
+    scene.render.image_settings.file_format = "PNG"
+    for name, cam in cameras.items():
+        scene.camera = cam
+        scene.render.filepath = os.path.join(RENDER_DIR, f"{name}.png")
+        bpy.ops.render.render(write_still=True)
+        print(f"rendered {name}")
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+
+    build_shell()
+    build_slab()
+    build_roof()
+    build_exterior_timber()
+    build_ground_exterior()
+    build_ground_floor()
+    build_bar()
+    build_hall()
+    add_lights(scene)
+
+    scene.render.fps = 30
+    scene.frame_start = 1
+    scene.frame_end = 1
+    set_engine(scene)
+
+    cameras = add_cameras(scene)
+    scene.camera = cameras["cam_bar"]
+
+    os.makedirs(OUT_DIR, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
+    print(f"saved scene: {BLEND_PATH}")
+
+    render_previews(scene, cameras)
+    print("done")
+
+
+if __name__ == "__main__":
+    main()
