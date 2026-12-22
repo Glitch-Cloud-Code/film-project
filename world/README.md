@@ -8,10 +8,10 @@ saturated colours, no textures.
 
 - `osrs_style.py` — the style kit. One palette, one material cache, and
   the primitive helpers (`box`, `cylinder`, `sphere`, `tri_prism`) plus
-  reusable props (`barrel`, `stool`, `round_table`, `bottle`, `lantern`).
-  Every helper forces flat shading, so scenes stay consistent. Call
-  `reset_materials()` after a factory reset when building twice in one
-  Blender session.
+  reusable props (`barrel`, `stool`, `round_table`, `bottle`, `tankard`,
+  `lantern`). Every helper forces flat shading, so scenes stay
+  consistent. Call `reset_materials()` after a factory reset when
+  building twice in one Blender session.
 - `build_tavern.py` — builds the tavern, saves `tavern/tavern.blend`
   and renders four preview stills into `tavern/renders/`.
 - `build_smithy.py` — builds the smithy shed and renders two previews
@@ -44,18 +44,31 @@ First floor contents:
   along the left wall, with light wood tops.
 - A back bar against the front wall: back panel, side panels, three
   shelves, bottles in four tints, and three brass taps on the counter.
-- Two round tables with stools, a barrel used as a side table.
-- Two hanging lanterns, ceiling beams, two windows with daylight fill.
+- Wood wainscot on the lower wall, split clear of the back bar, the bar
+  return and the top stair steps.
+- Two round tables with stools, a barrel used as a side table, a red rug
+  and one tankard on each table.
+- A notice board with paper sheets on the back wall.
+- Two hanging lanterns, ceiling beams, two windows with daylight fill,
+  and flower boxes under the windows outside.
 
 Ground floor contents:
 
-- Double door with a hanging sign outside.
-- An open hearth on the right wall with fire glow, logs and mantel, and
+- Double door with trim and a hanging sign outside. Shuttered windows
+  with warm interior lights flank the door.
+- An open hearth on the right wall with fire glow, logs resting on the
+  floor, mantel, a pot hanging from the slab in front of the fire, a
+  firewood stack against the wall and a rug in front of the hearth, and
   a chimney that runs through the roof.
-- Two tables with stools and two barrels.
+- Two tables with stools, two barrels, a bench on the back wall, a
+  notice board beside the door, a shelf with pots on the left wall, and
+  a barrel and crate beside the stair foot.
 
 The roof is a steep gable with plaster gable ends and a ridge beam. The
 first floor carries dark timber boards on the outside, the Tudor look.
+A stone plinth skirts the wall bases, split around the door gap. Ivy
+patches climb the front corner and the west wall. A hand cart with a
+barrel stands east of the door.
 
 ## Preview cameras
 
@@ -67,11 +80,11 @@ first floor carries dark timber boards on the outside, the Tudor look.
 ## Marker test
 
 `marker_test_render.py` rebuilds the tavern, places six AprilTag plates
-on the first-floor walls (the back bar blocks the front wall, so tags
-sit on the clear side walls and on the clear right part of the front
-wall, low and below the windows), and renders twelve frames from an
-orbit inside the hall while the look-at sweeps the left wall tags and
-then the right wall tags.
+on the first-floor walls (the back bar and the wainscot block the lower
+front wall, so tags sit on the clear side walls and on the clear west
+corner of the front wall above the wainscot), and renders twelve frames
+from an orbit inside the hall while the look-at sweeps the left wall
+tags and then the right wall tags.
 `make_tag_textures.py` writes the tag plate PNGs first.
 
 The frames carry emission materials, so the tags read clearly regardless
@@ -80,8 +93,8 @@ and targets, millimetres) and `markertest/layout.json` (tag corners in
 millimetres, order TL TR BR BL as seen from the room).
 
 `greensolve/tests/test_world_solve.py` solves those frames against the
-ground truth and checks the pose chain end to end. Current result: 9 of
-12 frames solved, 33.4 mm mean position error, 0.58 deg mean rotation
+ground truth and checks the pose chain end to end. Current result: 10 of
+12 frames solved, 33.7 mm mean position error, 0.58 deg mean rotation
 error. Note: the tavern world is Z-up, so the test passes
 `up=(0, 0, 1)` to `camera_pose`.
 
