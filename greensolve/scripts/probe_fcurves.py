@@ -9,7 +9,8 @@ import os
 
 import bpy
 
-DATA = "X:/film-project/greensolve/data/test_footage"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "data", "test_footage")
 SCENE = os.path.join(DATA, "test_footage_scene.blend")
 
 bpy.ops.wm.open_mainfile(filepath=SCENE)

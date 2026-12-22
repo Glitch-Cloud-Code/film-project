@@ -5,7 +5,8 @@ import os
 
 import cv2
 
-DATA = r"X:\film-project\greensolve\data\test_footage"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "data", "test_footage")
 
 
 def main():

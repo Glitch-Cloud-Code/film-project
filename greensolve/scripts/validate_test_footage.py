@@ -4,8 +4,8 @@ Reads data/test_footage/test_footage.mp4, solves every frame against the
 known tag layout, and compares the solved camera poses with the ground
 truth exported by make_test_footage.py (gt.json).
 
-Run from X:\film-project\greensolve:
-  python scripts/validate_test_footage.py
+Run from anywhere (paths resolve against the repo):
+  python greensolve/scripts/validate_test_footage.py
 """
 
 import json

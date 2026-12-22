@@ -3,8 +3,10 @@ import time
 
 import bpy
 
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
 props = bpy.context.scene.filmkit
-props.footage = r"X:\film-project\greensolve\data\demo\footage.mp4"
+props.footage = os.path.join(ROOT, "data", "demo", "footage.mp4")
 bpy.ops.filmkit.launch_corridorkey()
 print("STATUS:", props.status)
 

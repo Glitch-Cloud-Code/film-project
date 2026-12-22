@@ -9,7 +9,8 @@ import os
 import cv2
 import numpy as np
 
-DATA = "X:/film-project/greensolve/data/test_footage"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "data", "test_footage")
 OUT = os.path.join(DATA, "aligned")
 os.makedirs(OUT, exist_ok=True)
 
