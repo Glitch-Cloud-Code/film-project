@@ -249,3 +249,89 @@ Cross-session memories already hold the X-drive preference, the Blender
 5.2 and CorridorKey install facts, the Phase 0 solve pass, the relight
 pipeline decision and the sample-footage dry run. Use memory recall in
 the new chat instead of rediscovering them.
+
+## Handoff for a fresh context: intent of every recent change
+
+Goal of the whole effort: connect the camera solver to Blender so that a
+solved camera, its markers, the footage plate and the keyed clip can be
+inspected inside the scene, and so that alignment can be checked both
+visually and numerically.
+
+1. Marker density (make_test_footage.py, make_test_tags.py).
+   Intent: cut per-frame pose noise. Four tags left only 2-3 visible per
+   frame, so the PnP solution jittered. Thirteen tags (backdrop, side
+   walls, floor, and a prop box carrying tags 21 and 22) raise the
+   correspondence count; the prop box also exercises occlusion, as real
+   props will. Measured effect: 90 of 90 frames solved, mean position
+   error 9.48 mm (was 66.18), rotation 0.094 deg (was 0.532), jitter
+   metric 11.0 mm. The solver code did not change.
+
+2. Jitter metric (validate_test_footage.py).
+   Intent: measure solver noise independently of the smooth true path:
+   the second difference of the offset between solved camera centre and
+   true camera centre. A smooth true path means that curvature is noise.
+   None-safe through explicit is None checks.
+
+3. import_test_footage.py (scene builder). Six independent changes:
+   a. Presentation smoothing (smooth_poses, jitter_score, --smooth
+      default 7). Intent: remove visible camera jitter in the GUI and in
+      playback. It does not touch the solver QC numbers. Symmetric moving
+      average over solved neighbours; --smooth 1 disables it.
+   b. Compositor labels and socket defaults. Intent: make the three-node
+      graph self-explanatory (plate into over, 3D layer into over) and
+      make muting a node predictable.
+   c. Mute-variant check renders (check_045_no_plate, check_045_no_
+      overlay). Intent: show what each node contributes on its own.
+   d. Aligned check renders hide the set geometry
+      (_hide_set_geometry). Intent: the room occludes the footage plate,
+      so hiding it keeps the plate visible behind the markers in the
+      aligned checks.
+   e. Scene content (build_room, add_lights, add_person,
+      add_footage_card). Intent: give the 3D scene content to inspect and
+      place the keyed clip as a world object. Room planes sit at the same
+      coordinates as the footage render. Three-point lights plus a dark
+      world. The person is static: the imported action is dropped, the
+      armature is scaled to 1.75 m through a world-space bounding box,
+      re-grounded, and offset to (0.2, 0.6). The footage card is a plane
+      tracked to the scene camera (TRACK_TO, TRACK_Z) that shows the
+      CorridorKey EXR sequence when the newest Render folder holds EXR
+      frames, else the raw clip.
+   f. Scene fps taken from the clip. Intent: match playback timing.
+
+4. key_test_footage.py.
+   Intent: key test_footage.mp4 headless through CorridorKey and wait for
+   the full sequence. The wait loop counts .exr files in the newest
+   Render folder only, so a re-run cannot be satisfied by an older render.
+
+5. Repo hygiene.
+   .gitignore excludes corridorkey_out directories (EXR frames and the
+   local GPU settings.json). HANDOFF.md carries the living state.
+
+Known symptoms from the user's screenshot, not fixed by request:
+- In the solid viewport the person renders as a spiked star with spheres
+  at the spike tips. The N-panel object "Person" shows location
+  (-2.49, 0.97, 0) and scale about 0.56.
+- In the shaded viewport the keyed card figure looks thin and sits near
+  the drum, which may be correct card placement or a card size problem.
+
+Hypotheses for a fresh context to test, in order:
+1. The add_person scale step multiplies the armature object scale.
+   Skinned meshes and bone display may not follow uniformly. Test scaling
+   through a parent empty above the armature instead.
+2. The star may be armature bone display or stray GLB meshes. The
+   Icosphere removal matched an exact name and may have missed objects;
+   an earlier probe showed mixamorig empties at odd local positions.
+3. The Person location in the N-panel does not match the intended
+   (0.2, 0.6). Check which object carries the name Person and what the
+   GLB origin was before the offset.
+4. The card shows premultiplied CorridorKey alpha on a Principled
+   material; verify the blend and the card size and placement.
+
+Investigation pointers:
+- Open the saved blend headless and print every object name, parent,
+  scale and matrix_world. Identify which object draws the star.
+- Render the person alone with and without the scale step.
+- Render the card alone with an emission material to confirm placement.
+- Do not trust earlier "verified" claims about the person: the headless
+  check renders passed, but the interactive solid viewport shows the
+  person rig wrong.
