@@ -368,6 +368,14 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
     their glass filled the hero shot, and at (0.2, 0) it would sit on
     the marker orbit camera. The flythrough re-rendered at 960x540.
 
+12. Third review pass: fixes on world and bar geometry. Well bucket
+    raised to its crossbar; village path ends at the tavern wall and
+    its docstring matches; the two bar tops butt at the L corner
+    without interpenetrating; the return panel sits on the wall face;
+    camera aiming reuses bt.aim; the build orchestration moves into
+    build_tavern.build_all() so six scripts stop duplicating it.
+    All renders regenerated; both world solve tests pass again.
+
 ## Saved memories
 
 Cross-session memories already hold the X-drive preference, the Blender
