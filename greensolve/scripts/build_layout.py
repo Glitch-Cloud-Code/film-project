@@ -1,15 +1,22 @@
 """Turn measured tag records into solver-ready corner points.
 
-Reads data/set_layout.json and writes data/set_layout_points.json, which the
-solve scripts load in place of the synthetic layout.
+Reads data/layouts/set_layout.json and writes data/layouts/
+set_layout_points.json, which the solve scripts load in place of the
+synthetic layout.
 """
 
 import json
 import os
+import sys
 
 import numpy as np
 
-DATA = os.path.join(os.path.dirname(__file__), "..", "data")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, ROOT)
+
+import paths
+
+DATA = paths.layouts_dir()
 
 FACINGS = {
     "+x": (1.0, 0.0, 0.0),

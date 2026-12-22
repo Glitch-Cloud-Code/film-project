@@ -6,10 +6,16 @@ step overlays these on the footage to show camera alignment.
 """
 
 import os
+import sys
+
 import bpy
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DATA = os.path.join(ROOT, "data", "test_footage")
+sys.path.insert(0, ROOT)
+
+import paths
+
+DATA = paths.run_dir("test_footage")
 SCENE = os.path.join(DATA, "test_footage_scene.blend")
 FRAMES = (1, 45, 75)
 

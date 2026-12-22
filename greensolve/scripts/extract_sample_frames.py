@@ -3,8 +3,10 @@ import os
 
 import cv2
 
-VIDEO = os.path.join("data", "sample_footage", "replica_apriltag.mp4")
-OUT_DIR = os.path.join("data", "sample_footage", "frames")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "data", "sample_footage")
+VIDEO = os.path.join(DATA, "replica_apriltag.mp4")
+OUT_DIR = os.path.join(DATA, "frames")
 N_FRAMES = 12
 
 

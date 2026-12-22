@@ -1,13 +1,15 @@
 """Validate the camera solver on the rendered test footage.
 
-Reads data/test_footage/test_footage.mp4, solves every frame against the
-known tag layout, and compares the solved camera poses with the ground
-truth exported by make_test_footage.py (gt.json).
+Reads test_footage.mp4 from the newest run folder under data/test_footage.
+It solves every frame against the known tag layout and compares the
+solved camera poses with the ground truth in gt.json. Pass --run=NAME
+to validate a named run folder.
 
 Run from anywhere (paths resolve against the repo):
   python greensolve/scripts/validate_test_footage.py
 """
 
+import argparse
 import json
 import os
 import sys
@@ -22,16 +24,17 @@ from solver.intrinsics import Intrinsics
 from solver.pipeline import (export_camera_csv, export_report, solve_sequence,
                              summarize)
 
-DATA = os.path.join(ROOT, "data", "test_footage")
-
-
-def blender_to_opencv(matrix_mm_translation_scale=None):
-    """Convert a Blender camera world matrix to OpenCV R and t (mm)."""
-    raise NotImplementedError
+import paths
 
 
 def main():
-    with open(os.path.join(DATA, "gt.json")) as fh:
+    parser = argparse.ArgumentParser(description="Validate the camera solve.")
+    parser.add_argument("--run", default=None,
+                        help="run folder name, default the newest run")
+    args = parser.parse_args()
+    data = paths.run_dir("test_footage", args.run)
+
+    with open(os.path.join(data, "gt.json")) as fh:
         gt = json.load(fh)
 
     intr = gt["intrinsics"]
@@ -40,7 +43,7 @@ def main():
     layout = {int(k): np.array(v, dtype=np.float64)
               for k, v in gt["tags"].items()}
 
-    cap = cv2.VideoCapture(os.path.join(DATA, "test_footage.mp4"))
+    cap = cv2.VideoCapture(os.path.join(data, "test_footage.mp4"))
     frames = []
     while True:
         ok, frame = cap.read()
@@ -91,8 +94,8 @@ def main():
                                  if jitter_mean is not None else None)
 
     print(json.dumps(summary, indent=1))
-    export_camera_csv(results, os.path.join(DATA, "test_camera.csv"))
-    export_report(results, summary, os.path.join(DATA, "test_report.json"))
+    export_camera_csv(results, os.path.join(data, "test_camera.csv"))
+    export_report(results, summary, os.path.join(data, "test_report.json"))
     print("wrote test_camera.csv and test_report.json")
 
 

@@ -7,12 +7,12 @@ __pycache__/
 *.blend1
 
 # Large regenerable media (rebuild with scripts/):
-# - extracted frames from sample footage
+# - extracted frames from the sample footage
 greensolve/data/sample_footage/frames/
 greensolve/data/sample_footage/annotated/
-# - generated test footage frames
-greensolve/data/test_footage/frames/
+# - generated test footage frames (any numbered run)
+greensolve/data/test_footage/run_*/frames/
 # - CorridorKey intermediate renders (EXRs and the local GPU settings)
 greensolve/data/demo/corridorkey_out/
-greensolve/data/test_footage/corridorkey_out/
+greensolve/data/test_footage/run_*/corridorkey_out/
 *.exr

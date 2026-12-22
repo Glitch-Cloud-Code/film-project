@@ -2,7 +2,7 @@
 
 Renders a green-screen scene with known fiducial geometry and a known
 camera path. Runs the solver. Compares recovered poses against ground
-truth. Prints a report and writes outputs to ../data/.
+truth. Writes frames and reports into data/synthetic/run_001.
 
 Run: python tests/test_synthetic_solve.py
 """
@@ -16,6 +16,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 
+import paths
 from solver.detection import MarkerDetector
 from solver.intrinsics import Intrinsics
 from solver.pipeline import export_camera_csv, export_report, solve_sequence, summarize
@@ -26,8 +27,8 @@ from solver.synthetic import (
     render_frame,
 )
 
-DATA_DIR = os.path.join(ROOT, "data")
-FRAMES_DIR = os.path.join(DATA_DIR, "synthetic_frames")
+DATA_DIR = os.path.join(paths.DATA, "synthetic", "run_001")
+FRAMES_DIR = os.path.join(DATA_DIR, "frames")
 
 N_FRAMES = 30
 SIZE = (1920, 1080)
@@ -48,6 +49,7 @@ def rotation_error_deg(R_true, R_rec):
 
 
 def main():
+    os.makedirs(DATA_DIR, exist_ok=True)
     os.makedirs(FRAMES_DIR, exist_ok=True)
 
     intrinsics = Intrinsics(focal_mm=35.0, sensor_width_mm=36.0,

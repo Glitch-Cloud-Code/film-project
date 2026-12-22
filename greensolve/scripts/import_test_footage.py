@@ -6,7 +6,7 @@ solved camera poses and builds a scene that a person can open and check.
 Run headless with Blender 5.2:
   D:\Blender\blender.exe --background --python scripts/import_test_footage.py
 
-It reads from data/test_footage:
+It reads from the newest run folder under data/test_footage:
   test_camera.csv   solved camera poses (frame, rvec, centre mm, ok flag)
   gt.json           ground-truth camera matrices and surveyed tag corners
   test_footage.mp4  the rendered clip to place in the scene
@@ -55,15 +55,33 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DATA = os.path.join(ROOT, "data", "test_footage")
+sys.path.insert(0, ROOT)
+
+import paths
+
+DATA = paths.run_dir("test_footage")
 CSV_PATH = os.path.join(DATA, "test_camera.csv")
 GT_PATH = os.path.join(DATA, "gt.json")
 MP4_PATH = os.path.join(DATA, "test_footage.mp4")
-GLB_PATH = os.path.join(DATA, "person.glb")
+GLB_PATH = paths.asset("person.glb")
 KEYED_DIR = os.path.join(DATA, "corridorkey_out")
 TAG_DIR = os.path.join(DATA, "tags")
 CHECK_DIR = os.path.join(DATA, "check_frames")
 SCENE_PATH = os.path.join(DATA, "test_footage_scene.blend")
+
+
+def set_run(name):
+    """Point every path constant at a named run folder."""
+    global DATA, CSV_PATH, GT_PATH, MP4_PATH, KEYED_DIR, TAG_DIR, CHECK_DIR
+    global SCENE_PATH
+    DATA = paths.run_dir("test_footage", name)
+    CSV_PATH = os.path.join(DATA, "test_camera.csv")
+    GT_PATH = os.path.join(DATA, "gt.json")
+    MP4_PATH = os.path.join(DATA, "test_footage.mp4")
+    KEYED_DIR = os.path.join(DATA, "corridorkey_out")
+    TAG_DIR = os.path.join(DATA, "tags")
+    CHECK_DIR = os.path.join(DATA, "check_frames")
+    SCENE_PATH = os.path.join(DATA, "test_footage_scene.blend")
 
 # Scene frames to render for the alignment check. Chosen solved frames.
 CHECK_FRAMES = (1, 45, 75)
@@ -640,20 +658,29 @@ def render_checks(scene, nodes):
 
 
 def parse_args():
-    """Parse CLI options. Blender passes script args after '--'."""
+    """Parse CLI options. Blender passes script args after '--'.
+
+    Under Blender, sys.argv can also carry Blender's own command line.
+    Only the arguments after '--' belong to this script. Without a '--'
+    separator the script runs with defaults.
+    """
     argv = sys.argv
     if "--" in argv:
         argv = argv[argv.index("--") + 1:]
     else:
-        argv = argv[1:]
+        argv = []
     parser = argparse.ArgumentParser(description="Import test footage.")
     parser.add_argument("--smooth", type=int, default=7,
                         help="temporal smoothing window in frames; 1 = off")
+    parser.add_argument("--run", default=None,
+                        help="run folder name, default the newest run")
     return parser.parse_args(argv)
 
 
 def main():
     args = parse_args()
+    if args.run is not None:
+        set_run(args.run)
     raw = read_solve()
     gt = read_gt()
     intrinsics = gt["intrinsics"]

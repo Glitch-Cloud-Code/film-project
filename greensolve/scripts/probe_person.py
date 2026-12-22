@@ -1,10 +1,15 @@
 import os
+import sys
 
 import bpy
 from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-GLB = os.path.join(ROOT, "data", "test_footage", "person.glb")
+sys.path.insert(0, ROOT)
+
+import paths
+
+GLB = paths.asset("person.glb")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=GLB)
 for o in bpy.data.objects:

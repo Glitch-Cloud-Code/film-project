@@ -1,8 +1,18 @@
 import os
+import sys
+
 import cv2
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-out = os.path.join(ROOT, "data", "test_footage", "tags")
+sys.path.insert(0, ROOT)
+
+import paths
+
+try:
+    DATA = paths.latest_run("test_footage")
+except FileNotFoundError:
+    DATA = paths.run_dir("test_footage", create=True)
+out = os.path.join(DATA, "tags")
 os.makedirs(out, exist_ok=True)
 dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36H11)
 for tag_id in (10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22):

@@ -20,8 +20,10 @@ from solver.detection import MarkerDetector
 from solver.intrinsics import Intrinsics
 from solver.pipeline import export_camera_csv, export_report, solve_sequence, summarize
 
-VIDEO = os.path.join("data", "sample_footage", "replica_apriltag.mp4")
-OUT_DIR = os.path.join("data", "sample_footage")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "data", "sample_footage")
+VIDEO = os.path.join(DATA, "replica_apriltag.mp4")
+OUT_DIR = DATA
 FRAME_START = 0      # 0 s, start of the handheld shoot
 FRAME_END = 1500     # 50 s, end of the handheld shoot
 ARM_MM = 150.0

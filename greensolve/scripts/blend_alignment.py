@@ -5,12 +5,17 @@ aligned. A 50/50 blend makes misalignment visible as ghosting.
 """
 
 import os
+import sys
 
 import cv2
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DATA = os.path.join(ROOT, "data", "test_footage")
+sys.path.insert(0, ROOT)
+
+import paths
+
+DATA = paths.run_dir("test_footage")
 OUT = os.path.join(DATA, "aligned")
 os.makedirs(OUT, exist_ok=True)
 

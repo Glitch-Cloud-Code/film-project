@@ -2,16 +2,22 @@
 
 Scene contents:
   - green backdrop wall, floor, two side walls
-  - four AprilTag marker planes at known world positions (emission shaders)
+  - 13 AprilTag marker planes at known world positions (emission shaders)
   - a person model (downloaded GLB, procedural mannequin as fallback)
   - animated camera on an arc, three-point lighting
-  - renders 90 frames at 1280x720 / 30 fps to data/test_footage
+  - renders 90 frames at 1280x720 / 30 fps into the run folder
 
-Also writes data/test_footage/gt.json with per-frame camera matrices and
-tag corner points in millimetres, for later solver validation.
+Also writes gt.json with per-frame camera matrices and tag corner points
+in millimetres, for later solver validation.
 
 Run headless:
   blender.exe --background --python scripts/make_test_footage.py
+
+By default the script writes into the newest run folder under
+data/test_footage. Options after a double dash:
+  <N>            frame count, default 90
+  --new-run      create the next numbered run folder
+  --run=NAME     write into a named run folder
 """
 
 import json
@@ -24,9 +30,16 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DATA = os.path.join(ROOT, "data", "test_footage")
+sys.path.insert(0, ROOT)
+
+import paths
+
+try:
+    DATA = paths.latest_run("test_footage")
+except FileNotFoundError:
+    DATA = paths.run_dir("test_footage", create=True)
 TAG_DIR = os.path.join(DATA, "tags")
-GLB = os.path.join(DATA, "person.glb")
+GLB = paths.asset("person.glb")
 
 TAG_SIDE_MM = 300.0
 H_MM = TAG_SIDE_MM / 2.0
@@ -354,12 +367,18 @@ def enable_gpu_render(scene):
 
 
 def main():
-    global N_FRAMES
+    global N_FRAMES, DATA, TAG_DIR
     argv = sys.argv
     if "--" in argv:
         rest = argv[argv.index("--") + 1:]
-        if rest:
-            N_FRAMES = int(rest[0])
+        for arg in rest:
+            if arg == "--new-run":
+                DATA = paths.run_dir("test_footage", create=True)
+            elif arg.startswith("--run="):
+                DATA = paths.run_dir("test_footage", arg.split("=", 1)[1])
+            elif arg.isdigit():
+                N_FRAMES = int(arg)
+    TAG_DIR = os.path.join(DATA, "tags")
     os.makedirs(DATA, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene

@@ -15,12 +15,17 @@ Run:  python scripts/probe_alignment.py
 import csv
 import json
 import os
+import sys
 
 import cv2
 import numpy as np
 
-DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                    "data", "test_footage")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import paths
+
+DATA = paths.run_dir("test_footage")
 CHECK_FRAMES = (1, 45, 75)
 
 

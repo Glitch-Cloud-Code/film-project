@@ -10,9 +10,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from solver.detection import MarkerDetector
 
-VIDEO = os.path.join("data", "sample_footage", "replica_apriltag.mp4")
-OUT_CSV = os.path.join("data", "sample_footage", "detection_scan.csv")
-OUT_DIR = os.path.join("data", "sample_footage", "annotated")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "data", "sample_footage")
+VIDEO = os.path.join(DATA, "replica_apriltag.mp4")
+OUT_CSV = os.path.join(DATA, "detection_scan.csv")
+OUT_DIR = os.path.join(DATA, "annotated")
 
 
 def main() -> None:

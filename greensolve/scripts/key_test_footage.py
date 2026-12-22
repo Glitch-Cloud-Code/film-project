@@ -2,7 +2,8 @@
 
 Imports the CorridorKey extension directly (no panel needed), wires the
 clip through its node, starts the render, and waits until the keyed
-sequence is complete. Writes under data/test_footage/corridorkey_out.
+sequence is complete. Writes under corridorkey_out in the newest run
+folder under data/test_footage.
 
 Run headless:
   blender.exe --background --python scripts/key_test_footage.py
@@ -11,12 +12,17 @@ Run headless:
 import importlib
 import os
 import re
+import sys
 import time
 
 import bpy
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DATA = os.path.join(ROOT, "data", "test_footage")
+sys.path.insert(0, ROOT)
+
+import paths
+
+DATA = paths.run_dir("test_footage")
 FOOTAGE = os.path.join(DATA, "test_footage.mp4")
 OUT = os.path.join(DATA, "corridorkey_out")
 N_FRAMES = 90

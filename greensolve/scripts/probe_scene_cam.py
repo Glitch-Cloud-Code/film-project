@@ -7,13 +7,18 @@ csv rows (scene frame N+1 uses csv row N).
 
 import csv
 import os
+import sys
 
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DATA = os.path.join(ROOT, "data", "test_footage")
+sys.path.insert(0, ROOT)
+
+import paths
+
+DATA = paths.run_dir("test_footage")
 SCENE = os.path.join(DATA, "test_footage_scene.blend")
 CSV = os.path.join(DATA, "test_camera.csv")
 
