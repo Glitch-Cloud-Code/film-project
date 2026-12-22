@@ -141,6 +141,44 @@ def draw_cross_segments(frame, cross, R, C, intrinsics, color, thickness=3):
                  color, thickness, cv2.LINE_AA)
 
 
+def make_box(center_mm, size_mm):
+    """Return the 8 corners of an axis-aligned box, in mm.
+
+    Bottom face first: the ring (x-, z-), (x+, z-), (x+, z+), (x-, z+)
+    at y below the centre, then the same ring at y above the centre.
+    Indices 0-3 are the bottom face, 4-7 the top face. The box works as
+    an occluder prop: real props can hide printed markers on the set.
+    """
+    c = np.asarray(center_mm, dtype=np.float64)
+    half = np.asarray(size_mm, dtype=np.float64) / 2.0
+    ring = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+    corners = []
+    for dy in (-half[1], half[1]):
+        for dx, dz in ring:
+            corners.append(c + np.array([dx * half[0], dy, dz * half[2]]))
+    return np.array(corners, dtype=np.float64)
+
+
+def draw_box(frame, corners, R, C, intrinsics, color):
+    """Fill the projected silhouette of one convex box.
+
+    corners: 8 world points in mm from make_box. The box is convex, so
+    filling all six faces far-to-near gives the correct silhouette.
+    Keep the box entirely in front of the camera; points behind the
+    camera plane make the projection invalid.
+    """
+    p_cam = (corners - C) @ R.T
+    proj = (intrinsics.K @ p_cam.T).T
+    uv = proj[:, :2] / proj[:, 2:3]
+    faces = [(0, 1, 2, 3), (4, 5, 6, 7), (0, 3, 7, 4), (1, 2, 6, 5),
+             (0, 1, 5, 4), (3, 2, 6, 7)]
+    depths = np.array([p_cam[list(f), 2].mean() for f in faces])
+    order = np.argsort(depths)[::-1]
+    for idx in order:
+        pts = uv[list(faces[idx])].astype(np.int32)
+        cv2.fillPoly(frame, [pts], color, cv2.LINE_AA)
+
+
 def make_tag_images(dictionary, tag_ids, side_px=200):
     """Render the fiducial bitmaps for the given tag ids."""
     return {
@@ -151,12 +189,15 @@ def make_tag_images(dictionary, tag_ids, side_px=200):
 
 def render_frame(R, C, intrinsics, layout, tag_images,
                  size=(1920, 1080), background=GREEN_BGR,
-                 crosses=None, cross_color=(20, 20, 20)):
+                 crosses=None, cross_color=(20, 20, 20),
+                 occluders=None, occluder_color=(60, 60, 60)):
     """Render one frame of the synthetic scene.
 
     R, C: world-to-camera rotation and camera centre in mm.
     Tags are composited far-to-near (painter's algorithm).
     crosses: optional dict from make_cross_positions; drawn over the tags.
+    occluders: optional list of corner arrays from make_box. They are
+    drawn last, so they cover tags and crosses that sit behind them.
     """
     W, H = size
     frame = np.full((H, W, 3), background, dtype=np.uint8)
@@ -194,6 +235,9 @@ def render_frame(R, C, intrinsics, layout, tag_images,
     if crosses:
         for cross in crosses.values():
             draw_cross_segments(frame, cross, R, C, intrinsics, cross_color)
+    if occluders:
+        for corners in occluders:
+            draw_box(frame, corners, R, C, intrinsics, occluder_color)
     return frame
 
 
