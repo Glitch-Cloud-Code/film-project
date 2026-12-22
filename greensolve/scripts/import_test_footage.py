@@ -20,21 +20,31 @@ The scene camera uses the intrinsics stored in gt.json, so it matches the
 test footage exactly. Real Pocket 3 footage uses different intrinsics.
 
 What the scene contains:
-  - a camera keyed from the solved poses (test_camera.csv)
+  - a camera keyed from the solved poses (test_camera.csv), optionally
+    smoothed over a window to remove per-frame solve jitter
   - four 3D marker quads built from the surveyed tag corners (gt.json)
   - the footage as a movie clip, in the VSE and in the compositor
-  - the compositor blends the 3D markers over the footage, so a render
-    shows whether the solved camera lines up with the tags
+  - a labelled compositor group: the footage plate behind, the 3D marker
+    layer in front. The alpha used by the over node comes from the 3D
+    render layer (transparent film), not from the footage. CorridorKey
+    is not involved in this test scene; on real footage its keyed alpha
+    will replace the opaque plate.
 
-Film is transparent, so the 3D render is only the markers. The compositor
-places those markers over the footage. If a marker lands on its tag in the
-footage, the camera solve is aligned.
+Film is transparent, so the 3D render is only the markers. The aligned
+check renders hide the set geometry so the footage plate stays visible
+behind the markers; the mute variants keep it visible. Muting the plate
+node shows the 3D scene alone; muting the 3D layer node shows the
+footage alone. If a marker lands on its tag in the footage, the camera
+solve is aligned.
 """
 
+import argparse
 import csv
+import glob
 import json
 import math
 import os
+import re
 import sys
 
 import bpy
@@ -47,6 +57,8 @@ DATA = os.path.join(ROOT, "data", "test_footage")
 CSV_PATH = os.path.join(DATA, "test_camera.csv")
 GT_PATH = os.path.join(DATA, "gt.json")
 MP4_PATH = os.path.join(DATA, "test_footage.mp4")
+GLB_PATH = os.path.join(DATA, "person.glb")
+KEYED_DIR = os.path.join(DATA, "corridorkey_out")
 TAG_DIR = os.path.join(DATA, "tags")
 CHECK_DIR = os.path.join(DATA, "check_frames")
 SCENE_PATH = os.path.join(DATA, "test_footage_scene.blend")
@@ -86,6 +98,50 @@ def read_gt():
     """Return the ground-truth dict from gt.json."""
     with open(GT_PATH, encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def smooth_poses(poses, window):
+    """Uniform temporal filter over the solved poses.
+
+    Replaces each pose with the mean of its solved neighbours within the
+    window. This removes per-frame solve jitter while keeping the camera
+    on the true path, because the path is smooth and the noise is not.
+    Returns (smoothed poses, max deviation from the raw solve).
+    """
+    frames = sorted(poses)
+    if window <= 1 or len(frames) < 3:
+        return poses, 0.0
+    # The window counts solved neighbours. A gap from a failed frame
+    # widens the window in scene frames; at full solve rate the two agree.
+    idx = {f: i for i, f in enumerate(frames)}
+    half = window // 2
+    out = {}
+    max_delta = 0.0
+    for f in frames:
+        i = idx[f]
+        sel = frames[max(0, i - half):min(len(frames), i + half + 1)]
+        rv = np.mean([poses[g][0] for g in sel], axis=0)
+        centre = np.mean([poses[g][1] for g in sel], axis=0)
+        out[f] = (rv, centre)
+        raw_rv, raw_centre = poses[f]
+        max_delta = max(max_delta,
+                        float(np.linalg.norm(centre - raw_centre)),
+                        float(np.linalg.norm(rv - raw_rv)))
+    return out, max_delta
+
+
+def jitter_score(poses):
+    """Mean second difference of camera centres: a jitter measure."""
+    frames = sorted(poses)
+    if len(frames) < 3:
+        return 0.0
+    second = []
+    for i in range(1, len(frames) - 1):
+        p_prev = poses[frames[i - 1]][1]
+        p_now = poses[frames[i]][1]
+        p_next = poses[frames[i + 1]][1]
+        second.append(float(np.linalg.norm(p_prev - 2.0 * p_now + p_next)))
+    return float(np.mean(second))
 
 
 def blender_matrix(rvec, centre_m):
@@ -190,6 +246,212 @@ def build_markers(scene, gt):
     return objects
 
 
+def _simple_material(name, rgb):
+    """Flat diffuse material for set geometry."""
+    mat = bpy.data.materials.new(name)
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf is not None:
+        bsdf.inputs["Base Color"].default_value = (*rgb, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.9
+    return mat
+
+
+def build_room(scene):
+    """Set geometry matching make_test_footage.py, plus two props.
+
+    The 3D scene needs real geometry so the camera sees a room in the
+    layout panel, not an empty void behind the markers.
+    """
+    green = _simple_material("green_screen", (0.05, 0.55, 0.15))
+    grey = _simple_material("floor_grey", (0.35, 0.35, 0.38))
+    wall = _simple_material("wall_grey", (0.5, 0.5, 0.52))
+    prop = _simple_material("prop_grey", (0.45, 0.42, 0.40))
+
+    def plane(name, location, rotation, size, mat):
+        bpy.ops.mesh.primitive_plane_add(size=size, location=location,
+                                         rotation=rotation)
+        obj = bpy.context.active_object
+        obj.name = name
+        obj.data.materials.append(mat)
+        return obj
+
+    plane("backdrop", (0.0, 3.0, 2.5), (math.pi / 2, 0.0, 0.0), 12.0, green)
+    plane("floor", (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 12.0, grey)
+    plane("wall_left", (-3.5, 0.0, 2.0), (0.0, math.pi / 2, 0.0), 12.0, wall)
+    plane("wall_right", (3.5, 0.0, 2.0), (0.0, -math.pi / 2, 0.0), 12.0, wall)
+
+    bpy.ops.mesh.primitive_cube_add(size=0.6, location=(0.7, 0.9, 0.3))
+    box = bpy.context.active_object
+    box.name = "prop_box"
+    box.data.materials.append(prop)
+
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.25, depth=0.5,
+                                        location=(-2.2, 1.6, 0.25))
+    drum = bpy.context.active_object
+    drum.name = "prop_drum"
+    drum.data.materials.append(prop)
+
+
+def add_lights(scene):
+    """Three-point rig matching make_test_footage.py so the room is lit.
+
+    Without lights the Principled room surfaces render black and the
+    no-plate view looks empty.
+    """
+    def aim(obj, target):
+        d = Vector(target) - obj.location
+        obj.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+    sun_data = bpy.data.lights.new("key_sun", "SUN")
+    sun_data.energy = 3.0
+    sun_data.angle = math.radians(6.0)
+    sun = bpy.data.objects.new("key_sun", sun_data)
+    scene.collection.objects.link(sun)
+    sun.location = (3.0, -3.0, 5.0)
+    aim(sun, (0.0, 0.5, 1.0))
+
+    fill_data = bpy.data.lights.new("fill_area", "AREA")
+    fill_data.energy = 150.0
+    fill_data.size = 2.0
+    fill = bpy.data.objects.new("fill_area", fill_data)
+    scene.collection.objects.link(fill)
+    fill.location = (-2.5, -3.0, 3.0)
+    aim(fill, (0.0, 0.5, 1.0))
+
+    rim_data = bpy.data.lights.new("rim_area", "AREA")
+    rim_data.energy = 80.0
+    rim_data.size = 1.0
+    rim = bpy.data.objects.new("rim_area", rim_data)
+    scene.collection.objects.link(rim)
+    rim.location = (0.5, 2.5, 2.5)
+    aim(rim, (0.0, 0.5, 1.2))
+
+    world = bpy.data.worlds.new("dark_world")
+    world.use_nodes = True
+    bg = world.node_tree.nodes.get("Background")
+    if bg is not None:
+        bg.inputs["Color"].default_value = (0.01, 0.01, 0.015, 1.0)
+    scene.world = world
+
+
+def add_person(scene):
+    """Static person at the set, scaled to 1.75 m, no animation.
+
+    The imported action is dropped so the person stays frozen.
+    """
+    if not os.path.isfile(GLB_PATH) or os.path.getsize(GLB_PATH) < 10000:
+        print("person.glb missing; skipped person")
+        return None
+    bpy.ops.import_scene.gltf(filepath=GLB_PATH)
+    stray = bpy.data.objects.get("Icosphere")
+    if stray is not None:
+        bpy.data.objects.remove(stray)
+    arms = [o for o in bpy.data.objects if o.type == "ARMATURE"]
+    if not arms:
+        print("person.glb has no armature; skipped person")
+        return None
+    arm = arms[0]
+    arm.name = "person_rig"
+    # Freeze the person: dropping the action keeps the rig static between
+    # runs and away from any keyframe edits on other objects.
+    if arm.animation_data is not None:
+        arm.animation_data.action = None
+    skin = [o for o in bpy.data.objects
+            if o.type == "MESH" and o.parent is arm]
+    lo, hi = 1e9, -1e9
+    for obj in skin:
+        for corner in obj.bound_box:
+            z = (obj.matrix_world @ Vector(corner)).z
+            lo, hi = min(lo, z), max(hi, z)
+    height = hi - lo
+    if height > 0.01:
+        factor = 1.75 / height
+        arm.scale = arm.scale * factor
+        bpy.context.view_layer.update()
+        lo = min((obj.matrix_world @ Vector(c)).z
+                 for obj in skin for c in obj.bound_box)
+        arm.location = (arm.location.x, arm.location.y, arm.location.z - lo)
+    arm.location.x += 0.2
+    arm.location.y += 0.6
+    print(f"person placed at ({arm.location.x:.2f}, {arm.location.y:.2f})")
+    return arm
+
+
+def _latest_keyed_folder():
+    """Return the newest CorridorKey render folder under KEYED_DIR."""
+    if not os.path.isdir(KEYED_DIR):
+        return None
+    renders = []
+    for name in os.listdir(KEYED_DIR):
+        full = os.path.join(KEYED_DIR, name)
+        match = re.fullmatch(r"Render (\d+)", name)
+        if match and os.path.isdir(full):
+            renders.append((int(match.group(1)), full))
+    if not renders:
+        return None
+    return max(renders)[1]
+
+
+def add_footage_card(scene):
+    """Billboard plane showing the keyed sequence, else the raw clip.
+
+    The card makes the footage visible inside the 3D scene, so the layout
+    panel shows what was shot without the compositor overlay. A billboard
+    constraint keeps it facing the active camera.
+    """
+    folder = _latest_keyed_folder()
+    if folder:
+        frames = sorted(glob.glob(os.path.join(folder, "*.exr")))
+        if frames:
+            # CorridorKey writes premultiplied alpha. Feeding it to a
+            # Principled BSDF that assumes straight alpha causes a slight
+            # edge halo; acceptable for a reference card.
+            # A SEQUENCE source walks sibling frames by filename pattern.
+            image = bpy.data.images.load(frames[0], check_existing=True)
+            image.source = "SEQUENCE"
+            alpha = True
+            source = "corridorkey sequence"
+        else:
+            folder = None
+    if not folder:
+        movieclip = bpy.data.movieclips.load(MP4_PATH, check_existing=True)
+        image = bpy.data.images.new("footage_raw", 16, 9)
+        image.source = "MOVIE"
+        image.filepath = MP4_PATH
+        alpha = False
+        source = "raw clip"
+
+    bpy.ops.mesh.primitive_plane_add(size=1.8, location=(-2.6, 2.2, 1.2),
+                                     rotation=(math.pi / 2, 0.0, 0.0))
+    card = bpy.context.active_object
+    card.name = "footage_card"
+    # Blender 5.x has no billboard constraint. Track the scene camera with
+    # the plane normal (local Z) pointed at it, so the card faces the
+    # camera from any position.
+    con = card.constraints.new("TRACK_TO")
+    con.target = scene.camera
+    con.track_axis = "TRACK_Z"
+    con.up_axis = "UP_Y"
+
+    mat = bpy.data.materials.new("footage_card_mat")
+    nodes = mat.node_tree.nodes
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    bsdf = nodes["Principled BSDF"]
+    mat.node_tree.links.new(tex.outputs["Color"],
+                            bsdf.inputs["Base Color"])
+    if alpha:
+        mat.node_tree.links.new(tex.outputs["Alpha"],
+                                bsdf.inputs["Alpha"])
+        try:
+            mat.surface_render_method = "BLENDED"
+        except AttributeError:
+            mat.blend_method = "BLEND"
+    card.data.materials.append(mat)
+    print(f"footage card added from {source}")
+    return card
+
+
 def build_footage(scene):
     """Load the clip as a MovieClip and add a VSE strip for playback."""
     movieclip = bpy.data.movieclips.load(MP4_PATH)
@@ -212,30 +474,51 @@ def build_compositor(scene, movieclip):
 
     Blender 5.x has no Composite node. The node group carries an
     interface output socket, and a Group Output node feeds the render.
+    Every node carries a label so the graph reads as three plain steps:
+    plate, 3D layer, over. Returns a dict of the named nodes.
     """
-    group = bpy.data.node_groups.new("FootageOverlay", "CompositorNodeTree")
+    group = bpy.data.node_groups.new("FootagePlateAndMarkers",
+                                     "CompositorNodeTree")
     scene.compositing_node_group = group
 
     group.interface.new_socket(name="Image", in_out='OUTPUT',
-                               socket_type='NodeSocketColor')
+                                socket_type='NodeSocketColor')
 
     movie_node = group.nodes.new("CompositorNodeMovieClip")
     movie_node.clip = movieclip
-    render_node = group.nodes.new("CompositorNodeRLayers")
-    over_node = group.nodes.new("CompositorNodeAlphaOver")
-    out_node = group.nodes.new("NodeGroupOutput")
+    movie_node.name = "footage_plate"
+    movie_node.label = "1 FOOTAGE PLATE (mute = 3D scene only)"
 
-    # Footage behind, 3D markers in front.
+    render_node = group.nodes.new("CompositorNodeRLayers")
+    render_node.name = "three_d_layer"
+    render_node.label = "2 3D LAYER: markers, alpha from transparent film"
+
+    over_node = group.nodes.new("CompositorNodeAlphaOver")
+    over_node.name = "markers_over_plate"
+    over_node.label = "3 OVER: markers on top of the plate"
+
+    out_node = group.nodes.new("NodeGroupOutput")
+    out_node.name = "render_out"
+
+    # Footage behind, 3D markers in front. The alpha channel of the over
+    # node comes from the 3D layer, not from the footage.
     group.links.new(movie_node.outputs["Image"], over_node.inputs[0])
     group.links.new(render_node.outputs["Image"], over_node.inputs[1])
     group.links.new(over_node.outputs["Image"], out_node.inputs[0])
+
+    # If a link is ever removed, the over node falls back to these socket
+    # defaults: opaque black plate, transparent 3D layer. A muted node
+    # contributes its own default output instead of these.
+    over_node.inputs[0].default_value = (0.0, 0.0, 0.0, 1.0)
+    over_node.inputs[1].default_value = (0.0, 0.0, 0.0, 0.0)
 
     scene.render.use_compositing = True
     # Render the overlay through the compositor. The VSE strip is kept for
     # playback only; a sequencer render would put the opaque movie on top
     # and cover the 3D markers.
     scene.render.use_sequencer = False
-    return group
+    return {"plate": movie_node, "layer": render_node,
+            "over": over_node, "out": out_node, "group": group}
 
 
 def set_engine(scene):
@@ -261,28 +544,92 @@ def set_engine(scene):
     print("render engine: CYCLES (GPU)")
 
 
-def render_checks(scene):
-    """Render the alignment check frames with the compositor on."""
+_SET_OBJECTS = ("backdrop", "floor", "wall_left", "wall_right",
+                "prop_box", "prop_drum", "footage_card")
+
+
+def _hide_set_geometry():
+    """Hide room, props, person and card for the render. Returns them."""
+    hidden = [bpy.data.objects[n] for n in _SET_OBJECTS
+              if bpy.data.objects.get(n)]
+    rig = bpy.data.objects.get("person_rig")
+    if rig is not None:
+        hidden.append(rig)
+        hidden.extend(o for o in bpy.data.objects if o.parent is rig)
+    for obj in hidden:
+        obj.hide_render = True
+    return hidden
+
+
+def _show_set_geometry(hidden):
+    for obj in hidden:
+        obj.hide_render = False
+
+
+def render_checks(scene, nodes):
+    """Render alignment checks plus both mute variants at one frame.
+
+    The aligned checks hide the set geometry, so the footage plate stays
+    visible behind the markers and the alignment is readable. The mute
+    variants keep the set visible: no_plate shows the 3D scene alone,
+    no_overlay shows the plate alone.
+    """
     os.makedirs(CHECK_DIR, exist_ok=True)
     scene.render.use_compositing = True
+
+    hidden = _hide_set_geometry()
     for frame in CHECK_FRAMES:
         scene.frame_set(frame)
         scene.render.filepath = os.path.join(CHECK_DIR, f"check_{frame:03d}.png")
         bpy.ops.render.render(write_still=True)
         print(f"rendered check frame {frame}")
+    _show_set_geometry(hidden)
+
+    frame = CHECK_FRAMES[len(CHECK_FRAMES) // 2]
+    scene.frame_set(frame)
+    nodes["plate"].mute = True
+    scene.render.filepath = os.path.join(CHECK_DIR,
+                                         f"check_{frame:03d}_no_plate.png")
+    bpy.ops.render.render(write_still=True)
+    nodes["plate"].mute = False
+    nodes["layer"].mute = True
+    scene.render.filepath = os.path.join(CHECK_DIR,
+                                         f"check_{frame:03d}_no_overlay.png")
+    bpy.ops.render.render(write_still=True)
+    nodes["layer"].mute = False
+    print(f"rendered mute variants for frame {frame}")
+
+
+def parse_args():
+    """Parse CLI options. Blender passes script args after '--'."""
+    argv = sys.argv
+    if "--" in argv:
+        argv = argv[argv.index("--") + 1:]
+    else:
+        argv = argv[1:]
+    parser = argparse.ArgumentParser(description="Import test footage.")
+    parser.add_argument("--smooth", type=int, default=7,
+                        help="temporal smoothing window in frames; 1 = off")
+    return parser.parse_args(argv)
 
 
 def main():
-    poses = read_solve()
+    args = parse_args()
+    raw = read_solve()
     gt = read_gt()
     intrinsics = gt["intrinsics"]
-    print(f"solved poses: {len(poses)}; intrinsics {intrinsics}")
+    print(f"solved poses: {len(raw)}; intrinsics {intrinsics}")
+
+    poses, delta = smooth_poses(raw, args.smooth)
+    print(f"smoothing window {args.smooth}: max pose change "
+          f"{delta * 1000.0:.1f} mm, jitter raw "
+          f"{jitter_score(raw) * 1000.0:.2f} mm -> smoothed "
+          f"{jitter_score(poses) * 1000.0:.2f} mm")
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.resolution_x = intrinsics["width"]
     scene.render.resolution_y = intrinsics["height"]
-    scene.render.fps = 30
     scene.frame_start = 1
     scene.frame_end = len(gt["frames"])
     scene.render.image_settings.file_format = "PNG"
@@ -290,15 +637,21 @@ def main():
     set_engine(scene)
 
     build_camera(scene, poses, intrinsics)
-    check_camera_against_gt(poses, gt)
+    check_camera_against_gt(raw, gt)
     build_markers(scene, gt)
+    build_room(scene)
+    add_lights(scene)
+    add_person(scene)
+    add_footage_card(scene)
     movieclip = build_footage(scene)
-    build_compositor(scene, movieclip)
+    scene.render.fps = max(1, int(round(movieclip.fps)))
+    print(f"scene fps set to {scene.render.fps} from the clip")
+    nodes = build_compositor(scene, movieclip)
 
     bpy.ops.wm.save_as_mainfile(filepath=SCENE_PATH)
     print(f"saved scene: {SCENE_PATH}")
 
-    render_checks(scene)
+    render_checks(scene, nodes)
     print("done")
 
 

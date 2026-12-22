@@ -12,6 +12,7 @@ greensolve/data/sample_footage/frames/
 greensolve/data/sample_footage/annotated/
 # - generated test footage frames
 greensolve/data/test_footage/frames/
-# - CorridorKey intermediate renders
+# - CorridorKey intermediate renders (EXRs and the local GPU settings)
 greensolve/data/demo/corridorkey_out/
+greensolve/data/test_footage/corridorkey_out/
 *.exr

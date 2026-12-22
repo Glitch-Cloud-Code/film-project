@@ -33,11 +33,23 @@ H_MM = TAG_SIDE_MM / 2.0
 H_M = TAG_SIDE_MM / 2000.0
 
 # (tag id, centre mm, normal, up). Right vector r = up x normal.
+# More tags than the minimum: the camera arc sees different subsets per
+# frame, so a dense set keeps every frame well constrained and cuts the
+# per-frame solve jitter.
 TAGS = [
     (10, (-3000.0, 1000.0, 1500.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
     (11, (3000.0, 2000.0, 1600.0), (-1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
     (12, (-2200.0, 2950.0, 1400.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0)),
     (13, (2000.0, 800.0, 2.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
+    (14, (-1500.0, 2950.0, 600.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0)),
+    (15, (0.0, 2950.0, 2300.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0)),
+    (16, (1500.0, 2950.0, 700.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0)),
+    (17, (-3450.0, 1800.0, 900.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+    (18, (3450.0, 1500.0, 2100.0), (-1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+    (19, (-1500.0, -600.0, 2.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
+    (20, (0.0, 1900.0, 2.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
+    (21, (700.0, 595.0, 300.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0)),
+    (22, (700.0, 900.0, 602.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
 ]
 
 N_FRAMES = 90
@@ -117,6 +129,14 @@ def build_room():
     add_plane("floor", (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 12.0, grey)
     add_plane("wall_left", (-3.5, 0.0, 2.0), (0.0, math.pi / 2, 0.0), 12.0, wall)
     add_plane("wall_right", (3.5, 0.0, 2.0), (0.0, -math.pi / 2, 0.0), 12.0, wall)
+
+    # A prop box carrying tags 21 (front) and 22 (top). Props can obstruct
+    # other markers on the real set, so testing obstruction now is useful.
+    prop_mat = simple_material("prop_grey", (0.45, 0.42, 0.40))
+    bpy.ops.mesh.primitive_cube_add(size=0.6, location=(0.7, 0.9, 0.3))
+    prop = bpy.context.active_object
+    prop.name = "prop_box"
+    prop.data.materials.append(prop_mat)
 
     layout = {}
     for tag_id, c_mm, normal, up in TAGS:

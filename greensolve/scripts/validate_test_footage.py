@@ -55,8 +55,10 @@ def main():
 
     pos_errors = []
     rot_errors = []
+    offsets = []
     for result, matrix in zip(results, gt["frames"]):
         if not result["ok"]:
+            offsets.append(None)
             continue
         m = np.array(matrix, dtype=np.float64)
         rw = m[:3, :3]
@@ -68,11 +70,25 @@ def main():
         angle = np.arccos(np.clip((np.trace(r_solve.T @ r_gt) - 1.0) / 2.0,
                                   -1.0, 1.0))
         rot_errors.append(float(np.degrees(angle)))
+        offsets.append(c_sol - c_gt)
+
+    # Jitter: second difference of the solve-vs-truth offset. The true
+    # camera path is smooth, so curvature in this offset is solver noise,
+    # not camera motion.
+    jitter = []
+    for i in range(1, len(offsets) - 1):
+        prev, now, nxt = offsets[i - 1], offsets[i], offsets[i + 1]
+        if prev is None or now is None or nxt is None:
+            continue
+        jitter.append(float(np.linalg.norm(prev - 2.0 * now + nxt)))
+    jitter_mean = float(np.mean(jitter)) if jitter else None
 
     summary["pos_mean_mm"] = round(float(np.mean(pos_errors)), 2) if pos_errors else None
     summary["pos_max_mm"] = round(float(np.max(pos_errors)), 2) if pos_errors else None
     summary["rot_mean_deg"] = round(float(np.mean(rot_errors)), 3) if rot_errors else None
     summary["rot_max_deg"] = round(float(np.max(rot_errors)), 3) if rot_errors else None
+    summary["jitter_mean_mm"] = (round(jitter_mean, 2)
+                                 if jitter_mean is not None else None)
 
     print(json.dumps(summary, indent=1))
     export_camera_csv(results, os.path.join(DATA, "test_camera.csv"))

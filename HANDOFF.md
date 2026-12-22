@@ -144,6 +144,58 @@ Scope from the user: world plus a camera solver. Post is the user's job.
   screen. Walls and floor get markers that stay consistent. Props will be
   marked and may obstruct existing markers. Real measurements are pending.
 
+## Compositing in plain words (the scene's node graph)
+
+The scene compositor group is named FootagePlateAndMarkers. It has three
+labelled steps, top to bottom in the graph:
+
+1. FOOTAGE PLATE: a movie clip node. It is opaque. It is the background
+   of every aligned render. The aligned check renders hide the set
+   geometry so the plate stays visible behind the markers.
+2. 3D LAYER: a render layers node. The film is transparent, so only the
+   3D objects (marker quads, and now room, props, person and the footage
+   card) carry pixels. All other pixels have alpha 0. The alpha used by
+   the over node comes from here, from the 3D render, not from the
+   footage and not from CorridorKey.
+3. OVER: an alpha over node. It puts the 3D layer on top of the plate,
+   using the 3D layer alpha.
+
+Muting the plate shows the 3D scene alone on black. Muting the 3D layer
+shows the plate alone. The unconnected sockets of the over node carry
+explicit defaults (opaque black background, transparent foreground), so
+muting a node always gives a predictable picture.
+
+CorridorKey is not in this graph. The keyed result is placed in the 3D
+scene as a billboard card ("footage_card") that faces the active camera,
+so the layout panel shows the shot without the overlay. On real footage
+the keyed sequence replaces the opaque plate when the keying pass lands.
+
+## Marker density and jitter (latest)
+
+- make_test_footage.py now places 13 tags: four original, three more on
+  the backdrop, one on each side wall, two on the floor, and two on a
+  prop box that can obstruct markers like real props do.
+- validate_test_footage.py reports a jitter metric: second difference of
+  the solve-versus-truth centre offset. The true path is smooth, so this
+  offset curvature is solver noise, not camera motion.
+- Result with 13 tags: 90 of 90 frames solved, mean position error
+  9.48 mm (was 66 mm), mean rotation 0.094 deg (was 0.53), max position
+  49 mm, jitter 11 mm (the pre-change report predates the jitter field;
+  the same measurement on the old 4-tag clip was about 130 mm). The
+  solver code needed no change; marker density fixed the jitter.
+- import_test_footage.py keeps a presentation smoothing window (default
+  7 frames, --smooth 1 disables it). This smooths the rendered camera
+  for viewing; it does not change the solver QC numbers.
+- import_test_footage.py now builds room geometry (backdrop, floor, two
+  side walls, prop box, prop drum), a static person from person.glb with
+  its action dropped, lights, and a footage card that faces the camera.
+  The card shows the CorridorKey sequence when the newest corridorkey_out
+  Render folder holds EXR frames; a fresh clone without those frames
+  falls back to the raw clip. CorridorKey writes premultiplied alpha, so
+  the card has a slight edge halo on a Principled material.
+- scripts/key_test_footage.py keys test_footage.mp4 headless through the
+  CorridorKey extension and waits for the full sequence.
+
 ## Blender 5.x traps, all verified the hard way
 
 - scene.node_tree is gone. Use scene.compositing_node_group.
