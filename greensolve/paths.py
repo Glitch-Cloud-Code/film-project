@@ -53,17 +53,21 @@ def _run_numbers(kind):
 def latest_run(kind):
     """Return the newest run folder under data/<kind>.
 
-    Raises FileNotFoundError when the kind has no run folders.
+    Folders that share the highest run number are ordered by name, so the
+    choice is deterministic on every platform. Raises FileNotFoundError
+    when the kind has no run folders.
     """
-    numbers = _run_numbers(kind)
-    if not numbers:
-        raise FileNotFoundError(f"no runs under {os.path.join(DATA, kind)}")
     base = os.path.join(DATA, kind)
-    for name in os.listdir(base):
-        match = _RUN_RE.match(name)
-        if match and int(match.group(1)) == numbers[-1]:
-            return os.path.join(base, name)
-    raise FileNotFoundError(f"run folder missing for {kind} {numbers[-1]}")
+    matches = []
+    if os.path.isdir(base):
+        for name in os.listdir(base):
+            match = _RUN_RE.match(name)
+            if match and os.path.isdir(os.path.join(base, name)):
+                matches.append((int(match.group(1)), name))
+    if not matches:
+        raise FileNotFoundError(f"no runs under {base}")
+    matches.sort()
+    return os.path.join(base, matches[-1][1])
 
 
 def next_run_number(kind):

@@ -16,6 +16,14 @@ GREEN_BGR = (34, 165, 64)
 WORLD_UP = np.array([0.0, 1.0, 0.0], dtype=np.float64)
 
 
+def rotation_error_deg(R_true, R_rec):
+    """Angle between two rotation matrices, in degrees."""
+    dR = R_true @ R_rec.T
+    cos = (np.trace(dR) - 1.0) / 2.0
+    cos = min(1.0, max(-1.0, cos))
+    return float(np.degrees(np.arccos(cos)))
+
+
 def camera_pose(center, target):
     """World-to-camera rotation and translation for a look-at camera.
 
@@ -164,10 +172,12 @@ def draw_box(frame, corners, R, C, intrinsics, color):
 
     corners: 8 world points in mm from make_box. The box is convex, so
     filling all six faces far-to-near gives the correct silhouette.
-    Keep the box entirely in front of the camera; points behind the
-    camera plane make the projection invalid.
+    Boxes behind the camera plane are skipped, matching the tag path:
+    any corner at camera-space z <= 1.0 mm makes the projection invalid.
     """
     p_cam = (corners - C) @ R.T
+    if p_cam[:, 2].min() <= 1.0:
+        return
     proj = (intrinsics.K @ p_cam.T).T
     uv = proj[:, :2] / proj[:, 2:3]
     faces = [(0, 1, 2, 3), (4, 5, 6, 7), (0, 3, 7, 4), (1, 2, 6, 5),

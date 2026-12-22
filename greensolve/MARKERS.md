@@ -9,7 +9,7 @@
 - Print on matte paper at 100 percent, or actual size. Turn off fit to page.
 - Glossy paper adds glare and hurts detection. Matte only.
 - Check the scale before the shoot. Measure the printed 100 mm square and one
-  tag side with a ruler. Record the true tag side in `data\set_layout.json`.
+  tag side with a ruler. Record the true tag side in `data\layouts\set_layout.json`.
   Printers shrink pages. The solver uses the measured size, so a shrunken print
   still solves if you record it honestly.
 
@@ -37,10 +37,10 @@ spread across depth and height.
 1. Pick one fixed origin: a floor corner behind the camera. X points right,
    Y points up, Z points toward the green screen. All values in millimetres.
 2. Measure each tag centre with a tape measure. Measure the tag side too.
-3. Edit `data\set_layout.json`. Fill centre_mm, facing, and side_mm for every
+3. Edit `data\layouts\set_layout.json`. Fill centre_mm, facing, and side_mm for every
    tag id on the set. Facing is the direction the tag front points: +x, -x,
    +y, -y, +z, or -z.
-4. Run `python scripts\build_layout.py`. It writes `data\set_layout_points.json`
+4. Run `python scripts\build_layout.py`. It writes `data\layouts\set_layout_points.json`
    with four corner points per tag, which the solve scripts load instead of the
    synthetic layout.
 5. Re-run the solve on the recorded footage and check the reprojection error in

@@ -33,6 +33,7 @@ from solver.synthetic import (
     make_layout,
     make_tag_images,
     render_frame,
+    rotation_error_deg,
 )
 
 SIZE = (1920, 1080)
@@ -49,13 +50,6 @@ MIN_OCCLUDED_FRAMES = 10
 BOX_WALL = make_box((1150.0, 450.0, 600.0), (700.0, 900.0, 500.0))
 # Box above floor tag 20 at (-800, 0, 1500).
 BOX_FLOOR = make_box((-800.0, 350.0, 1500.0), (600.0, 700.0, 600.0))
-
-
-def rotation_error_deg(R_true, R_rec):
-    dR = R_true @ R_rec.T
-    cos = (np.trace(dR) - 1.0) / 2.0
-    cos = min(1.0, max(-1.0, cos))
-    return float(np.degrees(np.arccos(cos)))
 
 
 def ray_hits_box(eye_mm, target_mm, corners):

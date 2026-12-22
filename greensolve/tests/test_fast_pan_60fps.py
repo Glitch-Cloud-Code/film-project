@@ -33,6 +33,7 @@ from solver.synthetic import (
     make_layout,
     make_tag_images,
     render_frame,
+    rotation_error_deg,
 )
 
 SIZE = (1920, 1080)
@@ -45,13 +46,6 @@ MAX_POS_ERROR_MM = 20.0
 MAX_ROT_ERROR_DEG = 1.0
 MIN_SOLVED_FRACTION = 0.9
 MIN_SPARSE_FRAMES = 4
-
-
-def rotation_error_deg(R_true, R_rec):
-    dR = R_true @ R_rec.T
-    cos = (np.trace(dR) - 1.0) / 2.0
-    cos = min(1.0, max(-1.0, cos))
-    return float(np.degrees(np.arccos(cos)))
 
 
 def fast_pan_path(n_frames):

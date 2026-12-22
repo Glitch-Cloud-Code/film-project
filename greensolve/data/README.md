@@ -1,7 +1,9 @@
 # Data folder layout
 
 One layout, one naming rule. The `greensolve/paths.py` module resolves
-every path here, so scripts never hardcode folder names.
+the run folders, assets and layouts. Three sample-footage scripts still
+join `sample_footage/` directly; everything else resolves through
+`paths.py`.
 
 ## Folders
 
@@ -39,3 +41,7 @@ call `paths.run_dir("test_footage", "run_002_13tag")`.
   and solve report.
 - `synthetic/run_002_two_floor` — one sample frame of the two-floor
   scenario with cross marks.
+- `synthetic/run_003_occlusion` — occlusion scenario: a box wall hides
+  wall tag 11 on every frame. One sample frame kept.
+- `synthetic/run_004_fast_pan` — 60 fps whip pan scenario. One sample
+  frame kept.

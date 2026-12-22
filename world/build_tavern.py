@@ -144,10 +144,11 @@ def build_door():
     for x in (-0.06, 0.06):
         S.box(f"door_handle_{x}", (x, -2.83, 1.05), (0.05, 0.05, 0.16),
               "metal")
-    # Hanging sign outside, the OSRS tavern way.
-    S.box("sign_post", (1.6, -3.35, 1.4), (0.1, 0.1, 2.8), "wood_dark")
+    # Hanging sign outside, the OSRS tavern way. Post base sits on the
+    # ground plane at z -0.1; the board top meets the arm bottom.
+    S.box("sign_post", (1.6, -3.35, 1.3), (0.1, 0.1, 2.8), "wood_dark")
     S.box("sign_arm", (1.6, -3.6, 2.7), (0.08, 0.55, 0.08), "wood_dark")
-    S.box("sign_board", (1.6, -3.75, 2.35), (0.7, 0.06, 0.45), "wood_mid")
+    S.box("sign_board", (1.6, -3.75, 2.44), (0.7, 0.06, 0.45), "wood_mid")
 
 
 def build_hearth():
@@ -200,7 +201,7 @@ def build_ground_floor():
         S.stool(f"gf_stool_{i}b", (tx + 0.5, ty - 0.6, 0.0))
     # Barrels in the back-left corner.
     S.barrel("gf_barrel_a", (-3.4, 2.35, 0.0))
-    S.barrel("gf_barrel_b", (-2.85, 2.5, 0.0), colour="wood_dark")
+    S.barrel("gf_barrel_b", (-2.6, 2.45, 0.0), colour="wood_dark")
     # One lantern near the door. The rod reaches the slab above.
     S.lantern("gf_lantern", (-1.3, -2.3, 2.1))
 
@@ -261,8 +262,9 @@ def build_hall():
     for y in (-1.5, 0.0, 1.5):
         S.box(f"ceiling_beam_{y}", (0.0, y, FF_TOP - 0.15), (7.7, 0.18, 0.26),
               "wood_dark")
-    S.lantern("ff_lantern_a", (-1.0, -0.6, 4.55))
-    S.lantern("ff_lantern_b", (1.9, -0.9, 4.55))
+    # Lanterns hang under beams at y -1.5 and 0.0; rods reach the beams.
+    S.lantern("ff_lantern_a", (-1.0, -1.5, 4.55))
+    S.lantern("ff_lantern_b", (1.9, 0.0, 4.55))
     # Two windows in the front wall with warm light outside.
     for k, x in enumerate((-2.0, 2.0)):
         S.box(f"window_glass_{k}", (x, -2.79, 4.2), (0.9, 0.08, 1.0),
@@ -314,6 +316,59 @@ def build_exterior_timber():
                   "wood_dark")
 
 
+def build_outdoor():
+    """OSRS village props around the tavern.
+
+    A dirt path to the door, a fence with a gate gap, a stone well,
+    stacked crates, a market stall and one barrel by the wall. All props
+    stand on the ground plane, whose top sits at z = -0.10.
+    """
+    S.box("dirt_path", (0.0, -4.8, -0.09), (1.4, 3.6, 0.02), "soil")
+    for k, x in enumerate((-7.0, -5.6, -4.2, -2.8, -1.4)):
+        S.box(f"fence_l_post{k}", (x, -6.2, 0.45), (0.12, 0.12, 1.1),
+              "wood_dark")
+    for k, x in enumerate((1.4, 2.8, 4.2, 5.6, 7.0)):
+        S.box(f"fence_r_post{k}", (x, -6.2, 0.45), (0.12, 0.12, 1.1),
+              "wood_dark")
+    for side, xc in (("l", -4.2), ("r", 4.2)):
+        for r, z in enumerate((0.35, 0.75)):
+            S.box(f"fence_{side}_rail{r}", (xc, -6.2, z), (5.6, 0.06, 0.10),
+                  "wood_dark")
+    # Well east of the tavern. Posts reach the roof edge, not past it.
+    S.cylinder("well_base", (6.8, 1.5, 0.35), 0.75, 0.9, "stone")
+    S.cylinder("well_rim", (6.8, 1.5, 0.86), 0.82, 0.14, "stone_dark")
+    S.box("well_post_a", (6.8, 0.8, 1.4), (0.10, 0.10, 1.2), "wood_dark")
+    S.box("well_post_b", (6.8, 2.2, 1.4), (0.10, 0.10, 1.2), "wood_dark")
+    S.box("well_crossbar", (6.8, 1.5, 1.85), (0.08, 1.4, 0.08), "wood_dark")
+    S.cylinder("well_bucket", (6.8, 1.5, 1.45), 0.16, 0.30, "metal",
+               vertices=8)
+    S.tri_prism("well_roof",
+                ((6.1, 0.6, 2.0), (6.1, 2.4, 2.0), (6.1, 1.5, 2.6)),
+                ((7.5, 0.6, 2.0), (7.5, 2.4, 2.0), (7.5, 1.5, 2.6)),
+                "roof")
+    # Crates stacked by the east wall.
+    S.box("crate_a", (5.0, 2.6, 0.2), (0.6, 0.6, 0.6), "wood_mid")
+    S.box("crate_b", (5.7, 2.6, 0.2), (0.6, 0.6, 0.6), "wood_mid")
+    S.box("crate_c", (5.35, 2.6, 0.8), (0.6, 0.6, 0.6), "wood_mid")
+    # Market stall on the front left.
+    S.box("stall_top", (-6.5, -4.5, 0.66), (1.8, 0.9, 0.08), "wood_light")
+    for k, (dx, dy) in enumerate(((-0.8, -0.35), (0.8, -0.35),
+                                  (-0.8, 0.35), (0.8, 0.35))):
+        S.box(f"stall_leg{k}", (-6.5 + dx, -4.5 + dy, 0.26),
+              (0.08, 0.08, 0.72), "wood_dark")
+    for k, (dx, dy) in enumerate(((-0.85, -0.4), (0.85, -0.4),
+                                  (-0.85, 0.4), (0.85, 0.4))):
+        S.box(f"stall_post{k}", (-6.5 + dx, -4.5 + dy, 0.9),
+              (0.08, 0.08, 2.0), "wood_dark")
+    S.box("stall_awning", (-6.5, -4.5, 2.0), (2.2, 1.4, 0.06), "brick",
+          rotation=(0.18, 0.0, 0.0))
+    S.bottle("stall_bottle_a", (-6.9, -4.5, 0.70), "bottle_green")
+    S.bottle("stall_bottle_b", (-6.5, -4.4, 0.70), "bottle_amber")
+    S.bottle("stall_bottle_c", (-6.1, -4.6, 0.70), "bottle_brown")
+    # One barrel by the tavern wall.
+    S.barrel("out_barrel", (4.9, -2.2, -0.1))
+
+
 def build_ground_exterior():
     """Grass ground plane and the chimney outside the building."""
     S.box("ground", (0.0, 0.0, -0.16), (26.0, 26.0, 0.12), "green")
@@ -344,7 +399,7 @@ def add_lights(scene):
 def add_cameras(scene):
     """Four preview cameras: exterior, ground floor, bar, hall overview."""
     specs = [
-        ("cam_exterior", (10.5, -9.5, 4.5), (0.0, 0.0, 2.6), 35.0),
+        ("cam_exterior", (13.5, -12.5, 5.5), (0.0, -1.0, 2.2), 32.0),
         ("cam_ground", (0.4, -2.0, 1.5), (3.0, 0.2, 1.0), 24.0),
         ("cam_bar", (2.3, 0.2, 4.5), (-1.7, -2.4, 3.3), 24.0),
         ("cam_hall", (3.2, 2.2, 4.9), (-1.0, -0.8, 3.0), 20.0),
@@ -415,6 +470,7 @@ def main():
     build_slab()
     build_roof()
     build_exterior_timber()
+    build_outdoor()
     build_ground_exterior()
     build_ground_floor()
     build_bar()

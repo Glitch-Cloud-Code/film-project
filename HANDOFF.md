@@ -51,15 +51,24 @@ Scope from the user: world plus a camera solver. Post is the user's job.
   smoke tests and probe scripts.
 - greensolve/blender_addon/filmkit/ is the Blender panel. Current design:
   one labeled row per input, one built-in folder icon per path field.
-- greensolve/data/ holds demo artifacts, print sheets, set_layout.json,
-  sample footage and the test_footage folder.
+- greensolve/data/ is organised in numbered run folders. Under
+  data/synthetic: run_001 (baseline), run_002_two_floor, run_003_occlusion,
+  run_004_fast_pan. Under data/test_footage: run_001_4tag (archived) and
+  run_002_13tag (current: footage, tags, solved blend, corridorkey_out).
+  Also data/assets/person.glb and data/layouts/set_layout.json.
+  greensolve/paths.py is the single source of truth for this layout:
+  latest_run, next_run_number, run_dir, asset, layouts_dir. Every script
+  and test resolves runs through it; --run=NAME picks a named run.
+- world/ holds the OSRS-style game world: osrs_style.py (style kit) and
+  build_tavern.py (the tavern, with four preview cameras). See
+  world/README.md.
 - MARKERS.md explains printing and placement.
 
 ## Test footage work (latest)
 
-- make_test_footage.py builds a green room with four 300 mm AprilTag
+- make_test_footage.py builds a green room with thirteen AprilTag
   planes at surveyed world positions using emission materials. It imports
-  data/test_footage/person.glb, a free rigged model with Mixamo bones and
+  data/assets/person.glb, a free rigged model with Mixamo bones and
   Walk, Run and Idle clips. A parent empty carries the walking path. The
   Walk NLA strip drives the limbs in place after its object-level
   channels are removed. A 35 mm camera arcs around the set. Sun and area
@@ -68,24 +77,23 @@ Scope from the user: world plus a camera solver. Post is the user's job.
 - encode_test_footage.py turns the frames into test_footage.mp4.
 - validate_test_footage.py solves the clip against gt.json and writes
   test_camera.csv and test_report.json with position and rotation errors.
-- The background job finished. The clip and validation exist:
-  data/test_footage/test_footage.mp4 (90 frames, 1.4 MB), plus
-  test_camera.csv and test_report.json. Solver results on the clip:
-  83 of 90 frames solved, mean reprojection 0.25 px, mean position
-  error 66 mm, mean rotation error 0.53 degrees.
+- The current generation is run_002_13tag: 90 of 90 frames solved, mean
+  position error 9.48 mm, mean rotation error 0.094 degrees, jitter
+  metric 11.0 mm. The archived four-tag generation (run_001_4tag)
+  solved 83 of 90 with 66 mm mean position error.
 - Blender 5.2 dropped the BLENDER_EEVEE_NEXT engine name, so the old
   script silently fell back to Cycles CPU. That is why Task Manager
   showed CPU near 90 percent and GPU idle. The script now tries the
   EEVEE names in order and enables Cycles GPU otherwise.
 - import_test_footage.py imports the solved poses into
-  data/test_footage/test_footage_scene.blend: it keys a camera from the
-  csv, builds four 3D marker quads from the surveyed corners, loads the
-  clip into the VSE, and builds a compositor node group that overlays
-  the markers on the footage. It renders check frames 1, 45 and 75 into
-  data/test_footage/check_frames.
+  data/test_footage/run_002_13tag/test_footage_scene.blend: it keys a
+  camera from the csv, builds thirteen 3D marker quads from the surveyed
+  corners, loads the clip into the VSE, and builds a compositor node
+  group that overlays the markers on the footage. It renders check
+  frames 1, 45 and 75 into run_002_13tag/check_frames.
 - render_markers.py renders the markers alone on transparent film into
-  data/test_footage/markers_*.png. blend_alignment.py blends those with
-  the footage frames into data/test_footage/aligned. probe_alignment.py
+  run_002_13tag/markers_*.png. blend_alignment.py blends those with
+  the footage frames into run_002_13tag/aligned. probe_alignment.py
   measures the corner error in pixels against detected AprilTags.
 - Verified conventions, checked against gt.json and the mp4:
   csv row N is the solve of footage frame N+1 (gt index N), so the
@@ -222,14 +230,15 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
 
 ## Next steps
 
-1. Walk the user through opening data/test_footage/test_footage_scene.blend
+1. Walk the user through opening
+   data/test_footage/run_002_13tag/test_footage_scene.blend
    in Blender 5.2: scrub the timeline, use Rendered shading to see the
    footage with the solved-camera markers over it, and mute the overlay
    for clean renders. The residual tag offset at frame 45 is solver
    error, not a setup bug.
 2. When real footage is ready: print markers with make_print_sheet.py,
-   measure the set into data/set_layout.json, run build_layout.py, then
-   solve on set. Swap the scene intrinsics to the Pocket 3 values
+   measure the set into data/layouts/set_layout.json, run build_layout.py,
+   then solve on set. Swap the scene intrinsics to the Pocket 3 values
    (7.33 mm lens, 13.2 mm sensor) and re-run the import script.
 3. Keying pass with CorridorKey 2.0 through the Film Kit panel.
 4. Relight pass and EXR layer export for handoff.
@@ -243,6 +252,69 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
 6. Open user questions: final tag size and physical set measurements
    (pending from the user), Pocket 3 rolling-shutter readout timing.
    Frame rate is settled: 60 fps.
+
+## Session 2026-12-22: reorganisation, new scenarios, tavern world
+
+1. Data folder reorganisation.
+   Intent: the data folder had grown into a mess; it was hard to tell
+   which test data was current. Every run now lives in a numbered folder:
+   data/synthetic/run_NNN[_label] and data/test_footage/run_NNN[_label].
+   The highest number is the current run. greensolve/paths.py resolves
+   the newest run for every script and test, so no script hardcodes a
+   run folder any more. --run=NAME selects a named run.
+   Commits: d73482e (reorg), 006b68d (scenarios), f9607bb (tavern).
+
+2. Two new synthetic scenarios, both committed and passing.
+   - tests/test_occlusion_scenario.py: a box wall hides wall tag 11 on
+     all 30 frames; a box above hides floor tag 20. Checks: solve rate at
+     least 0.9, position error at most 20 mm, rotation at most 1 deg, the
+     hidden tag is never detected, and visible crosses still match within
+     10 px. Result: 30/30 solved, 4.10 mm, 0.092 deg.
+   - tests/test_fast_pan_60fps.py: a whip pan, 4800 mm lateral over 40
+     frames at 60 fps, 24 mm lens. Checks: solve rate, position and
+     rotation error, and that large-step QC flags only appear across
+     frames that did not solve. Result: 38/40 solved, 8.27 mm, 0.173 deg,
+     zero unexpected flags.
+   synthetic.py gained make_box, draw_box (painter's algorithm) and an
+   occluders argument on render_frame.
+
+3. OSRS-style world, world/ folder.
+   Intent: the user asked for a 3D world in the Old School RuneScape
+   style, starting with a tavern with the bar on the first floor.
+   "First floor" is read as the British usage: the level above the
+   ground floor. Ground floor: entrance, open hearth, storage. First
+   floor: the tavern hall with an L-shaped bar, back bar with shelves
+   and bottles, brass taps, tables, lanterns, Tudor timber outside.
+   osrs_style.py is the style kit (palette, flat shading, primitives,
+   props). build_tavern.py rebuilds everything headless and renders four
+   preview cameras into world/tavern/renders. Verified renders: exterior,
+   ground floor, bar hero shot, hall. Lighting uses the Standard view
+   transform for flat saturated colours; window lights sit inside the
+   windows so they light the room, not the facade.
+   Outdoor village props around the building: dirt path to the door,
+   a fence with a gate gap, a stone well, stacked crates, a market
+   stall and a barrel by the wall.
+   Open: the world is static. No markers in the world yet, no camera
+   path through it, no animation.
+
+4. Fresh-agent code review of the three commits above, done at the end
+   of the session. Result: no high-severity issues. Eleven findings,
+   all addressed in the follow-up commit:
+   - paths.latest_run is now deterministic: folders sharing the highest
+     number are ordered by name.
+   - First-floor lanterns hang under ceiling beams; rods reach them.
+   - The hanging sign post sits on the ground plane; the board meets
+     the arm.
+   - The two ground-floor barrels no longer intersect.
+   - The emission material cache key includes the strength.
+   - stool returns the object, like the other helpers.
+   - draw_box skips boxes with any corner behind the camera plane,
+     matching the tag path.
+   - rotation_error_deg moved to solver.synthetic; all five tests
+     import it and pass.
+   - Stale paths fixed in MARKERS.md, HANDOFF.md and data/README.md;
+     the README no longer overstates the no-hardcoding claim.
+   - .gitignore now ignores synthetic run frames as well.
 
 ## Saved memories
 
@@ -331,4 +403,9 @@ Resolved since the last handoff (footage card quality):
   figure reads clear of the drum in check_045_no_plate.png.
 
 Still open:
-- Nothing on the card. Next work stays in the numbered next steps below.
+- The tavern world is static: no markers, no camera animation, no props
+  beyond the listed furniture. Next world work: add AprilTag planes to
+  the world for solver tests, then animate a camera path through it.
+- Real footage work is still blocked on user measurements (tag size,
+  set layout, rolling shutter).
+- The review is done; its findings are addressed in the follow-up commit and recorded in the session section above.

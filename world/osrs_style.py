@@ -54,8 +54,14 @@ def material(colour):
 
 
 def emission_material(colour, strength=6.0):
-    """Return a glowing material for fire, lanterns and lamps."""
-    name = f"{colour}_glow"
+    """Return a glowing material for fire, lanterns and lamps.
+
+    The cache key includes the strength, so two strengths for one colour
+    stay separate. Note: _materials survives read_factory_settings; a
+    fresh build in the same Blender session reuses cached datablocks,
+    which Blender resolves correctly, so no reset is needed.
+    """
+    name = f"{colour}_glow_{strength}"
     mat = _materials.get(name)
     if mat is not None:
         return mat
@@ -149,11 +155,11 @@ def barrel(name, location, colour="wood_mid", radius=0.32, height=0.8):
 def stool(name, location):
     """A three-legged stool: round top on a centre post."""
     x, y, z = location
-    cylinder(f"{name}_top", (x, y, z + 0.45), 0.20, 0.06, "wood_light",
-             vertices=8)
+    top = cylinder(f"{name}_top", (x, y, z + 0.45), 0.20, 0.06, "wood_light",
+                   vertices=8)
     cylinder(f"{name}_leg", (x, y, z + 0.22), 0.06, 0.44, "wood_dark",
              vertices=6)
-    return name
+    return top
 
 
 def round_table(name, location, radius=0.55, height=0.78):
