@@ -126,6 +126,8 @@ sun, window fills off, stronger hearth and lantern glow, and a dark
 world. It renders three stills with a `night_` prefix into
 `world/tavern/renders/`. The two hall lanterns hang at y -1.5 and 1.5
 under beams, off the hero-shot axis, so their glass stays small.
+`render_night_village.py` applies the same night lighting to the
+combined village scene and renders `night_cam_village.png`.
 
 ## Lighting notes
 
