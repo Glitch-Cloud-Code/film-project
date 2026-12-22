@@ -191,8 +191,9 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
   its action dropped, lights, and a footage card that faces the camera.
   The card shows the CorridorKey sequence when the newest corridorkey_out
   Render folder holds EXR frames; a fresh clone without those frames
-  falls back to the raw clip. CorridorKey writes premultiplied alpha, so
-  the card has a slight edge halo on a Principled material.
+  falls back to the raw clip. CorridorKey writes premultiplied alpha; the
+  card material un-premultiplies it in the shader, so no edge halo
+  remains.
 - scripts/key_test_footage.py keys test_footage.mp4 headless through the
   CorridorKey extension and waits for the full sequence.
 
@@ -318,8 +319,16 @@ Resolved symptom from the user's screenshot (fixed in add_person):
   hides the armature in the viewport. The armature modifier keeps
   deforming the meshes, and the meshes stay at 1.75 m.
 
+Resolved since the last handoff (footage card quality):
+- The card material un-premultiplies the CorridorKey alpha in the
+  shader: SeparateColor, a guarded divide by alpha (MAXIMUM against
+  0.001), CombineColor into Base Color, texture alpha still into the
+  Principled alpha. The raw-clip fallback path is unchanged. Review
+  confirmed the blend math equals the premultiplied over operator.
+- prop_drum moved from (-2.2, 1.6, 0.25) to (-1.2, 2.6, 0.25). Review
+  measured every solved camera at y around -3.3 to -3.7, so the drum at
+  y=2.6 now sits behind the card plane and cannot occlude it; the keyed
+  figure reads clear of the drum in check_045_no_plate.png.
+
 Still open:
-- The card shows premultiplied CorridorKey alpha on a Principled
-  material; verify the blend and the card size and placement. The card
-  sits behind the drum prop, so the keyed figure can look like it
-  stands on the drum.
+- Nothing on the card. Next work stays in the numbered next steps below.

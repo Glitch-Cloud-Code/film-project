@@ -22,13 +22,15 @@ test footage exactly. Real Pocket 3 footage uses different intrinsics.
 What the scene contains:
   - a camera keyed from the solved poses (test_camera.csv), optionally
     smoothed over a window to remove per-frame solve jitter
-  - four 3D marker quads built from the surveyed tag corners (gt.json)
+  - 13 3D marker quads built from the surveyed tag corners (gt.json)
   - the footage as a movie clip, in the VSE and in the compositor
+  - room geometry, three-point lights and a static person
+  - a footage card that faces the camera and shows the CorridorKey
+    keyed sequence when the keyed frames exist, else the raw clip
   - a labelled compositor group: the footage plate behind, the 3D marker
     layer in front. The alpha used by the over node comes from the 3D
-    render layer (transparent film), not from the footage. CorridorKey
-    is not involved in this test scene; on real footage its keyed alpha
-    will replace the opaque plate.
+    render layer (transparent film), not from the footage. On real
+    footage its keyed alpha will replace the opaque plate.
 
 Film is transparent, so the 3D render is only the markers. The aligned
 check renders hide the set geometry so the footage plate stays visible
@@ -285,8 +287,12 @@ def build_room(scene):
     box.name = "prop_box"
     box.data.materials.append(prop)
 
+    # The drum sits off the sight line from the solved camera arc to the
+    # footage card. At (-2.2, 1.6) it stood in front of the card and the
+    # keyed figure read as standing on the drum. (-1.2, 2.6) clears the
+    # card ray at every check frame and stays clear of the person.
     bpy.ops.mesh.primitive_cylinder_add(radius=0.25, depth=0.5,
-                                        location=(-2.2, 1.6, 0.25))
+                                        location=(-1.2, 2.6, 0.25))
     drum = bpy.context.active_object
     drum.name = "prop_drum"
     drum.data.materials.append(prop)
@@ -416,9 +422,8 @@ def add_footage_card(scene):
     if folder:
         frames = sorted(glob.glob(os.path.join(folder, "*.exr")))
         if frames:
-            # CorridorKey writes premultiplied alpha. Feeding it to a
-            # Principled BSDF that assumes straight alpha causes a slight
-            # edge halo; acceptable for a reference card.
+            # CorridorKey writes premultiplied alpha; the card material
+            # un-premultiplies it in the shader (see below).
             # A SEQUENCE source walks sibling frames by filename pattern.
             image = bpy.data.images.load(frames[0], check_existing=True)
             image.source = "SEQUENCE"
@@ -448,18 +453,39 @@ def add_footage_card(scene):
 
     mat = bpy.data.materials.new("footage_card_mat")
     nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
     tex = nodes.new("ShaderNodeTexImage")
     tex.image = image
     bsdf = nodes["Principled BSDF"]
-    mat.node_tree.links.new(tex.outputs["Color"],
-                            bsdf.inputs["Base Color"])
     if alpha:
-        mat.node_tree.links.new(tex.outputs["Alpha"],
-                                bsdf.inputs["Alpha"])
+        # CorridorKey writes premultiplied alpha: the stored colour is
+        # already colour * alpha. Principled assumes straight alpha, so
+        # the raw colour darkens every edge. Un-premultiply in the shader
+        # instead of accepting the halo: divide each channel by alpha,
+        # guarded against zero so transparent pixels stay finite.
+        sep = nodes.new("ShaderNodeSeparateColor")
+        guard = nodes.new("ShaderNodeMath")
+        guard.operation = "MAXIMUM"
+        guard.inputs[1].default_value = 0.001
+        comb = nodes.new("ShaderNodeCombineColor")
+        # The 5.2 Separate Color node exposes Red, Green and Blue only,
+        # so the guard takes alpha straight from the texture node.
+        links.new(tex.outputs["Color"], sep.inputs["Color"])
+        links.new(tex.outputs["Alpha"], guard.inputs[0])
+        for channel in ("Red", "Green", "Blue"):
+            div = nodes.new("ShaderNodeMath")
+            div.operation = "DIVIDE"
+            links.new(sep.outputs[channel], div.inputs[0])
+            links.new(guard.outputs["Value"], div.inputs[1])
+            links.new(div.outputs["Value"], comb.inputs[channel])
+        links.new(comb.outputs["Color"], bsdf.inputs["Base Color"])
+        links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
         try:
             mat.surface_render_method = "BLENDED"
         except AttributeError:
             mat.blend_method = "BLEND"
+    else:
+        links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     card.data.materials.append(mat)
     print(f"footage card added from {source}")
     return card
