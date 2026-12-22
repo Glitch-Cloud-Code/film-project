@@ -455,9 +455,9 @@ Resolved since the last handoff (footage card quality):
   figure reads clear of the drum in check_045_no_plate.png.
 
 Still open:
-- The tavern world carries six AprilTag plates and a flythrough camera
-  path. Next world work: more props and a second building, or camera
-  animation tests against the solver.
+- The world now has the tavern, the smithy, a village scene, night
+  lighting and two solver-tested camera paths. Next world work: more
+  buildings and props, or real-footage measurements when available.
 - Real footage work is still blocked on user measurements (tag size,
   set layout, rolling shutter).
 - The review is done; its findings are addressed in the follow-up commit and recorded in the session section above.
