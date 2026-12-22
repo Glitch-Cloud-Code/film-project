@@ -376,6 +376,11 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
     build_tavern.build_all() so six scripts stop duplicating it.
     All renders regenerated; both world solve tests pass again.
 
+13. Night village: world/render_night_village.py applies the night
+    lighting to the combined village scene and renders
+    village/renders/night_cam_village.png; the forge and door glows
+    carry the shot against a dark sky.
+
 ## Saved memories
 
 Cross-session memories already hold the X-drive preference, the Blender
