@@ -68,9 +68,10 @@ first floor carries dark timber boards on the outside, the Tudor look.
 
 `marker_test_render.py` rebuilds the tavern, places six AprilTag plates
 on the first-floor walls (the back bar blocks the front wall, so tags
-sit on the clear side walls and the clear right part of the front
-wall), and renders twelve frames from an orbit inside the hall while
-the look-at sweeps the left wall tags and then the right wall tags.
+sit on the clear side walls and on the clear right part of the front
+wall, low and below the windows), and renders twelve frames from an
+orbit inside the hall while the look-at sweeps the left wall tags and
+then the right wall tags.
 `make_tag_textures.py` writes the tag plate PNGs first.
 
 The frames carry emission materials, so the tags read clearly regardless
