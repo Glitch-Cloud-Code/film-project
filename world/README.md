@@ -54,6 +54,26 @@ first floor carries dark timber boards on the outside, the Tudor look.
 - `cam_bar` — the bar and back bar from the hall. This is the hero shot.
 - `cam_hall` — the first floor hall from above the stair.
 
+## Marker test
+
+`marker_test_render.py` rebuilds the tavern, places six AprilTag plates
+on the first-floor walls (the back bar blocks the front wall, so tags
+sit on the clear side walls and the clear right part of the front
+wall), and renders twelve frames from an orbit inside the hall while
+the look-at sweeps the left wall tags and then the right wall tags.
+`make_tag_textures.py` writes the tag plate PNGs first.
+
+The frames carry emission materials, so the tags read clearly regardless
+of room lighting. The script writes `markertest/gt.json` (camera centres
+and targets, millimetres) and `markertest/layout.json` (tag corners in
+millimetres, order TL TR BR BL as seen from the room).
+
+`greensolve/tests/test_world_solve.py` solves those frames against the
+ground truth and checks the pose chain end to end. Current result: 10 of
+12 frames solved, 34.6 mm mean position error, 0.58 deg mean rotation
+error. Note: the tavern world is Z-up, so the test passes
+`up=(0, 0, 1)` to `camera_pose`.
+
 ## Lighting notes
 
 The view transform is Standard, not AgX: flat, saturated colours in the

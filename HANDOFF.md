@@ -323,6 +323,23 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
    detected when the whole tag is inside the frame, and crosses match
    within 1 px. Sample frame in data/synthetic/run_005_moving_occluder.
 
+6. World marker test: world/marker_test_render.py renders the tavern
+   with six AprilTag plates and an orbiting camera; the solver test
+   greensolve/tests/test_world_solve.py solves the frames against the
+   ground truth. First pass failed two ways: camera_pose assumed the
+   synthetic Y-up world, and tags behind the back bar went undetected.
+   Both fixed: camera_pose takes an up axis, and tags moved to the
+   clear side walls. Current result: 10 of 12 frames solved, 34.6 mm
+   position, 0.58 deg rotation. This is the bridge between the solver
+   pipeline and the 3D world; the world is Z-up.
+
+## Saved memories
+
+Cross-session memories already hold the X-drive preference, the Blender
+5.2 and CorridorKey install facts, the Phase 0 solve pass, the relight
+pipeline decision and the sample-footage dry run. Use memory recall in
+the new chat instead of rediscovering them.
+
 ## Handoff for a fresh context: intent of every recent change
 
 Goal of the whole effort: connect the camera solver to Blender so that a
@@ -403,9 +420,9 @@ Resolved since the last handoff (footage card quality):
   figure reads clear of the drum in check_045_no_plate.png.
 
 Still open:
-- The tavern world is static: no markers, no camera animation, no props
-  beyond the listed furniture. Next world work: add AprilTag planes to
-  the world for solver tests, then animate a camera path through it.
+- The tavern world now carries six AprilTag plates for the solver test,
+  but no camera animation yet. Next world work: animate a camera path
+  through the world, then add more props and a second building.
 - Real footage work is still blocked on user measurements (tag size,
   set layout, rolling shutter).
 - The review is done; its findings are addressed in the follow-up commit and recorded in the session section above.

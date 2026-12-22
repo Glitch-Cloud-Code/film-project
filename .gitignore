@@ -14,6 +14,8 @@ greensolve/data/sample_footage/annotated/
 greensolve/data/test_footage/run_*/frames/
 # - generated synthetic frames (any numbered run); sample frames stay tracked
 greensolve/data/synthetic/run_*/frames/
+# - world marker test renders (regenerable with world/marker_test_render.py)
+world/markertest/frames/
 # - CorridorKey intermediate renders (EXRs and the local GPU settings)
 greensolve/data/demo/corridorkey_out/
 greensolve/data/test_footage/run_*/corridorkey_out/

@@ -24,18 +24,20 @@ def rotation_error_deg(R_true, R_rec):
     return float(np.degrees(np.arccos(cos)))
 
 
-def camera_pose(center, target):
+def camera_pose(center, target, up=WORLD_UP):
     """World-to-camera rotation and translation for a look-at camera.
 
     Returns (R, tvec) in the OpenCV convention. X right, Y down, Z
     forward in camera coordinates. R has determinant +1, so it is a true
-    rotation. The camera x axis is down cross forward.
+    rotation. The camera x axis is down cross forward. Up defaults to the
+    synthetic world's Y axis; pass another axis for Z-up worlds.
     """
     center = np.asarray(center, dtype=np.float64)
     target = np.asarray(target, dtype=np.float64)
+    up = np.asarray(up, dtype=np.float64)
     forward = target - center
     forward = forward / np.linalg.norm(forward)
-    up_perp = WORLD_UP - np.dot(WORLD_UP, forward) * forward
+    up_perp = up - np.dot(up, forward) * forward
     up_perp = up_perp / np.linalg.norm(up_perp)
     down = -up_perp
     R = np.vstack([np.cross(down, forward), down, forward])
