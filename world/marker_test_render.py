@@ -1,6 +1,6 @@
 """Render the tavern world with AprilTag plates for a solver test.
 
-Rebuilds the tavern through build_tavern, places seven emission tag
+Rebuilds the tavern through build_tavern, places six emission tag
 planes on the first-floor walls, then renders twelve frames from a slow
 orbit inside the hall. Writes gt.json (camera centres and look-at
 targets, millimetres) and layout.json (tag corners, millimetres, order
@@ -139,7 +139,7 @@ def camera_path():
         if t < 0.5:
             target = (-3.78, -1.5 + 6.0 * t, 4.3)
         else:
-            target = (3.78, -1.5 + 6.0 * (t - 0.5), 4.3)
+            target = (3.78, -1.0 + 4.0 * (t - 0.5) * 2.0, 4.3)
         poses.append({
             "center_mm": [v * 1000.0 for v in centre],
             "target_mm": [v * 1000.0 for v in target],

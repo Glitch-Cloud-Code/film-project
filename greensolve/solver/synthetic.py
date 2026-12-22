@@ -38,7 +38,13 @@ def camera_pose(center, target, up=WORLD_UP):
     forward = target - center
     forward = forward / np.linalg.norm(forward)
     up_perp = up - np.dot(up, forward) * forward
-    up_perp = up_perp / np.linalg.norm(up_perp)
+    norm = np.linalg.norm(up_perp)
+    if norm < 1e-9:
+        # Up parallel to forward: fall back to the other world axis.
+        up = WORLD_UP if up[2] > 0.5 else np.array([0.0, 0.0, 1.0])
+        up_perp = up - np.dot(up, forward) * forward
+        norm = np.linalg.norm(up_perp)
+    up_perp = up_perp / norm
     down = -up_perp
     R = np.vstack([np.cross(down, forward), down, forward])
     tvec = -R @ center

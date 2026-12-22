@@ -138,12 +138,25 @@ def build_chimney():
 # ---------------------------------------------------------------- ground
 
 def build_door():
-    """Double door in the front gap, slightly ajar panels and handles."""
+    """Double door in the front gap; the right leaf stands open.
+
+    The open leaf leaves the gap clear so a walking camera passes
+    through without clipping a panel. The hanging sign sits outside.
+    """
     S.box("door_left", (-0.31, -2.9, 1.0), (0.58, 0.09, 2.0), "wood_dark")
-    S.box("door_right", (0.31, -2.9, 1.0), (0.58, 0.09, 2.0), "wood_dark")
-    for x in (-0.06, 0.06):
-        S.box(f"door_handle_{x}", (x, -2.83, 1.05), (0.05, 0.05, 0.16),
-              "metal")
+    # Right leaf swung open inward about its hinge at x=0.6.
+    theta = math.radians(-100.0)
+    cos_t, sin_t = math.cos(theta), math.sin(theta)
+    centre = (0.6 - 0.29 * cos_t, -2.9 - 0.29 * sin_t, 1.0)
+    S.box("door_right", centre, (0.58, 0.09, 2.0), "wood_dark",
+          rotation=(0.0, 0.0, theta))
+    # Handles: left leaf fixed, right leaf carried with the swung panel.
+    S.box("door_handle_left", (-0.06, -2.83, 1.05), (0.05, 0.05, 0.16),
+          "metal")
+    hx = -0.25 * cos_t - 0.07 * sin_t
+    hy = -0.25 * sin_t + 0.07 * cos_t
+    S.box("door_handle_right", (centre[0] + hx, centre[1] + hy, 1.05),
+          (0.05, 0.05, 0.16), "metal")
     # Hanging sign outside, the OSRS tavern way. Post base sits on the
     # ground plane at z -0.1; the board top meets the arm bottom.
     S.box("sign_post", (1.6, -3.35, 1.3), (0.1, 0.1, 2.8), "wood_dark")

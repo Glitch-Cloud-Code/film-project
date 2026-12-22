@@ -333,6 +333,13 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
    position, 0.58 deg rotation. This is the bridge between the solver
    pipeline and the 3D world; the world is Z-up.
 
+7. Flythrough: world/camera_animation.py bakes a Catmull-Rom camera
+   path (village path, open door, hearth, stair, bar) and renders
+   world/flythrough/tavern_flythrough.mp4, 640x360, 24 fps, 14 s.
+   The right door leaf now stands open so the walk passes through the
+   gap. Blender 5.2 notes: image_settings.media_type must be VIDEO
+   before file_format FFMPEG, and action fcurves live in layer strips.
+
 ## Saved memories
 
 Cross-session memories already hold the X-drive preference, the Blender
@@ -420,9 +427,9 @@ Resolved since the last handoff (footage card quality):
   figure reads clear of the drum in check_045_no_plate.png.
 
 Still open:
-- The tavern world now carries six AprilTag plates for the solver test,
-  but no camera animation yet. Next world work: animate a camera path
-  through the world, then add more props and a second building.
+- The tavern world carries six AprilTag plates and a flythrough camera
+  path. Next world work: more props and a second building, or camera
+  animation tests against the solver.
 - Real footage work is still blocked on user measurements (tag size,
   set layout, rolling shutter).
 - The review is done; its findings are addressed in the follow-up commit and recorded in the session section above.

@@ -74,6 +74,22 @@ ground truth and checks the pose chain end to end. Current result: 10 of
 error. Note: the tavern world is Z-up, so the test passes
 `up=(0, 0, 1)` to `camera_pose`.
 
+## Flythrough
+
+`camera_animation.py` walks a camera from the village path, through the
+open door, past the ground-floor hearth, up the back-wall stair and to
+the bar on the first floor. Positions and look-at targets are waypoints
+sampled along a Catmull-Rom spline, baked as keyframes, and the scene
+renders straight to MPEG-4 at 640x360, 24 fps, 14 seconds:
+`world/flythrough/tavern_flythrough.mp4`. Set the FLY_SECONDS
+environment variable to shorten a test render.
+
+The right door leaf stands open (built by `build_tavern.build_door`) so
+the walking camera passes through the gap without clipping a panel.
+
+`probe_waypoints.py` renders one still per waypoint for composition
+checks before a full render.
+
 ## Lighting notes
 
 The view transform is Standard, not AgX: flat, saturated colours in the

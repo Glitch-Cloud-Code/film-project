@@ -1,6 +1,6 @@
 """World solve test: the solver on rendered tavern frames.
 
-The tavern world carries seven AprilTag plates (world/marker_test_render.py
+The tavern world carries six AprilTag plates (world/marker_test_render.py
 renders them). This test solves the rendered frames against the known
 camera path and checks the whole chain end to end: detection on real 3D
 geometry, pose recovery against ground truth, and tag identity.
@@ -54,11 +54,17 @@ def load_gt():
 
 
 def main():
+    if not os.path.isdir(FRAMES_DIR):
+        print(f"missing frames: {FRAMES_DIR}; run world/marker_test_render.py first")
+        return 1
     frames = sorted(
         os.path.join(FRAMES_DIR, name)
         for name in os.listdir(FRAMES_DIR)
         if name.endswith(".png")
     )
+    if not frames:
+        print(f"no frames in {FRAMES_DIR}; run world/marker_test_render.py first")
+        return 1
     images = [cv2.imread(path) for path in frames]
     gt = load_gt()
     layout = load_layout()
