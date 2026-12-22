@@ -29,7 +29,7 @@ VIDEO_PATH = os.path.join(OUT_DIR, "tavern_flythrough.mp4")
 FPS = 24
 SECONDS = int(os.environ.get("FLY_SECONDS", "14"))
 LENS_MM = 24.0
-WIDTH, HEIGHT = 640, 360
+WIDTH, HEIGHT = 960, 540
 
 # Waypoints as (camera position, look-at target), metres, Z up.
 # The route: village path, through the open door, past the hearth on the

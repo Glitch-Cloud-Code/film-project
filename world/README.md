@@ -90,7 +90,7 @@ error. Note: the tavern world is Z-up, so the test passes
 open door, past the ground-floor hearth, up the back-wall stair and to
 the bar on the first floor. Positions and look-at targets are waypoints
 sampled along a Catmull-Rom spline, baked as keyframes, and the scene
-renders straight to MPEG-4 at 640x360, 24 fps, 14 seconds:
+renders straight to MPEG-4 at 960x540, 24 fps, 14 seconds:
 `world/flythrough/tavern_flythrough.mp4`. Set the FLY_SECONDS
 environment variable to shorten a test render.
 
@@ -118,6 +118,14 @@ ground plane is local to the preview; place both buildings together by
 importing both builders in one scene. `build_world.py` does exactly that
 and adds a dirt path from the tavern door to the smithy pad; its
 `cam_village` wide shot shows both buildings.
+
+## Night render
+
+`render_night.py` rebuilds the tavern with night lighting: a dim blue
+sun, window fills off, stronger hearth and lantern glow, and a dark
+world. It renders three stills with a `night_` prefix into
+`world/tavern/renders/`. The two hall lanterns hang at y -1.5 and 1.5
+under beams, off the hero-shot axis, so their glass stays small.
 
 ## Lighting notes
 

@@ -362,6 +362,12 @@ the keyed sequence replaces the opaque plate when the keying pass lands.
     village/village.blend. The village camera sits southwest so both
     buildings read together.
 
+11. Night render and lantern fix: world/render_night.py renders the
+    tavern at night (dim blue sun, warm interior) into three stills.
+    The hall lanterns moved to y -1.5 and 1.5 under beams: at (1.9, 0)
+    their glass filled the hero shot, and at (0.2, 0) it would sit on
+    the marker orbit camera. The flythrough re-rendered at 960x540.
+
 ## Saved memories
 
 Cross-session memories already hold the X-drive preference, the Blender

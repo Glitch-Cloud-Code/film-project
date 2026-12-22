@@ -275,9 +275,11 @@ def build_hall():
     for y in (-1.5, 0.0, 1.5):
         S.box(f"ceiling_beam_{y}", (0.0, y, FF_TOP - 0.15), (7.7, 0.18, 0.26),
               "wood_dark")
-    # Lanterns hang under beams at y -1.5 and 0.0; rods reach the beams.
+    # Lanterns hang under beams at y -1.5 and 1.5; rods reach the beams.
+    # Both sit off the cam_bar axis and off the marker orbit so their
+    # glass never fills the frame.
     S.lantern("ff_lantern_a", (-1.0, -1.5, 4.55))
-    S.lantern("ff_lantern_b", (1.9, 0.0, 4.55))
+    S.lantern("ff_lantern_b", (-1.0, 1.5, 4.55))
     # Two windows in the front wall with warm light outside.
     for k, x in enumerate((-2.0, 2.0)):
         S.box(f"window_glass_{k}", (x, -2.79, 4.2), (0.9, 0.08, 1.0),
