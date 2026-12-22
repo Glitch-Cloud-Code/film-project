@@ -29,6 +29,12 @@ def build_village_path():
     """Dirt path from the tavern's west wall to the smithy pad."""
     S.box("path_west", (-5.7, -1.0, -0.09), (3.4, 1.2, 0.02), "soil")
     S.box("path_west_turn", (-8.0, 0.2, -0.09), (1.2, 2.6, 0.02), "soil")
+    # A signpost at the path junction points both ways.
+    S.box("sign_post", (-6.2, -1.9, 0.55), (0.08, 0.08, 1.3), "wood_dark")
+    S.box("sign_board_tavern", (-6.2, -1.9, 1.05), (0.62, 0.06, 0.18),
+          "wood_light")
+    S.box("sign_board_smithy", (-6.2, -1.9, 0.8), (0.62, 0.06, 0.18),
+          "wood_light", rotation=(0.0, 0.0, 0.5))
 
 
 def build_scene():
