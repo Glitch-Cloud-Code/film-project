@@ -1,10 +1,11 @@
 """Flythrough of the tavern: path, door, ground floor, stair, first floor.
 
 The camera walks from the village path to the open door, crosses the
-ground floor past the hearth, climbs the back-wall stair and ends at the
-bar on the first floor. Positions and look-at targets are waypoints; a
-Catmull-Rom spline through them is baked as keyframes and the scene
-renders straight to MPEG-4.
+ground floor past the hearth, climbs the back-wall stair, ends at the
+bar on the first floor and closes with a look at the hall window.
+Positions and look-at targets are waypoints; a Catmull-Rom spline
+through them is baked as keyframes and the scene renders straight to
+MPEG-4.
 
 Run headless:
   blender.exe --background --python camera_animation.py
@@ -46,6 +47,7 @@ WAYPOINTS = [
     ((2.2, 1.5, 4.2), (-1.4, -2.2, 3.6)),
     ((0.6, -0.6, 4.3), (-1.4, -2.6, 3.8)),
     ((0.9, -0.4, 4.4), (-1.4, -2.7, 3.9)),
+    ((1.8, -1.2, 4.5), (3.2, -2.79, 4.2)),
 ]
 WAYPOINT_POSITIONS = [w[0] for w in WAYPOINTS]
 WAYPOINT_TARGETS = [w[1] for w in WAYPOINTS]

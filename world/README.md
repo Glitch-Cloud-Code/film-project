@@ -88,10 +88,11 @@ error. Note: the tavern world is Z-up, so the test passes
 ## Flythrough
 
 `camera_animation.py` walks a camera from the village path, through the
-open door, past the ground-floor hearth, up the back-wall stair and to
-the bar on the first floor. Positions and look-at targets are waypoints
-sampled along a Catmull-Rom spline, baked as keyframes, and the scene
-renders straight to MPEG-4 at 960x540, 24 fps, 14 seconds:
+open door, past the ground-floor hearth, up the back-wall stair to the
+bar on the first floor and closes with a look at the hall window.
+Positions and look-at targets are waypoints sampled along a Catmull-Rom
+spline, baked as keyframes, and the scene renders straight to MPEG-4 at
+960x540, 24 fps, 14 seconds:
 `world/flythrough/tavern_flythrough.mp4`. Set the FLY_SECONDS
 environment variable to shorten a test render.
 
