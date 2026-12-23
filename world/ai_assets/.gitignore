@@ -6,3 +6,6 @@ test_err.txt
 generation_status.txt
 engine_cycle_test_log.txt
 engine_cycle_test_err.txt
+
+# Local studio key file, never commit.
+studio_api_key.txt

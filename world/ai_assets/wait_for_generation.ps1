@@ -6,7 +6,10 @@
 #
 # Wake-up pattern: launch this as a background job right after the
 # generation cycle. When the job exits, the harness notifies the assistant,
-# and the job output carries the status report.
+# and the job output carries the status report. On this machine the model
+# is unloaded while the cycle generates, so nobody can be notified before
+# the reload lands; the engine-ready wait below is what makes the first
+# message after the cycle reach a loaded model.
 #
 # Usage:
 #   powershell -File wait_for_generation.ps1
@@ -20,9 +23,10 @@ param(
     [string]$LogPath = 'X:\film-project\world\ai_assets\cycle_log.txt',
     [int]$TimeoutSec = 5400,
     [int]$PollSec = 15,
-    [int]$EngineWaitSec = 240,
-    [string]$Model = 'qwen4-35b-a3b-gsq-rco-iq3_xxs-abliterated',
-    [int]$HostPortHint = 47831,
+    [int]$EngineWaitSec = 600,
+    [string]$ApiKey = '',
+    [string]$ModelPattern = 'qwen4-35b',
+    [int]$PortHint = 8888,
     [string[]]$Expected = @(
         'gen_chair.glb',
         'gen_bookcase.glb',
@@ -32,46 +36,8 @@ param(
     )
 )
 
-# Poll the runtime until it reports ready, so the wake-up turn that this
-# job triggers lands on a loaded model. Returns the raw status JSON.
-function Get-EngineState {
-    Push-Location 'X:\New folder\Strata\control'
-    $out = '{"schema_version":1,"action":"runtime.status","profile":"app-1","params":{}}' | & 'X:\New folder\Strata\control\python\python.exe' -m strata_control.management 2>$null | Out-String
-    Pop-Location
-    return $out
-}
-
-function Find-HostPort([int]$hint) {
-    try {
-        $null = Invoke-RestMethod -Uri "http://127.0.0.1:$hint/api/native" -Method GET -TimeoutSec 10
-        return $hint
-    } catch { }
-    $nodes = Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -like '*index.mjs*' }
-    foreach ($n in $nodes) {
-        $conn = Get-NetTCPConnection -OwningProcess $n.ProcessId -State Listen -ErrorAction SilentlyContinue |
-            Select-Object -First 1
-        if (-not $conn) { continue }
-        try {
-            $null = Invoke-RestMethod -Uri "http://127.0.0.1:$($conn.LocalPort)/api/native" -Method GET -TimeoutSec 10
-            return $conn.LocalPort
-        } catch { }
-    }
-    return $null
-}
-
-function Get-NativeState([int]$port) {
-    try { return Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/native" -Method GET -TimeoutSec 30 }
-    catch { return $null }
-}
-function Get-ReadyInstance($state, [string]$model) {
-    if (-not $state) { return $null }
-    return @($state.instances) | Where-Object { $_.model -eq $model -and $_.status -eq 'ready' } | Select-Object -First 1
-}
-function Test-Tcp([string]$targetHost, [int]$port) {
-    $tcp = New-Object System.Net.Sockets.TcpClient
-    try { $tcp.Connect($targetHost, $port); return $true } catch { return $false } finally { $tcp.Close() }
-}
+$ErrorActionPreference = 'Continue'
+. (Join-Path $PSScriptRoot 'unsloth_engine.ps1')
 
 $started = Get-Date
 $deadline = $started.AddSeconds($TimeoutSec)
@@ -127,51 +93,37 @@ foreach ($name in $Expected) {
     }
 }
 
-# Once the cycle reached a terminal state, wait until the engine is
-# really reachable before exiting: the job-completion wake-up needs the
-# model ready for the agent. The agent reads the native instance layer
-# (GET /api/native), so that layer is the one that must pass: a ready
-# instance for the model whose port accepts a TCP connection, twice in
-# a row. A single runtime.status "ready" report is not enough — the
-# listener can still be unbound, and the reconciler can replace the
-# instance right after (observed: ECONNREFUSED 160 ms after a ready
-# report). When the host API does not answer, fall back to the bridge
-# check (the old behaviour).
+# Once the cycle reached a terminal state, wait until the model is really
+# back before exiting: the first message after the cycle needs a loaded
+# model. The readiness check reads the studio backend, the same view the
+# app and the agent use: the model listed, no load phase running, twice in
+# a row. This is the one control surface here, so there is no second layer
+# that can disagree (the stale-layer failure that broke the Strata cycle
+# had a bridge view and a native view; the studio API has only one).
+$key = Get-StudioApiKey -ApiKey $ApiKey
+$port = Find-StudioPort -PortHint $PortHint
 $engineReady = $false
-$reachableStreak = 0
-$hostPort = Find-HostPort $HostPortHint
-$eDeadline = (Get-Date).AddSeconds($EngineWaitSec)
-while ((Get-Date) -lt $eDeadline) {
-    if ($hostPort) {
-        $inst = Get-ReadyInstance (Get-NativeState $hostPort) $Model
-        $tcpOk = $false
-        if ($inst -and $inst.port) { $tcpOk = Test-Tcp '127.0.0.1' ([int]$inst.port) }
-        if ($inst -and $tcpOk) {
-            $reachableStreak++
-            if ($reachableStreak -ge 2) { $engineReady = $true; break }
-        } else {
-            $reachableStreak = 0
-        }
-    } else {
-        $st = Get-EngineState
-        $ready = ($st -match '"state":\s*"ready"')
-        $tcpOk = $false
-        if ($ready -and $st -match '"api_url":\s*"https?://([^":]+):(\d+)"') {
-            $tcpOk = Test-Tcp $matches[1] ([int]$matches[2])
-        }
-        if ($ready -and $tcpOk) {
-            $reachableStreak++
-            if ($reachableStreak -ge 2) { $engineReady = $true; break }
-        } else {
-            $reachableStreak = 0
-        }
+$modelId = $null
+if (-not $port) {
+    $lines += 'engine ready check: studio backend not found; skipped.'
+} else {
+    # The cycle unloaded the model, so resolve the id from the pattern once
+    # the backend lists it again.
+    $idDeadline = (Get-Date).AddSeconds($EngineWaitSec)
+    while ((Get-Date) -lt $idDeadline -and -not $modelId) {
+        $modelId = Resolve-AssistantModelId -Port $port -ApiKey $key -Pattern $ModelPattern
+        if (-not $modelId) { Start-Sleep -Seconds 10 }
     }
-    Start-Sleep -Seconds 10
+    if ($modelId) {
+        $engineReady = Confirm-StudioReady -Port $port -ModelId $modelId -ApiKey $key -WaitSec $EngineWaitSec
+        $lines += "engine ready and listed before exit: $engineReady ($modelId)"
+    } else {
+        $lines += "engine ready check: no loaded model matching '$ModelPattern' within $EngineWaitSec s."
+    }
 }
-$lines += "engine ready and reachable before exit: $engineReady"
 
 $report = $lines -join "`r`n"
-$report | Out-File (Join-Path $AssetsDir 'generation_status.txt')
+$report | Out-File (Join-Path $AssetsDir 'generation_status.txt') -Encoding utf8
 Write-Host $report
 
 if ($done -and $allPresent -and $engineReady) { exit 0 }
