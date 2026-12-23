@@ -21,12 +21,14 @@ param(
     [int]$TimeoutSec = 5400,
     [int]$PollSec = 15,
     [int]$EngineWaitSec = 240,
+    [string]$Model = 'qwen4-35b-a3b-gsq-rco-iq3_xxs-abliterated',
+    [int]$HostPortHint = 47831,
     [string[]]$Expected = @(
-        'gen_barrel.glb',
-        'gen_crate.glb',
-        'gen_oil_lantern.glb',
-        'gen_candle_lantern.glb',
-        'gen_tankard.glb'
+        'gen_chair.glb',
+        'gen_bookcase.glb',
+        'gen_pot.glb',
+        'gen_bed.glb',
+        'gen_sack.glb'
     )
 )
 
@@ -39,15 +41,59 @@ function Get-EngineState {
     return $out
 }
 
-$deadline = (Get-Date).AddSeconds($TimeoutSec)
+function Find-HostPort([int]$hint) {
+    try {
+        $null = Invoke-RestMethod -Uri "http://127.0.0.1:$hint/api/native" -Method GET -TimeoutSec 10
+        return $hint
+    } catch { }
+    $nodes = Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -like '*index.mjs*' }
+    foreach ($n in $nodes) {
+        $conn = Get-NetTCPConnection -OwningProcess $n.ProcessId -State Listen -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if (-not $conn) { continue }
+        try {
+            $null = Invoke-RestMethod -Uri "http://127.0.0.1:$($conn.LocalPort)/api/native" -Method GET -TimeoutSec 10
+            return $conn.LocalPort
+        } catch { }
+    }
+    return $null
+}
+
+function Get-NativeState([int]$port) {
+    try { return Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/native" -Method GET -TimeoutSec 30 }
+    catch { return $null }
+}
+function Get-ReadyInstance($state, [string]$model) {
+    if (-not $state) { return $null }
+    return @($state.instances) | Where-Object { $_.model -eq $model -and $_.status -eq 'ready' } | Select-Object -First 1
+}
+function Test-Tcp([string]$targetHost, [int]$port) {
+    $tcp = New-Object System.Net.Sockets.TcpClient
+    try { $tcp.Connect($targetHost, $port); return $true } catch { return $false } finally { $tcp.Close() }
+}
+
+$started = Get-Date
+$deadline = $started.AddSeconds($TimeoutSec)
 $done = $false
 $fatal = $false
+
+# Wait for the cycle to start fresh: it truncates the log at its start, so the
+# log must be rewritten after this waiter began. Without this, a stale log from
+# a previous run can end the waiter early with old results.
+$freshDeadline = $started.AddSeconds(60)
+while (-not (Test-Path $LogPath) -or (Get-Item $LogPath).LastWriteTime -le $started) {
+    if ((Get-Date) -ge $freshDeadline) { break }
+    Start-Sleep -Seconds 2
+}
 
 while (-not $done -and -not $fatal -and (Get-Date) -lt $deadline) {
     if (Test-Path $LogPath) {
         $content = Get-Content $LogPath -Raw
-        if ($content -match '===\s+(cycle|test)\s+end') { $done = $true }
-        elseif ($content -match '(?m)^FATAL') { $fatal = $true }
+        # FATAL is checked first: the cycle writes FATAL before "=== cycle end"
+        # on every failure path, so a failure must not read as a completion.
+        if ($content -match '(?m)^FATAL') { $fatal = $true }
+        elseif ($content -match '===\s+(cycle|test)\s+end') { $done = $true }
     }
     if (-not $done -and -not $fatal) { Start-Sleep -Seconds $PollSec }
 }
@@ -62,10 +108,10 @@ else { $lines += "STATUS: TIMEOUT after $TimeoutSec s - cycle did not finish." }
 if (Test-Path $LogPath) {
     $genLines = Select-String -Path $LogPath -Pattern '^gen done' | ForEach-Object { $_.Line }
     if ($genLines) { $lines += '--- generation results ---'; $lines += $genLines }
-    $stopLine = Select-String -Path $LogPath -Pattern '^stop result' | Select-Object -Last 1
-    if ($stopLine) { $lines += "engine stop: $($stopLine.Line)" }
-    $startLine = Select-String -Path $LogPath -Pattern '^start result' | Select-Object -Last 1
-    if ($startLine) { $lines += "engine start: $($startLine.Line)" }
+    $stopLine = Select-String -Path $LogPath -Pattern '^(stop|unload) result' | Select-Object -Last 1
+    if ($stopLine) { $lines += "engine unload: $($stopLine.Line)" }
+    $startLine = Select-String -Path $LogPath -Pattern '^(start|load) result' | Select-Object -Last 1
+    if ($startLine) { $lines += "engine load: $($startLine.Line)" }
 }
 
 $allPresent = $true
@@ -81,16 +127,48 @@ foreach ($name in $Expected) {
     }
 }
 
-# Once the cycle reached a terminal state, wait for the engine to be ready
-# before exiting: the job-completion wake-up needs a loaded model.
+# Once the cycle reached a terminal state, wait until the engine is
+# really reachable before exiting: the job-completion wake-up needs the
+# model ready for the agent. The agent reads the native instance layer
+# (GET /api/native), so that layer is the one that must pass: a ready
+# instance for the model whose port accepts a TCP connection, twice in
+# a row. A single runtime.status "ready" report is not enough — the
+# listener can still be unbound, and the reconciler can replace the
+# instance right after (observed: ECONNREFUSED 160 ms after a ready
+# report). When the host API does not answer, fall back to the bridge
+# check (the old behaviour).
 $engineReady = $false
+$reachableStreak = 0
+$hostPort = Find-HostPort $HostPortHint
 $eDeadline = (Get-Date).AddSeconds($EngineWaitSec)
 while ((Get-Date) -lt $eDeadline) {
-    $st = Get-EngineState
-    if ($st -match '"state":\s*"ready"') { $engineReady = $true; break }
+    if ($hostPort) {
+        $inst = Get-ReadyInstance (Get-NativeState $hostPort) $Model
+        $tcpOk = $false
+        if ($inst -and $inst.port) { $tcpOk = Test-Tcp '127.0.0.1' ([int]$inst.port) }
+        if ($inst -and $tcpOk) {
+            $reachableStreak++
+            if ($reachableStreak -ge 2) { $engineReady = $true; break }
+        } else {
+            $reachableStreak = 0
+        }
+    } else {
+        $st = Get-EngineState
+        $ready = ($st -match '"state":\s*"ready"')
+        $tcpOk = $false
+        if ($ready -and $st -match '"api_url":\s*"https?://([^":]+):(\d+)"') {
+            $tcpOk = Test-Tcp $matches[1] ([int]$matches[2])
+        }
+        if ($ready -and $tcpOk) {
+            $reachableStreak++
+            if ($reachableStreak -ge 2) { $engineReady = $true; break }
+        } else {
+            $reachableStreak = 0
+        }
+    }
     Start-Sleep -Seconds 10
 }
-$lines += "engine ready before exit: $engineReady"
+$lines += "engine ready and reachable before exit: $engineReady"
 
 $report = $lines -join "`r`n"
 $report | Out-File (Join-Path $AssetsDir 'generation_status.txt')

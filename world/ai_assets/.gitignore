@@ -4,3 +4,5 @@ cycle_err.txt
 test_log.txt
 test_err.txt
 generation_status.txt
+engine_cycle_test_log.txt
+engine_cycle_test_err.txt
