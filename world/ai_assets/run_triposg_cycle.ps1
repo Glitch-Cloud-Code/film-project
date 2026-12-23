@@ -58,14 +58,16 @@ if (-not $stopRes -or -not $stopRes.ok -or $stopRes.state -ne 'stopped') {
     exit 1
 }
 
-# 2. Generate one mesh per OSRS item reference image.
+# 2. Generate one mesh per OSRS item reference image. Detail renders
+#    (1000+ px) are used because the tiny inventory sprites (16-28 px)
+#    gave the model too little to work with.
 $Refs = "$Assets\refs"
 $jobs = @(
-    @{ input = "$Refs\osrs_barrel.png";          out = "$Assets\gen_barrel.glb" },
-    @{ input = "$Refs\osrs_crate.png";           out = "$Assets\gen_crate.glb" },
-    @{ input = "$Refs\osrs_oil_lantern.png";     out = "$Assets\gen_oil_lantern.glb" },
-    @{ input = "$Refs\osrs_candle_lantern.png";  out = "$Assets\gen_candle_lantern.glb" },
-    @{ input = "$Refs\osrs_tankard.png";         out = "$Assets\gen_tankard.glb" }
+    @{ input = "$Refs\osrs_barrel_detail.png";         out = "$Assets\gen_barrel.glb" },
+    @{ input = "$Refs\osrs_crate_detail.png";          out = "$Assets\gen_crate.glb" },
+    @{ input = "$Refs\osrs_oil_lantern_detail.png";    out = "$Assets\gen_oil_lantern.glb" },
+    @{ input = "$Refs\osrs_candle_lantern_detail.png"; out = "$Assets\gen_candle_lantern.glb" },
+    @{ input = "$Refs\osrs_tankard_detail.png";        out = "$Assets\gen_tankard.glb" }
 )
 Set-Location $Repo
 $genFailed = $false

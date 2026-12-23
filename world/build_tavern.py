@@ -23,6 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import osrs_style as S
+import ai_props as AI
+AI_GLB = os.path.join(HERE, "ai_assets")
 
 OUT_DIR = os.path.join(HERE, "tavern")
 RENDER_DIR = os.path.join(OUT_DIR, "renders")
@@ -654,6 +656,34 @@ def render_previews(scene, cameras):
         print(f"rendered {name}")
 
 
+def build_ai_props():
+    """Place TripoSG-generated props, restyled to OSRS low-poly.
+
+    Every prop is a generated GLB run through ai_props.import_prop:
+    joined, decimated, flat shaded and given one palette colour, so the
+    detailed meshes sit inside the scene without breaking the look.
+    """
+    AI.import_prop("ai_barrel_bar", f"{AI_GLB}\\gen_barrel.glb",
+                   (-3.62, -2.35, FF_Z0 + 0.06), 0.6, "wood_mid", faces=600)
+    AI.import_prop("ai_barrel_ext", f"{AI_GLB}\\gen_barrel.glb",
+                   (5.6, -2.7, -0.1), 0.8, "wood_dark", rotation_z=0.7,
+                   faces=600)
+    AI.import_prop("ai_crate_ext", f"{AI_GLB}\\gen_crate.glb",
+                   (1.2, -4.2, -0.1), 0.6, "wood_mid", rotation_z=0.4,
+                   faces=500)
+    AI.import_prop("ai_crate_hall", f"{AI_GLB}\\gen_crate.glb",
+                   (2.5, -2.4, FF_Z0 + 0.06), 0.55, "wood_mid", rotation_z=-0.3,
+                   faces=500)
+    AI.import_prop("ai_lantern_bar", f"{AI_GLB}\\gen_oil_lantern.glb",
+                   (-0.5, -2.35, 3.90), 0.3, "lantern", glow=True,
+                   glow_strength=2.0, light_energy=60.0, faces=400)
+    AI.import_prop("ai_tankard_a", f"{AI_GLB}\\gen_tankard.glb",
+                   (-2.0, -2.15, 3.90), 0.12, "wood_dark", faces=250)
+    AI.import_prop("ai_tankard_b", f"{AI_GLB}\\gen_tankard.glb",
+                   (-3.45, -0.8, 3.90), 0.12, "wood_dark", rotation_z=1.2,
+                   faces=250)
+
+
 def build_all():
     """Build every tavern part, without lights or cameras."""
     build_shell()
@@ -668,6 +698,7 @@ def build_all():
     build_hall()
     build_ground_decor()
     build_hall_decor()
+    build_ai_props()
 
 
 def main():

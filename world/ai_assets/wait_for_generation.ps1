@@ -20,6 +20,7 @@ param(
     [string]$LogPath = 'X:\film-project\world\ai_assets\cycle_log.txt',
     [int]$TimeoutSec = 5400,
     [int]$PollSec = 15,
+    [int]$EngineWaitSec = 240,
     [string[]]$Expected = @(
         'gen_barrel.glb',
         'gen_crate.glb',
@@ -28,6 +29,15 @@ param(
         'gen_tankard.glb'
     )
 )
+
+# Poll the runtime until it reports ready, so the wake-up turn that this
+# job triggers lands on a loaded model. Returns the raw status JSON.
+function Get-EngineState {
+    Push-Location 'X:\New folder\Strata\control'
+    $out = '{"schema_version":1,"action":"runtime.status","profile":"app-1","params":{}}' | & 'X:\New folder\Strata\control\python\python.exe' -m strata_control.management 2>$null | Out-String
+    Pop-Location
+    return $out
+}
 
 $deadline = (Get-Date).AddSeconds($TimeoutSec)
 $done = $false
@@ -71,9 +81,20 @@ foreach ($name in $Expected) {
     }
 }
 
+# Once the cycle reached a terminal state, wait for the engine to be ready
+# before exiting: the job-completion wake-up needs a loaded model.
+$engineReady = $false
+$eDeadline = (Get-Date).AddSeconds($EngineWaitSec)
+while ((Get-Date) -lt $eDeadline) {
+    $st = Get-EngineState
+    if ($st -match '"state":\s*"ready"') { $engineReady = $true; break }
+    Start-Sleep -Seconds 10
+}
+$lines += "engine ready before exit: $engineReady"
+
 $report = $lines -join "`r`n"
 $report | Out-File (Join-Path $AssetsDir 'generation_status.txt')
 Write-Host $report
 
-if ($done -and $allPresent) { exit 0 }
+if ($done -and $allPresent -and $engineReady) { exit 0 }
 exit 1
