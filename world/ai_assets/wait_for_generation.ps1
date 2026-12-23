@@ -25,8 +25,7 @@ param(
     [int]$PollSec = 15,
     [int]$EngineWaitSec = 600,
     [string]$ApiKey = '',
-    [string]$ModelPattern = 'qwen4-35b',
-    [int]$PortHint = 8888,
+    [int]$PortHint = 8080,
     [string[]]$Expected = @(
         'gen_chair.glb',
         'gen_bookcase.glb',
@@ -37,7 +36,7 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
-. (Join-Path $PSScriptRoot 'unsloth_engine.ps1')
+. (Join-Path $PSScriptRoot 'polystrata_engine.ps1')
 
 $started = Get-Date
 $deadline = $started.AddSeconds($TimeoutSec)
@@ -95,30 +94,31 @@ foreach ($name in $Expected) {
 
 # Once the cycle reached a terminal state, wait until the model is really
 # back before exiting: the first message after the cycle needs a loaded
-# model. The readiness check reads the studio backend, the same view the
-# app and the agent use: the model listed, no load phase running, twice in
-# a row. This is the one control surface here, so there is no second layer
-# that can disagree (the stale-layer failure that broke the Strata cycle
-# had a bridge view and a native view; the studio API has only one).
-$key = Get-StudioApiKey -ApiKey $ApiKey
-$port = Find-StudioPort -PortHint $PortHint
+# model. The readiness check reads the server, the same view the web page
+# and the agent use: the current model reports loaded. This is the one
+# control surface here, so there is no second layer that can disagree (the
+# stale-layer failure that broke the Strata cycle had a bridge view and a
+# native view; the server API has only one).
+$key = Get-PolyStrataApiKey -ApiKey $ApiKey
+$port = Find-PolyStrataPort -PortHint $PortHint
 $engineReady = $false
-$modelId = $null
+$modelName = $null
 if (-not $port) {
-    $lines += 'engine ready check: studio backend not found; skipped.'
+    $lines += 'engine ready check: server not found; skipped.'
 } else {
-    # The cycle unloaded the model, so resolve the id from the pattern once
-    # the backend lists it again.
+    # The cycle unloaded the model; the current endpoint still names it with
+    # loaded=false, and loaded=true once the reload lands.
     $idDeadline = (Get-Date).AddSeconds($EngineWaitSec)
-    while ((Get-Date) -lt $idDeadline -and -not $modelId) {
-        $modelId = Resolve-AssistantModelId -Port $port -ApiKey $key -Pattern $ModelPattern
-        if (-not $modelId) { Start-Sleep -Seconds 10 }
+    while ((Get-Date) -lt $idDeadline -and -not $modelName) {
+        $cur = Get-PolyStrataCurrent -Port $port -ApiKey $key
+        if ($null -ne $cur -and $cur.Name) { $modelName = $cur.Name }
+        if (-not $modelName) { Start-Sleep -Seconds 10 }
     }
-    if ($modelId) {
-        $engineReady = Confirm-StudioReady -Port $port -ModelId $modelId -ApiKey $key -WaitSec $EngineWaitSec
-        $lines += "engine ready and listed before exit: $engineReady ($modelId)"
+    if ($modelName) {
+        $engineReady = Confirm-PolyStrataReady -Port $port -ApiKey $key -WaitSec $EngineWaitSec
+        $lines += "engine ready and loaded before exit: $engineReady ($modelName)"
     } else {
-        $lines += "engine ready check: no loaded model matching '$ModelPattern' within $EngineWaitSec s."
+        $lines += "engine ready check: no current model within $EngineWaitSec s."
     }
 }
 

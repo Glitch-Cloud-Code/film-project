@@ -1,39 +1,42 @@
-# TripoSG cycle on Unsloth Studio: unload the assistant model, generate
+# TripoSG cycle on PolyStrata: unload the assistant model, generate
 # meshes, load the model again.
 #
-# The local assistant model and TripoSG share one RTX 3070 (8 GB). Studio
-# holds most of the GPU while the model serves, so the model must unload
-# before generation and load again after it. This script does all three
-# steps in one background process, because the assistant that launches it
-# is served by the model it unloads.
+# The local assistant model and TripoSG share one RTX 3070 (8 GB). The
+# server holds most of the GPU while the model serves, so the model must
+# unload before generation and load again after it. This script does all
+# three steps in one background process, because the assistant that launches
+# it is served by the model it unloads.
 #
-# Why the studio backend API: Unsloth Studio owns the model lifecycle, and
-# its API (GET /api/inference/loaded-models, POST /api/inference/unload,
-# POST /api/inference/load) is the same view the app and the agent read.
-# The old Strata cycle drove a separate runtime bridge, which left the
-# app's native instance layer stale after a stop: the engine held the
-# model in RAM while the agent saw no ready model, and wake-up turns
-# failed. Going through the owning app's API keeps the layers in sync by
-# construction, so there is no bridge and no fallback here.
+# Why the PolyStrata HTTP API: the server owns the model lifecycle, and its
+# endpoints (GET /api/models/current, POST /api/models/unload, POST
+# /api/models/load) are the same view the web page and the agent read. The
+# old Strata cycle drove a separate runtime bridge, which left the app's
+# native instance layer stale after a stop: the engine held the model in RAM
+# while the agent saw no ready model, and wake-up turns failed. Going through
+# the owning server's API keeps the layers in sync by construction, so there
+# is no bridge and no fallback here.
 #
-# Authentication: the backend needs a Bearer token unless keyless API
-# access is enabled for loopback. The key comes from -ApiKey, the
-# UNSLOTH_STUDIO_API_KEY environment variable, or X:\tools\studio_api_key.txt
-# (machine-local, outside this git repo). Without one, the unload call
-# answers 401 and the script writes the setup instructions into the log.
+# Safety net: after an unload the server starts the engine again on the next
+# request, so even a failed reload leaves the flow working - the next turn
+# just waits for a cold load. This script still reloads explicitly and
+# confirms readiness before it exits.
+#
+# Authentication: none on this install (the server runs without an api_key).
+# If a key is set, pass -ApiKey or set POLYSTRATA_API_KEY.
 #
 # Run:  powershell -File run_triposg_cycle.ps1
 # Log:  cycle_log.txt (progress) and cycle_err.txt (raw stderr) next to it.
 
 param(
     [string]$ApiKey = '',
-    [string]$ModelPattern = 'qwen4-35b',
-    [int]$PortHint = 8888,
-    [int]$GpuFreeBelowMB = 2500
+    [int]$PortHint = 8080,
+    [int]$GpuFreeBelowMB = 2500,
+    [int]$UnloadWaitSec = 600,
+    [int]$LoadWaitSec = 1200
 )
 
 $ErrorActionPreference = 'Continue'
-. (Join-Path $PSScriptRoot 'unsloth_engine.ps1')
+. (Join-Path $PSScriptRoot 'polystrata_engine.ps1')
 
 $Assets = $PSScriptRoot
 $Log = Join-Path $Assets 'cycle_log.txt'
@@ -55,49 +58,43 @@ function Write-Fatal([string]$text) {
 # bare Out-File -Append writes UTF-16, which mixes encodings in one file
 # and turns the appended lines into NUL-separated noise when read back.
 
-# 0. Find the studio backend and the assistant model.
-$key = Get-StudioApiKey -ApiKey $ApiKey
-$port = Find-StudioPort -PortHint $PortHint
+# 0. Find the server and the assistant model.
+$key = Get-PolyStrataApiKey -ApiKey $ApiKey
+$port = Find-PolyStrataPort -PortHint $PortHint
 if (-not $port) {
-    Write-Fatal "Unsloth Studio backend not found on port $PortHint or any studio-*.pid record; is the desktop app running?"
+    Write-Fatal "PolyStrata server not found on port $PortHint or any python server process; is it running?"
     "=== cycle end $(Get-Date -Format o) ===" | Out-File $Log -Append -Encoding utf8
     exit 1
 }
-Write-Log "studio backend: port $port; api key: $(if ($key) { 'yes' } else { 'none (keyless mode)' })"
+Write-Log "server: port $port; api key: $(if ($key) { 'yes' } else { 'none' })"
 
-$models = Get-LoadedStudioModels -Port $port -ApiKey $key
-if ($null -eq $models) {
-    Write-Fatal 'cannot read the loaded-models list; the backend refused the call.'
-    foreach ($line in (Get-StudioAuthHelp)) { Write-Fatal $line }
+$cur = Get-PolyStrataCurrent -Port $port -ApiKey $key
+if ($null -eq $cur -or -not $cur.Name) {
+    Write-Fatal 'cannot read the current model; the server refused the call.'
     "=== cycle end $(Get-Date -Format o) ===" | Out-File $Log -Append -Encoding utf8
     exit 1
 }
-$modelId = Resolve-AssistantModelId -Port $port -ApiKey $key -Pattern $ModelPattern
-if (-not $modelId) {
-    Write-Fatal "no loaded model matching '$ModelPattern'; loaded: $(($models | ForEach-Object { $_.id }) -join ', ')"
-    "=== cycle end $(Get-Date -Format o) ===" | Out-File $Log -Append -Encoding utf8
-    exit 1
-}
-Write-Log "assistant model: $modelId"
+$modelName = $cur.Name
+Write-Log "assistant model: $modelName (loaded: $($cur.Loaded))"
 
-# 1. Unload the assistant model so the GPU is free for TripoSG. The backend
-#    answers 409 while the turn that launched this script is still
-#    generating; the helper retries until that turn finishes.
-$u = Invoke-StudioUnload -Port $port -ModelId $modelId -ApiKey $key
-"unload result: ok=$($u.ok) via studio api ($($u.detail))" | Out-File $Log -Append -Encoding utf8
+# 1. Unload the assistant model so the GPU is free for TripoSG. The server
+#    answers 409 "busy" while a request is running or queued; the helper
+#    retries until that request finishes.
+$u = Invoke-PolyStrataUnload -Port $port -ApiKey $key -WaitSec $UnloadWaitSec
+"unload result: ok=$($u.ok) via server api ($($u.detail))" | Out-File $Log -Append -Encoding utf8
 if (-not $u.ok) {
     Write-Fatal 'unload failed; aborting generation so the model stays loaded.'
     "=== cycle end $(Get-Date -Format o) ===" | Out-File $Log -Append -Encoding utf8
     exit 1
 }
-$gone = Confirm-StudioModelGone -Port $port -ModelId $modelId -ApiKey $key
+$gone = Confirm-PolyStrataUnloaded -Port $port -ApiKey $key
 if (-not $gone) {
-    Write-Fatal 'the backend still lists the model after unload; aborting generation.'
+    Write-Fatal 'the server still reports the model loaded after unload; aborting generation.'
     "=== cycle end $(Get-Date -Format o) ===" | Out-File $Log -Append -Encoding utf8
     exit 1
 }
 $gpuFreed = Confirm-GpuFreed -BelowMB $GpuFreeBelowMB
-Write-Log "model gone from loaded list; gpu used now $(Get-GpuUsedMB) MB (freed below ${GpuFreeBelowMB}MB: $gpuFreed)"
+Write-Log "model unloaded; gpu used now $(Get-GpuUsedMB) MB (freed below ${GpuFreeBelowMB}MB: $gpuFreed)"
 
 # 2. Generate one mesh per OSRS item reference image. Detail renders
 #    (1000+ px) are used because the tiny inventory sprites (16-28 px)
@@ -121,14 +118,15 @@ foreach ($j in $jobs) {
     if ($code -ne 0 -or -not $exists) { $genFailed = $true }
 }
 
-# 3. Load the assistant model again. use_saved_settings restores the user's
-#    saved launch settings, so the reload matches what the app had before.
-$l = Invoke-StudioLoad -Port $port -ModelId $modelId -ApiKey $key
-Write-Log "load call: ok=$($l.ok) status=$($l.status) $($l.text)"
-$ready = Confirm-StudioReady -Port $port -ModelId $modelId -ApiKey $key
-"load result: ok=$ready via studio api" | Out-File $Log -Append -Encoding utf8
+# 3. Load the assistant model again. POST /api/models/load is blocking: it
+#    answers once the engine is ready, with the server's saved launch
+#    settings (the run config), so the reload matches what the app had.
+$l = Invoke-PolyStrataLoad -Port $port -ModelName $modelName -ApiKey $key -WaitSec $LoadWaitSec
+Write-Log "load call: ok=$($l.ok) $($l.detail)"
+$ready = Confirm-PolyStrataReady -Port $port -ApiKey $key
+"load result: ok=$ready via server api" | Out-File $Log -Append -Encoding utf8
 if (-not $ready) {
-    Write-Fatal 'the model did not become ready after load; open Unsloth Studio and load it manually if the chat stays down.'
+    Write-Fatal 'the model did not become ready after load; the next request will start it again (cold load), or load it from the PolyStrata page manually.'
 }
 
 "=== cycle end $(Get-Date -Format o) ===" | Out-File $Log -Append -Encoding utf8

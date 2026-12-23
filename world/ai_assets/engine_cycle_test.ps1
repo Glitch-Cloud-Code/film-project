@@ -1,39 +1,38 @@
-# engine_cycle_test.ps1 - unload/load cycle test against the Unsloth Studio API.
+# engine_cycle_test.ps1 - unload/load cycle test against the PolyStrata API.
 #
 # The film cycle unloads the assistant model, generates meshes, and loads
-# the model again. The wake-up turn after the cycle needs the model back
-# and listed by the studio backend, the same view the app and the agent
-# read. This script proves the two studio calls work before a real cycle
-# runs, without touching the TripoSG generation.
+# the model again. The wake-up turn after the cycle needs the model back and
+# loaded, as the server and the web page both report. This script proves the
+# two server calls work before a real cycle runs, without touching the
+# TripoSG generation.
 #
 # Modes:
-#   -Mode check : read-only. Find the backend, check the credential, list
-#                 loaded models, resolve the assistant model, print the
-#                 GPU baseline. Exits 0 when the model resolves.
-#   -Mode cycle : the full engine cycle without generation: unload,
-#                 confirm the model is gone and the GPU dropped, load it
-#                 again with the saved settings, confirm it is ready.
-#                 Exits 0 only when the model is ready at the end.
+#   -Mode check : read-only. Find the server, read the current model, print
+#                 the GPU baseline. Exits 0 when the model resolves.
+#   -Mode cycle : the full engine cycle without generation: unload, confirm
+#                 the model is gone and the GPU dropped, load it again,
+#                 confirm it is loaded. Exits 0 only when the model is loaded
+#                 at the end. Safety net: the server starts the engine again
+#                 on the next request, so a failed reload does not break the
+#                 flow, it only costs a cold load on the next turn.
 #
 # Run:  powershell -File engine_cycle_test.ps1 -Mode check
 #       powershell -File engine_cycle_test.ps1 -Mode cycle
 # Log:  engine_cycle_test_log.txt next to this script.
 #
-# Credential: same as run_triposg_cycle.ps1 (-ApiKey parameter, the
-# environment variable, or the local key file the helper reads; keyless
-# works when the admin enabled it).
+# Authentication: none on this install; pass -ApiKey or set
+# POLYSTRATA_API_KEY if a key is configured.
 
 param(
     [ValidateSet('check','cycle')]
     [string]$Mode = 'check',
     [string]$ApiKey = '',
-    [string]$ModelPattern = 'qwen4-35b',
-    [int]$PortHint = 8888,
+    [int]$PortHint = 8080,
     [int]$GpuFreeBelowMB = 2500
 )
 
 $ErrorActionPreference = 'Continue'
-. (Join-Path $PSScriptRoot 'unsloth_engine.ps1')
+. (Join-Path $PSScriptRoot 'polystrata_engine.ps1')
 
 $Assets = $PSScriptRoot
 $Log = Join-Path $Assets 'engine_cycle_test_log.txt'
@@ -48,51 +47,44 @@ function Write-Log([string]$text) {
 # PowerShell 5.1 writes UTF-16 and mixes encodings in one log file.
 $ok = $false
 
-$key = Get-StudioApiKey -ApiKey $ApiKey
-$port = Find-StudioPort -PortHint $PortHint
+$key = Get-PolyStrataApiKey -ApiKey $ApiKey
+$port = Find-PolyStrataPort -PortHint $PortHint
 if (-not $port) {
-    Write-Log "FAIL: studio backend not found (hint $PortHint, studio root $Script:StudioRoot)."
+    Write-Log "FAIL: server not found (hint $PortHint, python server processes checked)."
 } else {
-    Write-Log "studio backend: port $port; api key: $(if ($key) { 'yes' } else { 'none (keyless mode)' })"
-    $models = Get-LoadedStudioModels -Port $port -ApiKey $key
-    if ($null -eq $models) {
-        Write-Log 'FAIL: loaded-models call refused.'
-        foreach ($line in (Get-StudioAuthHelp)) { Write-Log $line }
+    Write-Log "server: port $port; api key: $(if ($key) { 'yes' } else { 'none' })"
+    $cur = Get-PolyStrataCurrent -Port $port -ApiKey $key
+    if ($null -eq $cur -or -not $cur.Name) {
+        Write-Log 'FAIL: current-model call refused.'
     } else {
-        Write-Log "loaded models: $(($models | ForEach-Object { $_.id }) -join ', ')"
-        $modelId = Resolve-AssistantModelId -Port $port -ApiKey $key -Pattern $ModelPattern
-        if (-not $modelId) {
-            Write-Log "FAIL: no loaded model matching '$ModelPattern'."
+        Write-Log "current model: $($cur.Name) (loaded: $($cur.Loaded)); gpu used $(Get-GpuUsedMB) MB"
+        if ($Mode -eq 'check') {
+            $ok = $true
+            Write-Log 'PASS: check mode (read-only).'
         } else {
-            Write-Log "assistant model: $modelId; gpu used $(Get-GpuUsedMB) MB"
-            if ($Mode -eq 'check') {
-                $ok = $true
-                Write-Log 'PASS: check mode (read-only).'
-            } else {
-                # Unload.
-                $u = Invoke-StudioUnload -Port $port -ModelId $modelId -ApiKey $key
-                Write-Log "unload: ok=$($u.ok) ($($u.detail))"
-                if ($u.ok) {
-                    $gone = Confirm-StudioModelGone -Port $port -ModelId $modelId -ApiKey $key
-                    Write-Log "model gone from loaded list: $gone"
-                    if (-not $gone) {
-                        # Try to restore even when the unload did not stick.
-                        $null = Invoke-StudioLoad -Port $port -ModelId $modelId -ApiKey $key
-                        $null = Confirm-StudioReady -Port $port -ModelId $modelId -ApiKey $key -WaitSec 300
-                    }
-                    if ($gone) {
-                        $gpuFreed = Confirm-GpuFreed -BelowMB $GpuFreeBelowMB
-                        Write-Log "gpu used $(Get-GpuUsedMB) MB (freed below ${GpuFreeBelowMB}MB: $gpuFreed)"
-                        # Load again.
-                        $l = Invoke-StudioLoad -Port $port -ModelId $modelId -ApiKey $key
-                        Write-Log "load call: ok=$($l.ok) status=$($l.status) $($l.text)"
-                        $ready = Confirm-StudioReady -Port $port -ModelId $modelId -ApiKey $key
-                        Write-Log "model ready after load: $ready"
-                        $ok = $ready
-                        Write-Log "PASS: cycle mode, model ready at end: $ready"
-                        if (-not $ready) {
-                            Write-Log 'NOTE: open Unsloth Studio and load the model manually if the chat stays down.'
-                        }
+            # Unload.
+            $u = Invoke-PolyStrataUnload -Port $port -ApiKey $key
+            Write-Log "unload: ok=$($u.ok) ($($u.detail))"
+            if ($u.ok) {
+                $gone = Confirm-PolyStrataUnloaded -Port $port -ApiKey $key
+                Write-Log "model unloaded: $gone"
+                if (-not $gone) {
+                    # Try to restore even when the unload did not stick.
+                    $null = Invoke-PolyStrataLoad -Port $port -ModelName $cur.Name -ApiKey $key -WaitSec 300
+                    $null = Confirm-PolyStrataReady -Port $port -ApiKey $key -WaitSec 300
+                }
+                if ($gone) {
+                    $gpuFreed = Confirm-GpuFreed -BelowMB $GpuFreeBelowMB
+                    Write-Log "gpu used $(Get-GpuUsedMB) MB (freed below ${GpuFreeBelowMB}MB: $gpuFreed)"
+                    # Load again.
+                    $l = Invoke-PolyStrataLoad -Port $port -ModelName $cur.Name -ApiKey $key
+                    Write-Log "load call: ok=$($l.ok) $($l.detail)"
+                    $ready = Confirm-PolyStrataReady -Port $port -ApiKey $key
+                    Write-Log "model loaded after load: $ready"
+                    $ok = $ready
+                    Write-Log "PASS: cycle mode, model loaded at end: $ready"
+                    if (-not $ready) {
+                        Write-Log 'NOTE: the next request starts the engine again (cold load); the flow stays intact.'
                     }
                 }
             }
