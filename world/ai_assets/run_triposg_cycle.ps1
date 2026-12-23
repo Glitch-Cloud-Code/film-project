@@ -63,11 +63,11 @@ if (-not $stopRes -or -not $stopRes.ok -or $stopRes.state -ne 'stopped') {
 #    gave the model too little to work with.
 $Refs = "$Assets\refs"
 $jobs = @(
-    @{ input = "$Refs\osrs_barrel_detail.png";         out = "$Assets\gen_barrel.glb" },
-    @{ input = "$Refs\osrs_crate_detail.png";          out = "$Assets\gen_crate.glb" },
-    @{ input = "$Refs\osrs_oil_lantern_detail.png";    out = "$Assets\gen_oil_lantern.glb" },
-    @{ input = "$Refs\osrs_candle_lantern_detail.png"; out = "$Assets\gen_candle_lantern.glb" },
-    @{ input = "$Refs\osrs_tankard_detail.png";        out = "$Assets\gen_tankard.glb" }
+    @{ input = "$Refs\osrs_chair.png";       out = "$Assets\gen_chair.glb" },
+    @{ input = "$Refs\osrs_bookcase.png";    out = "$Assets\gen_bookcase.glb" },
+    @{ input = "$Refs\osrs_pot_detail.png";  out = "$Assets\gen_pot.glb" },
+    @{ input = "$Refs\osrs_bed.png";         out = "$Assets\gen_bed.glb" },
+    @{ input = "$Refs\osrs_sack.png";        out = "$Assets\gen_sack.glb" }
 )
 Set-Location $Repo
 $genFailed = $false

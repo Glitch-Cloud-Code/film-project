@@ -16,9 +16,10 @@ saturated colours, no textures.
   and renders four preview stills into `tavern/renders/`.
 - `build_smithy.py` — builds the smithy shed and renders two previews
   into `smithy/renders/`.
-- `build_world.py` — one scene with tavern, smithy, shared ground and a
-  village path; renders `village/renders/cam_village.png` and saves
-  `village/village.blend`.
+- `build_cottage.py` — builds two livable cottages north of the village
+  and renders three previews into `cottage/renders/`.
+- `build_world.py` — one scene with tavern, smithy, both cottages, the
+  shared ground and the village paths; renders `village/renders/`.
 - `marker_test_render.py`, `flythrough_solve_render.py`,
   `camera_animation.py`, `make_tag_textures.py`, `probe_waypoints.py` —
   the solver tests and the flythrough (see below).
@@ -133,6 +134,28 @@ ground plane is local to the preview; place both buildings together by
 importing both builders in one scene. `build_world.py` does exactly that
 and adds a dirt path from the tavern door to the smithy pad; its
 `cam_village` wide shot shows both buildings.
+
+## Cottages
+
+`build_cottage.py` builds two livable single-floor cottages north of the
+tavern, in the same idiom: plaster walls, dark Tudor posts and bands,
+steep gable roofs, stone plinths, shuttered windows and an open hearth
+with a chimney.
+
+Cottage A (footprint x 6.5..11.5, y 3.5..7.5) is the larger one and
+carries the five generated house props, each restyled by
+`ai_props.import_prop` to the low-poly look: a bed at the back wall, a
+bookcase on the east wall, a chair by the hearth, a pot beside the
+hearth, a sack in the door corner, plus a side table with a generated
+oil lantern. Cottage B (footprint x -11.0..-7.0, y 4.5..8.0) is smaller:
+a plank bed frame with a pillow, a round table with two stools, a wall
+shelf with one generated pot, and no window light so the hearth carries
+it. Both have a firewood stack and a barrel outside.
+
+`build_world.py` places both cottages in the village scene and adds a
+dirt stub from the village to each door. `cam_cottages` renders a high
+overview of the whole village; the cottage module also renders its own
+previews (`cam_cottage_a`, `cam_cottage_a_in`, `cam_cottage_b`).
 
 ## Night render
 
