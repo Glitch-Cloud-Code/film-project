@@ -7,5 +7,6 @@ generation_status.txt
 engine_cycle_test_log.txt
 engine_cycle_test_err.txt
 
-# Local studio key file, never commit.
+# Safety net: the studio key lives in X:\tools\studio_api_key.txt, outside
+# the repo. This entry only catches it if someone recreates it here.
 studio_api_key.txt

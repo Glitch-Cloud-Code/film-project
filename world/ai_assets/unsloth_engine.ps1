@@ -19,9 +19,11 @@
 # Authentication: every endpoint needs a Bearer token, unless the admin
 # turned on keyless API access (Settings > API) for loopback callers. The
 # key is read from, in order: the -ApiKey parameter, the environment
-# variable UNSLOTH_STUDIO_API_KEY, or studio_api_key.txt next to this file
-# (git-ignored). With no key the calls go out keyless and a 401 means the
-# user must do one of those two setup steps.
+# variable UNSLOTH_STUDIO_API_KEY, the file named by UNSLOTH_STUDIO_KEY_FILE,
+# or X:\tools\studio_api_key.txt. The key never lives inside the git repo:
+# X:\tools is machine-local tooling space, outside any repository. With no
+# key the calls go out keyless and a 401 means the user must do one of the
+# two setup steps.
 
 $Script:StudioRoot = 'X:\Unsloth\studio'
 
@@ -29,8 +31,15 @@ function Get-StudioApiKey {
     param([string]$ApiKey = '')
     if ($ApiKey) { return $ApiKey.Trim() }
     if ($env:UNSLOTH_STUDIO_API_KEY) { return $env:UNSLOTH_STUDIO_API_KEY.Trim() }
-    $keyFile = Join-Path $PSScriptRoot 'studio_api_key.txt'
-    if (Test-Path $keyFile) { return (Get-Content $keyFile -Raw).Trim() }
+    # Key file locations, outside the git repo on purpose: an explicit path
+    # from the environment, then the machine-local tools directory. The key
+    # must never sit inside X:\film-project, which is a git repository.
+    $candidates = @()
+    if ($env:UNSLOTH_STUDIO_KEY_FILE) { $candidates += $env:UNSLOTH_STUDIO_KEY_FILE }
+    $candidates += 'X:\tools\studio_api_key.txt'
+    foreach ($keyFile in $candidates) {
+        if (Test-Path $keyFile) { return (Get-Content $keyFile -Raw).Trim() }
+    }
     return ''
 }
 
@@ -39,8 +48,8 @@ function Get-StudioAuthHelp {
         'The Unsloth Studio backend answered 401 (Not authenticated).',
         'Do ONE of these, then run the cycle again:',
         '  1. Studio Settings > API: create a full-access key (sk-unsloth-...)',
-        '     and save it into world\ai_assets\studio_api_key.txt (git-ignored),',
-        '     or set the UNSLOTH_STUDIO_API_KEY environment variable.',
+        '     and save it into X:\tools\studio_api_key.txt (outside any git',
+        '     repo), or set the UNSLOTH_STUDIO_API_KEY environment variable.',
         '  2. Studio Settings > API: enable keyless API access with scope',
         '     "full", which lets loopback scripts call the API without a key.',
         'An inference-only key is not enough: it cannot load or unload models.'

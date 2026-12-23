@@ -18,9 +18,9 @@
 #
 # Authentication: the backend needs a Bearer token unless keyless API
 # access is enabled for loopback. The key comes from -ApiKey, the
-# UNSLOTH_STUDIO_API_KEY environment variable, or studio_api_key.txt next
-# to this script (git-ignored). Without one, the unload call answers 401
-# and the script writes the setup instructions into the log.
+# UNSLOTH_STUDIO_API_KEY environment variable, or X:\tools\studio_api_key.txt
+# (machine-local, outside this git repo). Without one, the unload call
+# answers 401 and the script writes the setup instructions into the log.
 #
 # Run:  powershell -File run_triposg_cycle.ps1
 # Log:  cycle_log.txt (progress) and cycle_err.txt (raw stderr) next to it.

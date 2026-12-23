@@ -591,13 +591,14 @@ no longer apply. world/ai_assets was adapted in place:
   credential, model resolved, GPU baseline). cycle does the full
   unload and reload without generation.
 
-Authentication is the one open step. The studio backend answers 401 to
-keyless callers by default, and the keyless setting is off on this
-install. The user must do one of: create a full-access key in Studio
-Settings > API and save it to world/ai_assets/studio_api_key.txt (or set
-UNSLOTH_STUDIO_API_KEY), or enable keyless API access with scope full for
-loopback. An inference-only key cannot load or unload models. The scripts
-print these instructions on a 401. Verified so far: all four scripts
-parse, check mode finds the backend on 8888 and reports the 401 setup
-instructions. Not yet verified live: the unload and reload round trip
-(needs the key), and a full cycle with TripoSG generation.
+Authentication: the studio backend answers 401 to keyless callers, and
+the keyless setting is off on this install. A full-access key (Studio
+Settings > API) now lives in X:\tools\studio_api_key.txt, machine-local
+and outside the git repo, and the helper reads it from there (or from
+UNSLOTH_STUDIO_API_KEY / UNSLOTH_STUDIO_KEY_FILE). The key never sits
+inside X:\film-project; the .gitignore entry stays only as a safety net.
+An inference-only key cannot load or unload models; the scripts print the
+setup instructions on a 401. Verified: check mode passes end to end and
+resolves the assistant model (unsloth/Qwen4-35B-A3B-GGUF). Not yet run
+live: the unload and reload round trip (cycle mode), and a full cycle
+with TripoSG generation.
