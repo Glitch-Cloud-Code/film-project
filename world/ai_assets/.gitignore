@@ -1,0 +1,6 @@
+# Transient run logs, not source.
+cycle_log.txt
+cycle_err.txt
+test_log.txt
+test_err.txt
+generation_status.txt
