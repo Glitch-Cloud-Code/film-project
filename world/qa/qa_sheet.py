@@ -5,8 +5,10 @@ Runs on system Python (needs cv2):
     python qa_sheet.py [--scene village]
 
 Reads out/qa/report.json and out/qa/views/*.png written by
-qa_audit.py. Draws each issue box on its view (red = new, yellow =
-whitelisted), labels every tile, and writes out/qa/sheet.png.
+qa_audit.py. Draws boxes for new issues only (red; clipping pairs
+use the overlap region), labels every tile, and writes
+out/qa/sheet.png. Whitelisted issues are listed in report.md but
+left unmarked so the sheet stays clean.
 """
 
 import argparse
@@ -20,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "out", "qa")
 
-COLS = 3
+COLS = 4
 PAD = 6
 
 
@@ -38,20 +40,18 @@ def main():
         if img is None:
             print(f"missing render {view['path']}")
             continue
-        new = known = 0
+        new = 0
         for it in report["issues"]:
+            if it["whitelisted"]:
+                continue
             rect = view["rects"].get(it["keys"][0]) if len(it["keys"]) == 1 \
                 else view["rects"].get("|".join(it["keys"]))
             if rect is None:
                 continue
             x0, y0, x1, y1 = [int(v) for v in rect]
-            color = (0, 0, 255) if not it["whitelisted"] else (0, 200, 255)
-            cv2.rectangle(img, (x0, y0), (x1, y1), color, 2)
-            if it["whitelisted"]:
-                known += 1
-            else:
-                new += 1
-        label = f"{view['name']}  {new} new / {known} known"
+            cv2.rectangle(img, (x0, y0), (x1, y1), (0, 0, 255), 2)
+            new += 1
+        label = f"{view['name']}  {new} new"
         cv2.rectangle(img, (0, 0), (img.shape[1], 22), (0, 0, 0), -1)
         cv2.putText(img, label, (6, 16), cv2.FONT_HERSHEY_SIMPLEX,
                     0.5, (255, 255, 255), 1, cv2.LINE_AA)
