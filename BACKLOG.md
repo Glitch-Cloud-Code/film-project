@@ -1,5 +1,27 @@
 # Backlog
 
+Repo hygiene plan (single-PC project; git is a backup, not a shared
+repo, so no CI and no Git LFS). Execute top to bottom, one commit each.
+
+1. Packaging and pinned dependencies: pyproject.toml for the
+   greensolve package, requirements.txt with the exact versions in
+   use (numpy 2.3.2, opencv-python 5.1.0.95), ruff config. Blender
+   scripts keep their sys.path bootstrap because Blender runs its own
+   Python; system-Python scripts get the package installed.
+2. Real unit tests: fast pytest tests with assertions on the solver
+   math (intrinsics, pose round-trip, detection, sequence chaining).
+   The existing scenario scripts stay as slow demo runners, renamed
+   out of the test_ namespace.
+3. Delete scratch scripts: peek/probe/smoke-launch one-off inspection
+   scripts for the CorridorKey addon and Blender launch probing.
+   Git history keeps them if ever needed.
+4. Stop tracking generated media: greensolve/data/demo is fully
+   regenerable by demo_footage.py and demo_solve.py; untrack it and
+   ignore it. Source clips (sample_footage, replica_apriltag) stay.
+5. README at the repo root: what this is, layout, how to run each
+   part. HANDOFF/PLAN/RESEARCH stay as they are (session state, not
+   docs). No LICENSE: private repo, decided.
+
 ## Bar staff aisle (done 2026-07-25, kept as record)
 Back bar stood ~2 cm behind the main counter, no room to work.
 Counter and taps moved 0.9 m into the hall; aisle now ~0.8 m.
