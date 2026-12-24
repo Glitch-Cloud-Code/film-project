@@ -8,7 +8,7 @@ solved pose as the initial guess, which anchors the single-tag frames.
 The test also exercises the large-step guard: a frame rendered from a
 camera far from its neighbours must raise the large_step flag.
 
-Run: python tests/test_chained_solve.py
+Run: python tests/scenario_chained_solve.py
 """
 
 import os

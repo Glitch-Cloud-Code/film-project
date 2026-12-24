@@ -21,4 +21,4 @@ world/flythroughtest/frames/
 # - CorridorKey intermediate renders (EXRs and the local GPU settings)
 greensolve/data/demo/corridorkey_out/
 greensolve/data/test_footage/run_*/corridorkey_out/
-*.exr
+*.exrgreensolve.egg-info/

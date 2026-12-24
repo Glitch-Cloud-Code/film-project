@@ -9,7 +9,7 @@ Checks:
 - the cross detector finds the registration marks near their projected
   ground-truth positions.
 
-Run: python tests/test_two_floor_scenario.py
+Run: python tests/scenario_two_floor_scenario.py
 """
 
 import os

@@ -12,7 +12,7 @@ Checks:
 - rotation error stays low during the fast move,
 - no large-step QC flag fires right after a solved frame.
 
-Run: python tests/test_fast_pan_60fps.py
+Run: python tests/scenario_fast_pan_60fps.py
 """
 
 import os

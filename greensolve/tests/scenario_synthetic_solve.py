@@ -4,7 +4,7 @@ Renders a green-screen scene with known fiducial geometry and a known
 camera path. Runs the solver. Compares recovered poses against ground
 truth. Writes frames and reports into data/synthetic/run_001.
 
-Run: python tests/test_synthetic_solve.py
+Run: python tests/scenario_synthetic_solve.py
 """
 
 import os
