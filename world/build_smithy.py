@@ -21,7 +21,7 @@ sys.path.insert(0, HERE)
 
 import osrs_style as S
 
-OUT_DIR = os.path.join(HERE, "smithy")
+OUT_DIR = os.path.join(HERE, "out", "smithy")
 RENDER_DIR = os.path.join(OUT_DIR, "renders")
 
 # Smithy footprint, metres, Z up: x -10.8..-7.2, y 0.6..3.4.
@@ -64,17 +64,17 @@ def build_forge():
         S.box(f"smithy_forge_rim_x{k}", (-8.2 + dx, 2.8, 1.01),
               (0.35, 0.6, 0.08), "stone")
     S.box("smithy_forge_fire", (-8.2, 2.8, 0.99), (0.9, 0.6, 0.06), "fire",
-          glow=True, glow_strength=2.5)
+          glow=True, glow_strength=2.0)
     # Bellows at the forge side, rod toward the fire.
     S.box("smithy_bellows", (-7.1, 2.8, 0.9), (0.6, 0.42, 0.42), "wood_mid")
     S.cylinder("smithy_bellows_rod", (-7.62, 2.8, 1.0), 0.03, 0.45, "metal",
                rotation=(0.0, math.pi / 2, 0.0), vertices=6)
     light_data = bpy.data.lights.new("smithy_forge_light", "POINT")
-    light_data.energy = 120.0
+    light_data.energy = 35.0
     light_data.color = (1.0, 0.45, 0.15)
     light_data.shadow_soft_size = 0.12
     light = bpy.data.objects.new("smithy_forge_light", light_data)
-    light.location = (-8.2, 2.3, 1.3)
+    light.location = (-8.2, 2.8, 1.15)
     bpy.context.collection.objects.link(light)
 
 

@@ -26,7 +26,7 @@ import osrs_style as S
 import ai_props as AI
 AI_GLB = os.path.join(HERE, "ai_assets")
 
-OUT_DIR = os.path.join(HERE, "tavern")
+OUT_DIR = os.path.join(HERE, "out", "tavern")
 RENDER_DIR = os.path.join(OUT_DIR, "renders")
 BLEND_PATH = os.path.join(OUT_DIR, "tavern.blend")
 
@@ -57,28 +57,36 @@ def aim(obj, target):
 def build_shell():
     """Walls for both floors, with the ground-floor door gap."""
     # Ground floor front wall with a door gap x -0.6..0.6, z 0..2.0.
-    S.box("wall_front_gf_left", (-2.3, -2.9, GF_H / 2), (3.4, WALL_T, GF_H),
-          "plaster")
-    S.box("wall_front_gf_right", (2.3, -2.9, GF_H / 2), (3.4, WALL_T, GF_H),
-          "plaster")
+    wfl = S.box("wall_front_gf_left", (-2.225, -2.9, GF_H / 2),
+                (3.25, WALL_T, GF_H), "plaster")
+    wfr = S.box("wall_front_gf_right", (2.225, -2.9, GF_H / 2),
+                (3.25, WALL_T, GF_H), "plaster")
+    S.cut(wfl, (-2.2, -2.9, 1.5), (0.9, WALL_T + 0.4, 0.9))
+    S.cut(wfr, (2.2, -2.9, 1.5), (0.9, WALL_T + 0.4, 0.9))
     S.box("wall_front_gf_lintel", (0.0, -2.9, 2.3), (1.2, WALL_T, 0.6),
           "plaster")
     # Ground floor back, left, right walls.
-    S.box("wall_back_gf", (0.0, 2.9, GF_H / 2), (8.0, WALL_T, GF_H),
+    S.box("wall_back_gf", (0.0, 2.9, GF_H / 2), (7.7, WALL_T, GF_H),
           "plaster")
-    S.box("wall_left_gf", (-3.9, 0.0, GF_H / 2), (WALL_T, 6.0, GF_H),
+    S.box("wall_left_gf", (-3.9, 0.0, GF_H / 2), (WALL_T, 5.7, GF_H),
           "plaster")
-    S.box("wall_right_gf", (3.9, 0.0, GF_H / 2), (WALL_T, 6.0, GF_H),
+    S.box("wall_right_gf", (3.9, 0.0, GF_H / 2), (WALL_T, 5.7, GF_H),
           "plaster")
     # First floor walls, full.
-    S.box("wall_front_ff", (0.0, -2.9, FF_Z0 + FF_H / 2), (8.0, WALL_T, FF_H),
+    wff = S.box("wall_front_ff", (0.0, -2.9, FF_Z0 + FF_H / 2),
+                (7.7, WALL_T, FF_H), "plaster")
+    S.cut(wff, (2.0, -2.9, 4.2), (0.9, WALL_T + 0.4, 1.0))
+    S.cut(wff, (3.2, -2.9, 4.2), (0.9, WALL_T + 0.4, 1.0))
+    S.box("wall_back_ff", (0.0, 2.9, FF_Z0 + FF_H / 2), (7.7, WALL_T, FF_H),
           "plaster")
-    S.box("wall_back_ff", (0.0, 2.9, FF_Z0 + FF_H / 2), (8.0, WALL_T, FF_H),
+    S.box("wall_left_ff", (-3.9, 0.0, FF_Z0 + FF_H / 2), (WALL_T, 5.7, FF_H),
           "plaster")
-    S.box("wall_left_ff", (-3.9, 0.0, FF_Z0 + FF_H / 2), (WALL_T, 6.0, FF_H),
+    S.box("wall_right_ff", (3.9, 0.0, FF_Z0 + FF_H / 2), (WALL_T, 5.7, FF_H),
           "plaster")
-    S.box("wall_right_ff", (3.9, 0.0, FF_Z0 + FF_H / 2), (WALL_T, 6.0, FF_H),
-          "plaster")
+    # Close the 0.2 m band between the floors at the back wall where the
+    # slab stair gap would otherwise leave the wall open.
+    S.box("wall_back_band", (1.75, 2.9, (GF_H + FF_Z0) / 2),
+          (3.9, WALL_T, FF_Z0 - GF_H), "plaster")
     # Ground floor: stone slab floor.
     S.box("floor_gf", (0.0, 0.0, -0.05), (8.0, 6.0, 0.1), "stone")
     # Timber posts and beams, the Tudor look.
@@ -100,12 +108,18 @@ def build_slab():
         ("slab_a", (0.0, -0.6, (SLAB_Z0 + SLAB_Z1) / 2), (8.0, 4.8, 0.2)),
         ("slab_b", (-2.1, 2.4, (SLAB_Z0 + SLAB_Z1) / 2), (3.8, 1.2, 0.2)),
         ("slab_c", (3.85, 2.4, (SLAB_Z0 + SLAB_Z1) / 2), (0.3, 1.2, 0.2)),
+        # Trim the stair hole to the stair footprint: front and side
+        # strips so no open gap remains around the steps.
+        ("slab_d", (1.75, 1.85, (SLAB_Z0 + SLAB_Z1) / 2), (3.9, 0.1, 0.2)),
+        ("slab_e", (-0.1, 2.35, (SLAB_Z0 + SLAB_Z1) / 2), (0.2, 0.9, 0.2)),
+        ("slab_f", (3.55, 2.35, (SLAB_Z0 + SLAB_Z1) / 2), (0.3, 0.9, 0.2)),
     ]
     for name, loc, size in pieces:
         S.box(name, loc, size, "stone")
-        # Wood floor overlay on the first floor.
+        # Wood floor overlay on the first floor. Inset 2 cm so its side
+        # faces stay clear of the wall outer faces (no coplanar flicker).
         S.box(f"{name}_wood", (loc[0], loc[1], FF_Z0 + 0.03),
-              (size[0], size[1], 0.06), "wood_mid")
+              (size[0] - 0.04, size[1] - 0.04, 0.06), "wood_mid")
 
 
 def build_roof():
@@ -133,8 +147,10 @@ def build_roof():
 
 def build_chimney():
     """Chimney from the hearth through the roof, with a cap."""
-    S.box("chimney", (3.55, 0.0, 3.65), (0.9, 1.1, 7.3), "stone_dark")
-    S.box("chimney_cap", (3.55, 0.0, 7.35), (1.1, 1.3, 0.12), "stone_dark")
+    # Offset 5 cm past the east wall face so the chimney does not share
+    # a plane with the wall or gable (coplanar flicker).
+    S.box("chimney", (3.6, 0.0, 3.65), (0.9, 1.1, 7.3), "stone_dark")
+    S.box("chimney_cap", (3.6, 0.0, 7.35), (1.1, 1.3, 0.12), "stone_dark")
 
 
 # ---------------------------------------------------------------- ground
@@ -146,19 +162,16 @@ def build_door():
     through without clipping a panel. The hanging sign sits outside.
     """
     S.box("door_left", (-0.31, -2.9, 1.0), (0.58, 0.09, 2.0), "wood_dark")
-    # Right leaf swung open inward about its hinge at x=0.6.
-    theta = math.radians(-100.0)
-    cos_t, sin_t = math.cos(theta), math.sin(theta)
-    centre = (0.6 - 0.29 * cos_t, -2.9 - 0.29 * sin_t, 1.0)
-    S.box("door_right", centre, (0.58, 0.09, 2.0), "wood_dark",
-          rotation=(0.0, 0.0, theta))
-    # Handles: left leaf fixed, right leaf carried with the swung panel.
+    # Right leaf swings wide open flat against the facade, hinge at the
+    # opening edge x=0.6. An inward swing buried the leaf corner in the
+    # wall stub beside the gap; flat-open keeps the gap clear and the
+    # leaf outside the wall face.
+    S.box("door_right", (0.89, -3.03, 1.0), (0.58, 0.07, 2.0), "wood_dark")
+    # Handles: left leaf fixed, right leaf on the open panel's free end.
     S.box("door_handle_left", (-0.06, -2.83, 1.05), (0.05, 0.05, 0.16),
           "metal")
-    hx = -0.25 * cos_t - 0.07 * sin_t
-    hy = -0.25 * sin_t + 0.07 * cos_t
-    S.box("door_handle_right", (centre[0] + hx, centre[1] + hy, 1.05),
-          (0.05, 0.05, 0.16), "metal")
+    S.box("door_handle_right", (1.08, -3.08, 1.05), (0.05, 0.05, 0.16),
+          "metal")
     # Hanging sign outside, the OSRS tavern way. Post base sits on the
     # ground plane at z -0.1; the board top meets the arm bottom.
     S.box("sign_post", (1.6, -3.35, 1.3), (0.1, 0.1, 2.8), "wood_dark")
@@ -173,7 +186,7 @@ def build_hearth():
     S.box("hearth_opening", (3.18, 0.0, 0.75), (0.08, 0.95, 0.95),
           "wood_dark")
     S.box("hearth_fire", (3.12, 0.0, 0.55), (0.06, 0.6, 0.45), "fire",
-          glow=True, glow_strength=3.0)
+          glow=True, glow_strength=1.2)
     for dy in (-0.12, 0.12):
         S.cylinder(f"hearth_log_{dy}", (3.10, dy, 0.07), 0.07, 0.5,
                    "wood_dark", rotation=(math.pi / 2, 0.0, 0.0),
@@ -186,7 +199,7 @@ def build_hearth():
     S.box("hearth_mantel", (3.15, 0.0, 1.35), (0.35, 1.3, 0.12),
           "wood_dark")
     light_data = bpy.data.lights.new("hearth_light", "POINT")
-    light_data.energy = 150.0
+    light_data.energy = 18.0
     light_data.color = (1.0, 0.5, 0.2)
     light_data.shadow_soft_size = 0.15
     light = bpy.data.objects.new("hearth_light", light_data)
@@ -236,15 +249,15 @@ def build_bar():
     counter: back panel, two side panels, three shelves, bottles.
     """
     # Main counter.
-    S.box("bar_main_panel", (-1.4, -2.25, 3.35), (3.8, 0.6, 0.98),
+    S.box("bar_main_panel", (-1.4, -1.35, 3.35), (3.8, 0.6, 0.98),
           "wood_dark")
-    S.box("bar_main_top", (-1.4, -2.25, 3.87), (4.0, 0.78, 0.06),
+    S.box("bar_main_top", (-1.4, -1.35, 3.87), (4.0, 0.78, 0.06),
           "wood_light")
     # Return counter along the left wall. Panel sits on the wall face;
     # the top butts the main top at the L corner without overlapping.
-    S.box("bar_return_panel", (-3.5, -1.15, 3.35), (0.6, 1.6, 0.98),
+    S.box("bar_return_panel", (-3.5, -0.244, 3.35), (0.6, 1.6, 0.98),
           "wood_dark")
-    S.box("bar_return_top", (-3.5, -1.03, 3.87), (0.78, 1.66, 0.06),
+    S.box("bar_return_top", (-3.5, -0.124, 3.87), (0.78, 1.66, 0.06),
           "wood_light")
     # Back bar carcass.
     S.box("backbar_back", (-1.4, -2.76, 3.93), (3.8, 0.07, 2.14),
@@ -262,16 +275,18 @@ def build_bar():
             S.bottle(f"bottle_{shelf}_{k}", (x, -2.72, z + 0.025), tint)
     # Three brass taps on the main counter.
     for k, x in enumerate((-2.3, -1.7, -1.1)):
-        S.cylinder(f"tap_{k}", (x, -2.45, 3.98), 0.03, 0.16, "brass",
+        S.cylinder(f"tap_{k}", (x, -1.55, 3.98), 0.03, 0.16, "brass",
                    vertices=6)
-        S.sphere(f"tap_handle_{k}", (x, -2.45, 4.08), 0.035, "brass",
+        S.sphere(f"tap_handle_{k}", (x, -1.55, 4.08), 0.035, "brass",
                  segments=8, rings=5)
 
 
 def build_hall():
     """First-floor hall: tables, stools, lanterns, ceiling beams, windows."""
     # Tables with stools, clear of the stair hole at y > 1.8.
-    for i, (tx, ty) in enumerate(((1.6, -1.2), (2.7, 0.7))):
+    # Second table sits west of the chimney: its east stool at the old
+    # position stood inside the chimney breast.
+    for i, (tx, ty) in enumerate(((1.6, -1.2), (2.3, 0.7))):
         S.round_table(f"ff_table_{i}", (tx, ty, FF_Z0 + 0.06))
         S.stool(f"ff_stool_{i}a", (tx - 0.75, ty + 0.3, FF_Z0 + 0.06))
         S.stool(f"ff_stool_{i}b", (tx + 0.45, ty - 0.6, FF_Z0 + 0.06))
@@ -291,14 +306,14 @@ def build_hall():
     # Two windows in the front wall, both east of the back bar so the
     # carcass never buries them. Warm light outside.
     for k, x in enumerate((2.0, 3.2)):
-        S.box(f"window_glass_{k}", (x, -2.79, 4.2), (0.9, 0.08, 1.0),
-              "glass_dark")
-        S.box(f"window_frame_t_{k}", (x, -2.78, 4.72), (1.02, 0.1, 0.08),
+        S.box(f"window_glass_{k}", (x, -2.9, 4.2), (0.9, 0.06, 1.0),
+              "glass")
+        S.box(f"window_frame_t_{k}", (x, -3.03, 4.72), (1.02, 0.1, 0.08),
               "wood_dark")
-        S.box(f"window_frame_b_{k}", (x, -2.78, 3.68), (1.02, 0.1, 0.08),
+        S.box(f"window_frame_b_{k}", (x, -3.03, 3.68), (1.02, 0.1, 0.08),
               "wood_dark")
         for dx in (-0.47, 0.47):
-            S.box(f"window_frame_s{k}_{dx}", (x + dx, -2.78, 4.2),
+            S.box(f"window_frame_s{k}_{dx}", (x + dx, -3.03, 4.2),
                   (0.08, 0.1, 1.12), "wood_dark")
         # Daylight fill just inside the window, aimed into the room.
         light_data = bpy.data.lights.new(f"window_light_{k}", "AREA")
@@ -306,7 +321,7 @@ def build_hall():
         light_data.size = 0.8
         light_data.color = (1.0, 0.85, 0.65)
         light = bpy.data.objects.new(f"window_light_{k}", light_data)
-        light.location = (x, -2.55, 4.2)
+        light.location = (x, -2.85, 4.2)
         bpy.context.collection.objects.link(light)
         aim(light, (x * 0.5, 0.6, 3.0))
     # A soft warm fill above the hall centre keeps the room readable.
@@ -329,14 +344,14 @@ def build_exterior_timber():
         S.box(f"timber_front_v{k}", (x, -3.03, FF_Z0 + FF_H / 2),
               (0.18, 0.07, FF_H), "wood_dark")
     for k, z in enumerate((FF_Z0 + 0.1, FF_TOP - 0.1)):
-        S.box(f"timber_front_h{k}", (0.0, -3.03, z), (8.0, 0.07, 0.18),
+        S.box(f"timber_front_h{k}", (0.0, -3.03, z), (7.7, 0.10, 0.18),
               "wood_dark")
     for wall, x in (("east", 4.03), ("west", -4.03)):
         for k, y in enumerate((-2.5, -1.5, -0.5, 0.5, 1.5, 2.5)):
             S.box(f"timber_{wall}_v{k}", (x, y, FF_Z0 + FF_H / 2),
                   (0.07, 0.18, FF_H), "wood_dark")
         for k, z in enumerate((FF_Z0 + 0.1, FF_TOP - 0.1)):
-            S.box(f"timber_{wall}_h{k}", (x, 0.0, z), (0.07, 6.0, 0.18),
+            S.box(f"timber_{wall}_h{k}", (x, 0.0, z), (0.10, 5.7, 0.18),
                   "wood_dark")
 
 
@@ -384,12 +399,12 @@ def build_outdoor():
               (0.08, 0.08, 0.72), "wood_dark")
     for k, (dx, dy) in enumerate(((-0.85, -0.4), (0.85, -0.4),
                                   (-0.85, 0.4), (0.85, 0.4))):
-        # North posts are taller: the awning tilts up toward them.
-        h = 2.0 if dy < 0 else 2.14
+        # Posts run up to the tilted canopy underside at their y.
+        h = 2.19 + 0.247 * dy
         S.box(f"stall_post{k}", (-6.5 + dx, -4.5 + dy, -0.1 + h / 2),
               (0.08, 0.08, h), "wood_dark")
-    S.box("stall_awning", (-6.5, -4.5, 2.0), (2.2, 1.4, 0.06), "brick",
-          rotation=(0.18, 0.0, 0.0))
+    S.box("stall_awning", (-6.5, -4.5, 2.12), (2.2, 1.4, 0.06), "brick",
+          rotation=(0.25, 0.0, 0.0))
     S.bottle("stall_bottle_a", (-6.9, -4.5, 0.70), "bottle_green")
     S.bottle("stall_bottle_b", (-6.5, -4.4, 0.70), "bottle_amber")
     S.bottle("stall_bottle_c", (-6.1, -4.6, 0.70), "bottle_brown")
@@ -497,22 +512,22 @@ def build_exterior_decor():
     """Exterior dressing: plinth, ground windows, door trim, cart, ivy.
 
     A stone plinth skirts the wall bases. Two shuttered windows light
-    the front ground wall. A hand cart with a barrel stands east of the
+    the front ground wall. A spoked-wheel hand cart stands east of the
     door. Ivy patches climb the wall corners.
     """
     # Stone plinth, protruding past the walls. The front run leaves the
     # door gap clear so the plinth does not fill the doorway.
-    S.box("plinth_front_w", (-2.375, -3.05, 0.125), (3.55, 0.2, 0.45),
+    S.box("plinth_front_w", (-2.325, -3.05, 0.125), (3.45, 0.2, 0.45),
           "stone_dark")
-    S.box("plinth_front_e", (2.375, -3.05, 0.125), (3.55, 0.2, 0.45),
+    S.box("plinth_front_e", (2.325, -3.05, 0.125), (3.45, 0.2, 0.45),
           "stone_dark")
-    S.box("plinth_back", (0.0, 3.05, 0.125), (8.3, 0.2, 0.45), "stone_dark")
-    S.box("plinth_west", (-4.05, 0.0, 0.125), (0.2, 6.3, 0.45), "stone_dark")
-    S.box("plinth_east", (4.05, 0.0, 0.125), (0.2, 6.3, 0.45), "stone_dark")
+    S.box("plinth_back", (0.0, 3.05, 0.125), (8.1, 0.2, 0.45), "stone_dark")
+    S.box("plinth_west", (-4.05, 0.0, 0.125), (0.2, 6.36, 0.44), "stone_dark")
+    S.box("plinth_east", (4.05, 0.0, 0.125), (0.2, 6.36, 0.44), "stone_dark")
     # Ground-floor windows with shutters, one each side of the door.
     for k, x in enumerate((-2.2, 2.2)):
-        S.box(f"gf_window_glass_{k}", (x, -3.03, 1.5), (0.9, 0.08, 0.9),
-              "glass_dark")
+        S.box(f"gf_window_glass_{k}", (x, -2.9, 1.5), (0.9, 0.06, 0.9),
+              "glass")
         S.box(f"gf_window_t_{k}", (x, -3.02, 2.0), (1.02, 0.08, 0.08),
               "wood_dark")
         S.box(f"gf_window_b_{k}", (x, -3.02, 0.98), (1.02, 0.08, 0.08),
@@ -544,18 +559,35 @@ def build_exterior_decor():
         for j, jx in enumerate((-0.3, 0.0, 0.3)):
             S.sphere(f"flower_{k}_{j}", (x + jx, -3.18, 3.66), 0.07, "green",
                      segments=6, rings=4)
-    # Hand cart east of the door, barrel on the bed. The wheels meet the
-    # bed and the ground.
-    S.box("cart_bed", (5.6, -0.5, 0.60), (0.9, 1.5, 0.08), "wood_mid")
-    for side, x in (("a", 5.15), ("b", 6.05)):
-        S.cylinder(f"cart_wheel_{side}", (x, -0.5, 0.23), 0.33, 0.08,
-                   "wood_dark", rotation=(0.0, math.pi / 2, 0.0),
-                   vertices=8)
-    S.box("cart_handle_a", (5.35, -1.45, 0.5), (0.06, 0.7, 0.06),
-          "wood_dark", rotation=(0.35, 0.0, 0.0))
-    S.box("cart_handle_b", (5.85, -1.45, 0.5), (0.06, 0.7, 0.06),
-          "wood_dark", rotation=(0.35, 0.0, 0.0))
-    S.barrel("cart_barrel", (5.6, -0.3, 0.64), radius=0.28, height=0.7)
+    # Hand cart east of the door, per the reference: spoked wheels under a
+    # railed plank bed, shafts sloping down to a ground crossbar rest.
+    cx, cy = 5.6, -0.5
+    S.box("cart_bed", (cx, cy + 0.25, 0.62), (0.75, 1.30, 0.08), "wood_dark")
+    for side, sx in (("a", -1), ("b", 1)):
+        x = cx + sx * 0.45
+        wheel = S.cylinder(f"cart_wheel_{side}", (x, cy - 0.45, 0.35), 0.45,
+                           0.10, "wood_dark",
+                           rotation=(0.0, math.pi / 2, 0.0), vertices=12)
+        S.cut_cylinder(wheel, (x, cy - 0.45, 0.35), 0.33, 0.30,
+                       rotation=(0.0, math.pi / 2, 0.0))
+        S.cylinder(f"cart_hub_{side}", (x, cy - 0.45, 0.35), 0.10, 0.18,
+                   "wood_mid", rotation=(0.0, math.pi / 2, 0.0), vertices=8)
+        for i in range(6):
+            S.box(f"cart_spoke_{side}_{i}", (x, cy - 0.45, 0.35),
+                  (0.05, 0.06, 0.70), "wood_mid",
+                  rotation=(i * math.pi / 6, 0.0, 0.0))
+        S.box(f"cart_shaft_{side}", (cx + sx * 0.32, cy - 1.319, 0.285),
+              (0.07, 1.30, 0.07), "wood_dark", rotation=(0.506, 0.0, 0.0))
+        for i, sy in enumerate((-0.75, -0.25, 0.25)):
+            S.box(f"cart_stake_{side}_{i}", (cx + sx * 0.34, cy + sy, 0.86),
+                  (0.06, 0.06, 0.45), "wood_dark")
+        S.box(f"cart_rail_{side}", (cx + sx * 0.34, cy - 0.25, 1.06),
+              (0.07, 1.30, 0.07), "wood_dark")
+    S.box("cart_rest", (cx, cy - 1.888, -0.04), (0.60, 0.12, 0.12),
+          "wood_dark")
+    for px in (cx - 0.22, cx + 0.22):
+        S.box(f"cart_peg_{px:.2f}", (px, cy - 1.888, 0.06),
+              (0.06, 0.06, 0.20), "wood_dark")
     # Ivy patches on the wall corners.
     S.box("ivy_front_corner", (-3.6, -3.05, 0.9), (0.5, 0.06, 0.7), "green")
     S.box("ivy_front_corner_hi", (-3.7, -3.05, 1.7), (0.3, 0.06, 0.6),
@@ -656,32 +688,49 @@ def render_previews(scene, cameras):
         print(f"rendered {name}")
 
 
-def build_ai_props():
-    """Place TripoSG-generated props, restyled to OSRS low-poly.
+def crate(name, location, size, colour="wood_mid"):
+    """A banded crate: plain box with dark corner posts and a mid band.
 
-    Every prop is a generated GLB run through ai_props.import_prop:
-    joined, decimated, flat shaded and given one palette colour, so the
-    detailed meshes sit inside the scene without breaking the look.
+    Posts sit half outside the box faces and the band proud of them, so
+    no face is coplanar with the box (no z-fighting).
     """
-    AI.import_prop("ai_barrel_bar", f"{AI_GLB}\\gen_barrel.glb",
-                   (-3.62, -2.35, FF_Z0 + 0.06), 0.6, "wood_mid", faces=600)
-    AI.import_prop("ai_barrel_ext", f"{AI_GLB}\\gen_barrel.glb",
+    x, y, z = location
+    S.box(name, (x, y, z + size / 2.0), (size, size, size), colour)
+    t = size * 0.10
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            S.box(f"{name}_post{dx}{dy}",
+                  (x + dx * size / 2.0, y + dy * size / 2.0,
+                   z + size / 2.0), (t, t, size), "wood_dark")
+    S.box(f"{name}_band", (x, y, z + size * 0.72),
+          (size * 1.04, size * 1.04, t), "wood_dark")
+
+
+def build_ai_props():
+    """Generated props restyled low-poly, placed around the tavern."""
+    # The detail refs give staves and slats the plain refs lacked.
+    AI.import_prop("ai_barrel_ground", f"{AI_GLB}\\gen_barrel_detail.glb",
+                   (-2.9, -2.2, 0.0), 0.7, "wood_mid", rotation_z=0.4,
+                   faces=600)
+    AI.import_prop("ai_barrel_ext", f"{AI_GLB}\\gen_barrel_detail.glb",
                    (5.6, -2.7, -0.1), 0.8, "wood_dark", rotation_z=0.7,
                    faces=600)
-    AI.import_prop("ai_crate_ext", f"{AI_GLB}\\gen_crate.glb",
-                   (1.2, -4.2, -0.1), 0.6, "wood_mid", rotation_z=0.4,
-                   faces=500)
-    AI.import_prop("ai_crate_hall", f"{AI_GLB}\\gen_crate.glb",
-                   (2.5, -2.4, FF_Z0 + 0.06), 0.55, "wood_mid", rotation_z=-0.3,
-                   faces=500)
-    AI.import_prop("ai_lantern_bar", f"{AI_GLB}\\gen_oil_lantern.glb",
-                   (-0.5, -2.35, 3.90), 0.3, "lantern", glow=True,
-                   glow_strength=2.0, light_energy=60.0, faces=400)
-    AI.import_prop("ai_tankard_a", f"{AI_GLB}\\gen_tankard.glb",
+    # The generated crate decimates into loose slat shards; plain crates
+    # read better at this scale.
+    crate("crate_ext", (1.2, -4.2, -0.1), 0.6)
+    crate("crate_hall", (2.5, -2.4, FF_Z0 + 0.06), 0.55)
+    AI.import_prop("ai_lantern_bar", f"{AI_GLB}\\gen_candle_lantern_detail.glb",
+                   (-0.5, -2.35, 3.90), 0.28, "lantern", glow=True,
+                   glow_strength=1.0, light_energy=20.0, faces=400)
+    AI.import_prop("ai_tankard_a", f"{AI_GLB}\\gen_tankard_detail.glb",
                    (-2.0, -2.15, 3.90), 0.12, "wood_dark", faces=250)
-    AI.import_prop("ai_tankard_b", f"{AI_GLB}\\gen_tankard.glb",
+    AI.import_prop("ai_tankard_b", f"{AI_GLB}\\gen_tankard_detail.glb",
                    (-3.45, -0.8, 3.90), 0.12, "wood_dark", rotation_z=1.2,
                    faces=250)
+    # The generated bullseye carries a long hanging spike; a plain
+    # hanging lantern reads cleaner by the notice board and the door.
+    S.lantern("lantern_hall", (-2.0, 2.65, 4.6), energy=20.0)
+    S.lantern("lantern_door", (1.45, -3.13, 1.75), energy=12.0)
 
 
 def build_all():

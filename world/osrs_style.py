@@ -9,6 +9,7 @@ World units are metres. Z is up. Run inside Blender headless:
 """
 
 import bpy
+import numpy as np
 
 PALETTE = {
     "wood_dark":  (0.22, 0.14, 0.08),
@@ -21,11 +22,12 @@ PALETTE = {
     "brick":      (0.46, 0.22, 0.15),
     "metal":      (0.38, 0.38, 0.42),
     "glass_dark": (0.10, 0.12, 0.16),
+    "glass":      (0.62, 0.72, 0.78),
     "brass":      (0.62, 0.48, 0.20),
     "green":      (0.24, 0.42, 0.17),
     "soil":       (0.30, 0.24, 0.17),
     "fire":       (1.00, 0.45, 0.10),
-    "lantern":    (1.00, 0.75, 0.35),
+    "lantern":    (1.00, 0.60, 0.25),
     # Bottle tints for the back bar.
     "bottle_green": (0.15, 0.35, 0.12),
     "bottle_brown": (0.35, 0.20, 0.08),
@@ -51,6 +53,145 @@ def reset_materials():
     _materials.clear()
 
 
+# Triplanar surface tiles per palette family: (pattern name, world scale).
+# Keeps the OSRS flat-colour read but breaks up large flat planes.
+SURFACE_FAMILIES = {
+    "wood_dark": ("wood", 1.0),
+    "wood_mid": ("wood", 1.0),
+    "wood_light": ("wood", 1.0),
+    "plaster": ("speckle", 1.0),
+    "roof": ("roof", 1.0),
+    "stone": ("stone", 1.0),
+    "stone_dark": ("stone", 1.0),
+    "brick": ("brick", 1.0),
+    "soil": ("speckle", 1.0),
+    "green": ("speckle", 1.0),
+    "metal": ("metal", 2.0),
+}
+
+_PATTERN_SEEDS = {"wood": 11, "roof": 22, "stone": 33, "brick": 44,
+                  "speckle": 55, "metal": 66}
+_patterns = {}
+
+
+def _pattern_image(name):
+    """32x32 nearest-neighbour grey multiplier tile for one family."""
+    img = _patterns.get(name)
+    if img is not None:
+        return img
+    n = 32
+    rng = np.random.default_rng(_PATTERN_SEEDS[name])
+    y, x = np.mgrid[0:n, 0:n]
+    j = rng.random((n, n))
+    if name == "wood":
+        v = rng.random(n // 8)[x // 8]
+        v = np.where(x % 8 == 0, v * 0.7, v)
+    elif name == "roof":
+        v = rng.random(n // 8)[y // 8]
+        v = np.where(y % 8 == 0, v * 0.72, v)
+    elif name == "stone":
+        v = rng.random((n // 16, n // 16))[y // 16, x // 16]
+        v = np.where((x % 16 == 0) | (y % 16 == 0), v * 0.7, v)
+    elif name == "brick":
+        off = ((y // 4) % 2) * 4
+        v = rng.random((8, 8))[(y // 4) % 8, ((x + off) // 8) % 8]
+        v = np.where((y % 4 == 0) | ((x + off) % 8 == 0), v * 0.65, v)
+    elif name == "metal":
+        v = 1.0 - 0.08 * j
+    else:
+        v = 1.0 - 0.18 * j
+    v = np.clip(v * (1.0 + 0.05 * (j - 0.5)), 0.5, 1.0)
+    img = bpy.data.images.new(f"pat_{name}", n, n)
+    img.colorspace_settings.name = "Non-Color"
+    arr = np.empty((n * n, 4), dtype=np.float32)
+    arr[:, 0] = v.ravel()
+    arr[:, 1] = v.ravel()
+    arr[:, 2] = v.ravel()
+    arr[:, 3] = 1.0
+    img.pixels.foreach_set(arr.ravel())
+    img.pack()
+    _patterns[name] = img
+    return img
+
+
+def _add_surface(mat, rgb, pattern, freq):
+    """Triplanar grey tile multiplied into the base colour, plus bump."""
+    nt = mat.node_tree
+    nodes = nt.nodes
+    links = nt.links
+    bsdf = nodes.get("Principled BSDF")
+    geo = nodes.new("ShaderNodeNewGeometry")
+    img = _pattern_image(pattern)
+    sepn = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(geo.outputs["Normal"], sepn.inputs[0])
+    absn = []
+    for i in range(3):
+        a = nodes.new("ShaderNodeMath")
+        a.operation = "ABSOLUTE"
+        links.new(sepn.outputs[i], a.inputs[0])
+        absn.append(a)
+    s1 = nodes.new("ShaderNodeMath")
+    s1.operation = "ADD"
+    links.new(absn[0].outputs[0], s1.inputs[0])
+    links.new(absn[1].outputs[0], s1.inputs[1])
+    s2 = nodes.new("ShaderNodeMath")
+    s2.operation = "ADD"
+    links.new(s1.outputs[0], s2.inputs[0])
+    links.new(absn[2].outputs[0], s2.inputs[1])
+
+    sepP = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(geo.outputs["Position"], sepP.inputs[0])
+
+    def sample(ix, iy):
+        mx = nodes.new("ShaderNodeMath")
+        mx.operation = "MULTIPLY"
+        mx.inputs[1].default_value = freq
+        links.new(sepP.outputs[ix], mx.inputs[0])
+        my = nodes.new("ShaderNodeMath")
+        my.operation = "MULTIPLY"
+        my.inputs[1].default_value = freq
+        links.new(sepP.outputs[iy], my.inputs[0])
+        c = nodes.new("ShaderNodeCombineXYZ")
+        links.new(mx.outputs[0], c.inputs[0])
+        links.new(my.outputs[0], c.inputs[1])
+        t = nodes.new("ShaderNodeTexImage")
+        t.image = img
+        t.interpolation = "Closest"
+        t.extension = "REPEAT"
+        links.new(c.outputs[0], t.inputs[0])
+        return t
+
+    tx = sample("Y", "Z")
+    ty = sample("X", "Z")
+    tz = sample("X", "Y")
+    d1 = nodes.new("ShaderNodeMath")
+    d1.operation = "ADD"
+    links.new(absn[0].outputs[0], d1.inputs[0])
+    links.new(absn[1].outputs[0], d1.inputs[1])
+    f1 = nodes.new("ShaderNodeMath")
+    f1.operation = "DIVIDE"
+    links.new(absn[0].outputs[0], f1.inputs[0])
+    links.new(d1.outputs[0], f1.inputs[1])
+    m1 = nodes.new("ShaderNodeMixRGB")
+    links.new(tx.outputs[0], m1.inputs[1])
+    links.new(ty.outputs[0], m1.inputs[2])
+    links.new(f1.outputs[0], m1.inputs[0])
+    m2 = nodes.new("ShaderNodeMixRGB")
+    links.new(m1.outputs[0], m2.inputs[1])
+    links.new(tz.outputs[0], m2.inputs[2])
+    links.new(absn[2].outputs[0], m2.inputs[0])
+    mult = nodes.new("ShaderNodeMixRGB")
+    mult.blend_type = "MULTIPLY"
+    mult.inputs[0].default_value = 1.0
+    mult.inputs[1].default_value = (*rgb, 1.0)
+    links.new(m2.outputs[0], mult.inputs[2])
+    links.new(mult.outputs[0], bsdf.inputs["Base Color"])
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.15
+    links.new(m2.outputs[0], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+
 def material(colour):
     """Return the shared flat material for a palette colour name."""
     mat = _materials.get(colour)
@@ -62,6 +203,17 @@ def material(colour):
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     bsdf.inputs["Base Color"].default_value = (*rgb, 1.0)
     bsdf.inputs["Roughness"].default_value = 0.95
+    if colour == "glass":
+        # Pane glass: tinted, low roughness, alpha blended so rooms read
+        # through it instead of showing a solid card.
+        bsdf.inputs["Roughness"].default_value = 0.12
+        bsdf.inputs["Alpha"].default_value = 0.22
+        if hasattr(mat, "surface_render_method"):
+            mat.surface_render_method = "BLENDED"
+        elif hasattr(mat, "blend_method"):
+            mat.blend_method = "BLEND"
+    if colour in SURFACE_FAMILIES:
+        _add_surface(mat, rgb, *SURFACE_FAMILIES[colour])
     _materials[colour] = mat
     return mat
 
@@ -112,6 +264,49 @@ def box(name, location, size, colour, rotation=(0.0, 0.0, 0.0), glow=False,
     obj.scale = size
     bpy.context.view_layer.update()
     return _finish(obj, colour, glow, glow_strength)
+
+
+def cut(obj, location, size):
+    """Boolean-punch a box hole through an existing object."""
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
+    cutter = bpy.context.active_object
+    cutter.name = obj.name + "_cutter"
+    cutter.scale = size
+    bpy.context.view_layer.update()
+    mod = obj.modifiers.new(name="hole", type="BOOLEAN")
+    mod.operation = "DIFFERENCE"
+    mod.object = cutter
+    mod.solver = "EXACT"
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    obj.select_set(False)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.shade_flat()
+    return obj
+
+
+def cut_cylinder(obj, location, radius, depth, rotation=(0.0, 0.0, 0.0)):
+    """Boolean-punch a cylindrical hole through an existing object."""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=radius,
+                                        depth=depth, location=location,
+                                        rotation=rotation)
+    cutter = bpy.context.active_object
+    cutter.name = obj.name + "_cutter"
+    bpy.context.view_layer.update()
+    mod = obj.modifiers.new(name="hole", type="BOOLEAN")
+    mod.operation = "DIFFERENCE"
+    mod.object = cutter
+    mod.solver = "EXACT"
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    obj.select_set(False)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.shade_flat()
+    return obj
 
 
 def cylinder(name, location, radius, depth, colour,
@@ -202,7 +397,7 @@ def tankard(name, location, colour="wood_dark"):
         "wood_dark")
 
 
-def lantern(name, location):
+def lantern(name, location, energy=25.0):
     """A hanging lantern: glowing box on a short rod, plus a light.
 
     Returns the object name of the glowing box.
@@ -211,11 +406,15 @@ def lantern(name, location):
     cylinder(f"{name}_rod", (x, y, z + 0.25), 0.012, 0.5, "metal",
              vertices=5)
     box(f"{name}_body", (x, y, z), (0.14, 0.14, 0.20), "lantern", glow=True,
-        glow_strength=2.0)
+        glow_strength=1.0)
+    for sx, sy in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+        box(f"{name}_post_{sx}{sy}", (x + sx * 0.075, y + sy * 0.075, z),
+            (0.025, 0.025, 0.24), "wood_dark")
+    box(f"{name}_base", (x, y, z - 0.13), (0.18, 0.18, 0.04), "metal")
     box(f"{name}_cap", (x, y, z + 0.13), (0.18, 0.18, 0.04), "metal")
     light_data = bpy.data.lights.new(f"{name}_light", "POINT")
-    light_data.energy = 80.0
-    light_data.color = (1.0, 0.72, 0.42)
+    light_data.energy = energy
+    light_data.color = (1.0, 0.60, 0.30)
     light_data.shadow_soft_size = 0.10
     light = bpy.data.objects.new(f"{name}_light", light_data)
     light.location = (x, y, z)

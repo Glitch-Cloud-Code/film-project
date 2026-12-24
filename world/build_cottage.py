@@ -31,7 +31,7 @@ import ai_props as AI
 
 AI_GLB = os.path.join(HERE, "ai_assets")
 
-OUT_DIR = os.path.join(HERE, "cottage")
+OUT_DIR = os.path.join(HERE, "out", "cottage")
 RENDER_DIR = os.path.join(OUT_DIR, "renders")
 BLEND_PATH = os.path.join(OUT_DIR, "cottage.blend")
 
@@ -56,7 +56,7 @@ def _aim(obj, target):
 
 # ---------------------------------------------------------------- shell
 
-def _shell(prefix, cx, cy, w, d, wall_h):
+def _shell(prefix, cx, cy, w, d, wall_h, win_offs=()):
     """Plaster walls with a south door gap, floors, posts and Tudor bands.
 
     The floor slab top sits at z 0.0 and the wood overlay at z 0.06, so
@@ -65,22 +65,26 @@ def _shell(prefix, cx, cy, w, d, wall_h):
     """
     hx, hy = w / 2.0, d / 2.0
     # South (front) wall, split around the door gap.
-    seg_w = hx - DOOR_W / 2.0
+    seg_w = hx - DOOR_W / 2.0 - 0.075
     seg_cx = DOOR_W / 2.0 + seg_w / 2.0
     for side, sign in (("w", -1.0), ("e", 1.0)):
-        S.box(f"{prefix}_wall_front_{side}",
-              (cx + sign * seg_cx, cy - hy + WALL_T / 2.0, wall_h / 2.0),
-              (seg_w, WALL_T, wall_h), "plaster")
+        obj = S.box(f"{prefix}_wall_front_{side}",
+                    (cx + sign * seg_cx, cy - hy + WALL_T / 2.0, wall_h / 2.0),
+                    (seg_w, WALL_T, wall_h), "plaster")
+        for off in win_offs:
+            if sign * off > 0:
+                S.cut(obj, (cx + off, cy - hy + WALL_T / 2.0, 1.4),
+                      (0.8, WALL_T + 0.4, 0.8))
     S.box(f"{prefix}_wall_front_lintel", (cx, cy - hy + WALL_T / 2.0,
                                           (DOOR_H + wall_h) / 2.0),
           (DOOR_W, WALL_T, wall_h - DOOR_H), "plaster")
     # Back, east and west walls, full.
     S.box(f"{prefix}_wall_back", (cx, cy + hy - WALL_T / 2.0, wall_h / 2.0),
-          (w, WALL_T, wall_h), "plaster")
+          (w - 0.15, WALL_T, wall_h), "plaster")
     S.box(f"{prefix}_wall_east", (cx + hx - WALL_T / 2.0, cy, wall_h / 2.0),
-          (WALL_T, d, wall_h), "plaster")
+          (WALL_T, d - 0.15, wall_h), "plaster")
     S.box(f"{prefix}_wall_west", (cx - hx + WALL_T / 2.0, cy, wall_h / 2.0),
-          (WALL_T, d, wall_h), "plaster")
+          (WALL_T, d - 0.15, wall_h), "plaster")
     # Floor: stone slab with a wood overlay inside the walls.
     S.box(f"{prefix}_floor", (cx, cy, -0.05), (w, d, 0.1), "stone")
     S.box(f"{prefix}_floor_wood", (cx, cy, 0.03),
@@ -92,11 +96,11 @@ def _shell(prefix, cx, cy, w, d, wall_h):
               (cx + sign * seg_cx, cy - hy - 0.05, plinth_h / 2.0),
               (seg_w, 0.2, plinth_h), "stone_dark")
     S.box(f"{prefix}_plinth_back", (cx, cy + hy + 0.05, plinth_h / 2.0),
-          (w + 0.3, 0.2, plinth_h), "stone_dark")
+          (w + 0.1, 0.2, plinth_h), "stone_dark")
     for side, sign in (("w", -1.0), ("e", 1.0)):
         S.box(f"{prefix}_plinth_{side}", (cx + sign * (hx + 0.05), cy,
                                           plinth_h / 2.0),
-              (0.2, d + 0.3, plinth_h), "stone_dark")
+              (0.2, d + 0.36, plinth_h - 0.01), "stone_dark")
     # Corner posts and exterior Tudor bands, the tavern idiom.
     for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
         S.box(f"{prefix}_post_{i}",
@@ -109,14 +113,14 @@ def _shell(prefix, cx, cy, w, d, wall_h):
             for side, sign in (("w", -1.0), ("e", 1.0)):
                 S.box(f"{prefix}_band_front_{side}_{k}",
                       (cx + sign * seg_cx, cy - hy - 0.03, z),
-                      (seg_w, 0.07, 0.18), "wood_dark")
+                      (seg_w, 0.10, 0.18), "wood_dark")
         else:
             S.box(f"{prefix}_band_front_{k}", (cx, cy - hy - 0.03, z),
-                  (w, 0.07, 0.18), "wood_dark")
+                  (w - 0.15, 0.10, 0.18), "wood_dark")
         for side, sign in (("w", -1.0), ("e", 1.0)):
             S.box(f"{prefix}_band_{side}_{k}",
                   (cx + sign * (hx + 0.03), cy, z),
-                  (0.07, d, 0.18), "wood_dark")
+                  (0.10, d - 0.15, 0.18), "wood_dark")
     # Vertical studs on the front wall, clear of the door gap.
     for k, sx in enumerate((-hx + 0.4, -DOOR_W / 2.0 - 0.5,
                            DOOR_W / 2.0 + 0.5, hx - 0.4)):
@@ -184,7 +188,7 @@ def _window(prefix, name, x, y, z, light_at=None, shutters=True):
     segment is too narrow for them.
     """
     S.box(f"{prefix}_window_{name}_glass", (x, y, z), (0.8, 0.08, 0.8),
-          "glass_dark")
+          "glass")
     for part, dz in (("t", 0.45), ("b", -0.45)):
         S.box(f"{prefix}_window_{name}_{part}", (x, y - 0.11, z + dz),
               (0.95, 0.1, 0.08), "wood_dark")
@@ -215,13 +219,13 @@ def _hearth_west(prefix, wall_inner_x, cy):
     """
     S.box(f"{prefix}_hearth_breast", (wall_inner_x + 0.35, cy, 1.15),
           (0.7, 1.4, 2.3), "stone_dark")
-    S.box(f"{prefix}_hearth_opening", (wall_inner_x + 0.74, cy, 0.78),
+    S.box(f"{prefix}_hearth_opening", (wall_inner_x + 0.70, cy, 0.78),
           (0.08, 0.9, 0.9), "wood_dark")
-    S.box(f"{prefix}_hearth_fire", (wall_inner_x + 0.78, cy, 0.55),
-          (0.06, 0.55, 0.4), "fire", glow=True, glow_strength=2.5)
+    S.box(f"{prefix}_hearth_fire", (wall_inner_x + 0.76, cy, 0.55),
+          (0.06, 0.55, 0.4), "fire", glow=True, glow_strength=0.8)
     for i, dy in enumerate((-0.12, 0.12)):
         S.cylinder(f"{prefix}_hearth_log_{i}",
-                   (wall_inner_x + 0.9, cy + dy, 0.12), 0.06, 0.45,
+                   (wall_inner_x + 0.76, cy + dy, 0.42), 0.06, 0.45,
                    "wood_dark", rotation=(math.pi / 2, 0.0, 0.0),
                    vertices=6)
     S.box(f"{prefix}_hearth_rug", (wall_inner_x + 1.3, cy, 0.07),
@@ -229,12 +233,12 @@ def _hearth_west(prefix, wall_inner_x, cy):
     S.box(f"{prefix}_hearth_mantel", (wall_inner_x + 0.85, cy, 1.42),
           (0.3, 1.25, 0.12), "wood_dark")
     light_data = bpy.data.lights.new(f"{prefix}_hearth_light", "POINT")
-    light_data.energy = 60.0
+    light_data.energy = 12.0
     light_data.color = (1.0, 0.5, 0.2)
     light_data.shadow_soft_size = 0.12
     light_data.use_shadow = False
     light = bpy.data.objects.new(f"{prefix}_hearth_light", light_data)
-    light.location = (wall_inner_x + 1.05, cy, 0.75)
+    light.location = (wall_inner_x + 0.55, cy, 0.5)
     bpy.context.collection.objects.link(light)
 
 
@@ -256,12 +260,12 @@ def build_cottage_a():
     table with a generated oil lantern, and a firewood stack outside.
     The interior floor top sits at z 0.06.
     """
-    _shell("ca", A_CX, A_CY, A_W, A_D, A_WALL_H)
+    _shell("ca", A_CX, A_CY, A_W, A_D, A_WALL_H, win_offs=(-1.7, 1.7))
     _gable_roof("ca", A_CX, A_CY, A_W, A_D, A_WALL_H, A_RIDGE)
     _chimney("ca", A_CX - A_W / 2.0 - 0.05, A_CY, A_RIDGE + 0.5)
     _door("ca", A_CX, A_CY, A_D)
     _window("ca", "w", A_CX - 1.7, A_CY - A_D / 2.0 + 0.1, 1.4,
-            light_at=(A_CX - 1.7, A_CY - A_D / 2.0 + 0.45, 1.4))
+            light_at=(A_CX - 1.7, A_CY - A_D / 2.0 - 0.45, 1.4))
     _window("ca", "e", A_CX + 1.7, A_CY - A_D / 2.0 + 0.1, 1.4)
     _hearth_west("ca", A_CX - A_W / 2.0 + WALL_T, A_CY)
     _firewood("ca", ((A_CX - A_W / 2.0 - 0.4, A_CY - 1.2),
@@ -274,6 +278,7 @@ def build_cottage_a():
     AI.import_prop("ai_bed", f"{AI_GLB}\\gen_bed.glb",
                    (A_CX - 1.5, A_CY + 1.3, 0.06), 0.55, "wood_mid",
                    rotation_z=0.0, faces=700)
+    # Base mesh is long along X; rotate to lie against the east wall.
     AI.import_prop("ai_bookcase", f"{AI_GLB}\\gen_bookcase.glb",
                    (A_CX + 2.0, A_CY + 0.1, 0.06), 1.7, "wood_mid",
                    rotation_z=math.pi / 2.0, faces=600)
@@ -291,8 +296,17 @@ def build_cottage_a():
                   radius=0.4, height=0.62)
     AI.import_prop("ai_lantern", f"{AI_GLB}\\gen_oil_lantern.glb",
                    (A_CX + 1.0, A_CY + 0.7, 0.715), 0.26, "lantern",
-                   glow=True, glow_strength=2.0, light_energy=40.0,
+                   glow=True, glow_strength=1.0, light_energy=15.0,
                    faces=300)
+    # A bullseye lantern by the door outside, and a candle lantern on the
+    # mantel: two more warm sources the plain cottage lacked.
+    # The generated bullseye carries a long hanging spike; a plain
+    # hanging lantern by the door reads cleaner.
+    S.lantern("ca_door_lantern", (A_CX + 0.9, A_CY - A_D / 2.0 - 0.12, 1.75),
+              energy=12.0)
+    AI.import_prop("ai_candle_mantel", f"{AI_GLB}\\gen_candle_lantern_detail.glb",
+                   (A_CX - 1.45, A_CY + 0.4, 1.48), 0.22, "lantern",
+                   glow=True, glow_strength=1.0, light_energy=12.0, faces=300)
 
 
 def build_cottage_b():
@@ -302,7 +316,7 @@ def build_cottage_b():
     round table with two stools, a wall shelf with one generated pot, and
     a firewood stack outside. No window light, so the hearth carries it.
     """
-    _shell("cb", B_CX, B_CY, B_W, B_D, B_WALL_H)
+    _shell("cb", B_CX, B_CY, B_W, B_D, B_WALL_H, win_offs=(1.2,))
     _gable_roof("cb", B_CX, B_CY, B_W, B_D, B_WALL_H, B_RIDGE)
     _chimney("cb", B_CX - B_W / 2.0 - 0.05, B_CY, B_RIDGE + 0.5)
     _door("cb", B_CX, B_CY, B_D)
@@ -332,6 +346,13 @@ def build_cottage_b():
     AI.import_prop("ai_pot_shelf", f"{AI_GLB}\\gen_pot.glb",
                    (B_CX + 0.4, B_CY + B_D / 2.0 - 0.25, 1.375), 0.3,
                    "metal", faces=250)
+    AI.import_prop("ai_candle_shelf", f"{AI_GLB}\\gen_candle_lantern_detail.glb",
+                   (B_CX + 0.9, B_CY + B_D / 2.0 - 0.25, 1.375), 0.22,
+                   "lantern", glow=True, glow_strength=1.0, light_energy=12.0,
+                   faces=300)
+    AI.import_prop("ai_tankard_table", f"{AI_GLB}\\gen_tankard_detail.glb",
+                   (B_CX + 0.35, B_CY - 0.25, 0.76), 0.12, "wood_dark",
+                   faces=250)
 
 
 def build_all():

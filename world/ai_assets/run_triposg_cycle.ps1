@@ -21,6 +21,19 @@
 # just waits for a cold load. This script still reloads explicitly and
 # confirms readiness before it exits.
 #
+# Freeze guard: a request that arrives while generation runs would cold-start
+# the engine beside TripoSG and thrash the one GPU (observed: prefill stuck at
+# 38,808/50,655 tokens for ~20 min, then the engine_silence_s watchdog ended
+# the engine and the request died). The model config now runs
+# guard_generation.ps1 as a before_load hook with before_load_strict: while
+# generation.lock exists, a cold start is refused with an instant 503 instead.
+# This script creates the lock before unloading and deletes it before the
+# reload, so its own load call is never blocked.
+#
+# Agent re-trigger: a request that dies mid-cycle ends the agent's turn, so
+# after the reload this script hands the agent a new task headlessly
+# (pi -p -c) unless -NoAgent is given.
+#
 # Authentication: none on this install (the server runs without an api_key).
 # If a key is set, pass -ApiKey or set POLYSTRATA_API_KEY.
 #
@@ -32,7 +45,10 @@ param(
     [int]$PortHint = 8080,
     [int]$GpuFreeBelowMB = 2500,
     [int]$UnloadWaitSec = 600,
-    [int]$LoadWaitSec = 1200
+    [int]$LoadWaitSec = 1200,
+    [switch]$NoAgent,
+    [string]$AgentDir = "$env:USERPROFILE",
+    [string]$AgentTask = 'The TripoSG cycle finished and the model is loaded again. Read X:/film-project/world/README.md and X:/film-project/world/ai_assets/cycle_log.txt, finish the pending world validation (rebuild scenes, re-render, clipping audit) and commit. Work autonomously.'
 )
 
 $ErrorActionPreference = 'Continue'
@@ -77,6 +93,15 @@ if ($null -eq $cur -or -not $cur.Name) {
 $modelName = $cur.Name
 Write-Log "assistant model: $modelName (loaded: $($cur.Loaded))"
 
+# The lock makes the server's before_load hook refuse a cold start while
+# generation runs (guard_generation.ps1 + before_load_strict in the config).
+$Lock = Join-Path $Assets 'generation.lock'
+function Remove-Lock {
+    if (Test-Path $Lock) { Remove-Item $Lock -Force }
+}
+New-Item -ItemType File -Force -Path $Lock | Out-Null
+
+try {
 # 1. Unload the assistant model so the GPU is free for TripoSG. The server
 #    answers 409 "busy" while a request is running or queued; the helper
 #    retries until that request finishes.
@@ -101,11 +126,12 @@ Write-Log "model unloaded; gpu used now $(Get-GpuUsedMB) MB (freed below ${GpuFr
 #    gave the model too little to work with.
 $Refs = Join-Path $Assets 'refs'
 $jobs = @(
-    @{ input = "$Refs\osrs_chair.png";       out = "$Assets\gen_chair.glb" },
-    @{ input = "$Refs\osrs_bookcase.png";    out = "$Assets\gen_bookcase.glb" },
-    @{ input = "$Refs\osrs_pot_detail.png";  out = "$Assets\gen_pot.glb" },
-    @{ input = "$Refs\osrs_bed.png";         out = "$Assets\gen_bed.glb" },
-    @{ input = "$Refs\osrs_sack.png";        out = "$Assets\gen_sack.glb" }
+    @{ input = "$Refs\osrs_bullseye_lantern.png";      out = "$Assets\gen_bullseye_lantern.glb" },
+    @{ input = "$Refs\osrs_barrel_detail.png";         out = "$Assets\gen_barrel_detail.glb" },
+    @{ input = "$Refs\osrs_crate_detail.png";          out = "$Assets\gen_crate_detail.glb" },
+    @{ input = "$Refs\osrs_candle_lantern_detail.png"; out = "$Assets\gen_candle_lantern_detail.glb" },
+    @{ input = "$Refs\osrs_oil_lantern_detail.png";    out = "$Assets\gen_oil_lantern_detail.glb" },
+    @{ input = "$Refs\osrs_tankard_detail.png";        out = "$Assets\gen_tankard_detail.glb" }
 )
 Set-Location $Repo
 $genFailed = $false
@@ -121,12 +147,27 @@ foreach ($j in $jobs) {
 # 3. Load the assistant model again. POST /api/models/load is blocking: it
 #    answers once the engine is ready, with the server's saved launch
 #    settings (the run config), so the reload matches what the app had.
+#    The lock goes first: the load call itself passes the before_load hook.
+Remove-Lock
 $l = Invoke-PolyStrataLoad -Port $port -ModelName $modelName -ApiKey $key -WaitSec $LoadWaitSec
 Write-Log "load call: ok=$($l.ok) $($l.detail)"
 $ready = Confirm-PolyStrataReady -Port $port -ApiKey $key
 "load result: ok=$ready via server api" | Out-File $Log -Append -Encoding utf8
 if (-not $ready) {
     Write-Fatal 'the model did not become ready after load; the next request will start it again (cold load), or load it from the PolyStrata page manually.'
+}
+
+# 4. Hand the agent a new task so the flow survives the user being away: a
+#    request that died mid-cycle ended its turn, so continue the most recent
+#    session headlessly (pi -p -c) from the agent's own directory.
+if (-not $NoAgent) {
+    $p = Start-Process 'pi' -ArgumentList @('-p', '-c', '-n', 'cycle-continue', $AgentTask) `
+        -WorkingDirectory $AgentDir -WindowStyle Hidden -PassThru
+    Write-Log "agent re-trigger: pi -p -c launched (pid $($p.Id))"
+}
+
+} finally {
+    Remove-Lock
 }
 
 "=== cycle end $(Get-Date -Format o) ===" | Out-File $Log -Append -Encoding utf8

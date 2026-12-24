@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 import build_tavern as bt
 import osrs_style as S
 
-OUT_DIR = os.path.join(HERE, "flythrough")
+OUT_DIR = os.path.join(HERE, "out", "flythrough")
 VIDEO_PATH = os.path.join(OUT_DIR, "tavern_flythrough.mp4")
 
 FPS = 24

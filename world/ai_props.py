@@ -66,7 +66,16 @@ def import_prop(name, glb_path, location, height, colour,
 
     scale = height / height_units if height_units > 0 else 1.0
     obj.scale = (scale, scale, scale)
-    obj.rotation_euler = (0.0, 0.0, rotation_z)
+    # Bake the yaw into the mesh: object-level rotation did not survive
+    # the join/decimate path reliably, and props must face the right way.
+    if rotation_z:
+        import math
+        c, s = math.cos(rotation_z), math.sin(rotation_z)
+        for v in obj.data.vertices:
+            x, y = v.co.x, v.co.y
+            v.co.x = c * x - s * y
+            v.co.y = s * x + c * y
+    obj.rotation_euler = (0.0, 0.0, 0.0)
     obj.location = location
 
     # One material, flat shading.

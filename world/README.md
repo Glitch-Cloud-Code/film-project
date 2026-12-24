@@ -6,23 +6,34 @@ saturated colours, no textures.
 
 ## Files
 
+Scene scripts live at the root; diagnostics and solver tests live in
+`tools/`; generated scenes and renders live under `out/`.
+
 - `osrs_style.py` — the style kit. One palette, one material cache, and
-  the primitive helpers (`box`, `cylinder`, `sphere`, `tri_prism`) plus
+  the primitive helpers (`box`, `cylinder`, `sphere`, `tri_prism`,
+  `cut`) plus
   reusable props (`barrel`, `stool`, `round_table`, `bottle`, `tankard`,
   `lantern`). Every helper forces flat shading, so scenes stay
   consistent. Call `reset_materials()` after a factory reset when
   building twice in one Blender session.
-- `build_tavern.py` — builds the tavern, saves `tavern/tavern.blend`
-  and renders four preview stills into `tavern/renders/`.
-- `build_smithy.py` — builds the smithy shed and renders two previews
-  into `smithy/renders/`.
-- `build_cottage.py` — builds two livable cottages north of the village
-  and renders three previews into `cottage/renders/`.
+- `build_tavern.py` — builds the tavern, saves `out/tavern/tavern.blend`
+  and renders preview stills into `out/tavern/renders/`.
+- `build_smithy.py` — builds the smithy shed, saves
+  `out/smithy/smithy.blend` and renders previews into
+  `out/smithy/renders/`.
+- `build_cottage.py` — builds two livable cottages north of the village,
+  saves `out/cottage/cottage.blend` and renders previews into
+  `out/cottage/renders/`.
 - `build_world.py` — one scene with tavern, smithy, both cottages, the
-  shared ground and the village paths; renders `village/renders/`.
-- `marker_test_render.py`, `flythrough_solve_render.py`,
-  `camera_animation.py`, `make_tag_textures.py`, `probe_waypoints.py` —
-  the solver tests and the flythrough (see below).
+  shared ground and the village paths; saves `village/village.blend`
+  (the village stays at the root: an open Blender session holds it)
+  and renders `village/renders/`.
+- `tools/` — `marker_test_render.py`, `flythrough_solve_render.py`,
+  `probe_waypoints.py` (solver tests, frames under
+  `out/flythroughtest/` and `out/markertest/`), `audit_scene.py` and
+  `coplanar_scan.py` (scene checks).
+- `camera_animation.py`, `make_tag_textures.py` — the flythrough path
+  and the tag art (see below).
 
 ## Run
 
