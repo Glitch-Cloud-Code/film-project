@@ -1,0 +1,7 @@
+* text=auto
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.exr binary
+*.glb binary
+*.blend binary

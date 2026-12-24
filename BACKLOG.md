@@ -1,26 +1,23 @@
 # Backlog
 
-Repo hygiene plan (single-PC project; git is a backup, not a shared
-repo, so no CI and no Git LFS). Execute top to bottom, one commit each.
+Repo hygiene plan (done 2026-12-24, kept as record). Single-PC project;
+git is a backup, not a shared repo, so no CI and no Git LFS.
 
-1. Packaging and pinned dependencies: pyproject.toml for the
+1. Packaging and pinned dependencies (done): pyproject.toml for the
    greensolve package, requirements.txt with the exact versions in
    use (numpy 2.3.2, opencv-python 5.1.0.95), ruff config. Blender
    scripts keep their sys.path bootstrap because Blender runs its own
    Python; system-Python scripts get the package installed.
-2. Real unit tests: fast pytest tests with assertions on the solver
-   math (intrinsics, pose round-trip, detection, sequence chaining).
-   The existing scenario scripts stay as slow demo runners, renamed
-   out of the test_ namespace.
-3. Delete scratch scripts: peek/probe/smoke-launch one-off inspection
-   scripts for the CorridorKey addon and Blender launch probing.
-   Git history keeps them if ever needed.
-4. Stop tracking generated media: greensolve/data/demo is fully
-   regenerable by demo_footage.py and demo_solve.py; untrack it and
-   ignore it. Source clips (sample_footage, replica_apriltag) stay.
-5. README at the repo root: what this is, layout, how to run each
-   part. HANDOFF/PLAN/RESEARCH stay as they are (session state, not
-   docs). No LICENSE: private repo, decided.
+2. Real unit tests (done): fast pytest tests with assertions on the
+   solver math (intrinsics, pose round-trip, detection, sequence
+   chaining). The scenario scripts moved out of the test_ namespace.
+3. Scratch scripts (done): peek/probe/smoke-launch one-off inspection
+   scripts deleted. Git history keeps them if ever needed.
+4. Generated media (done): greensolve/data/demo untracked and ignored;
+   regenerable with demo_footage.py + demo_solve.py. Source clips stay.
+5. README (done): root README covers layout and how to run each part.
+   HANDOFF/PLAN/RESEARCH stay as session state. No LICENSE: private
+   repo, decided.
 
 ## Bar staff aisle (done 2026-07-25, kept as record)
 Back bar stood ~2 cm behind the main counter, no room to work.
