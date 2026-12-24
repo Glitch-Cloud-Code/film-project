@@ -1,6 +1,0 @@
-numpy>=2.0
-opencv-python>=4.7
-
-[dev]
-pytest>=8.0
-ruff>=0.4
