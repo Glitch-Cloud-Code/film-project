@@ -44,8 +44,9 @@ def main():
         for it in report["issues"]:
             if it["whitelisted"]:
                 continue
-            rect = view["rects"].get(it["keys"][0]) if len(it["keys"]) == 1 \
-                else view["rects"].get("|".join(it["keys"]))
+            rects = view.get("rects", {})
+            rect = rects.get(it["keys"][0]) if len(it["keys"]) == 1 \
+                else rects.get("|".join(it["keys"]))
             if rect is None:
                 continue
             x0, y0, x1, y1 = [int(v) for v in rect]

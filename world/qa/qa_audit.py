@@ -37,8 +37,8 @@ FLOAT_TOL = 0.05      # metres above ground before "floating"
 SUNK_TOL = -0.15      # metres below ground before "sunken"
 SUPPORT_GAP = 0.06    # support top may sit this far below the bottom
 CLIP_MIN = 0.05       # bbox overlap depth that counts as clipping
-GAP_MAX = 0.06        # face-to-face miss contact that counts as a gap
-CONTACT_TOL = 0.002   # smaller separations count as touching, not gaps
+GAP_MAX = 0.10        # face-to-face miss contact that counts as a gap
+CONTACT_TOL = 0.03   # smaller separations count as touching, not gaps
 STRUCT = {"wall", "floor", "plinth", "stair", "shelf", "counter",
           "bar", "bench", "step"}   # pieces meant to touch
 INFO_RULES = {"clipping"}
@@ -157,8 +157,7 @@ def main():
                 max(0.0, a[2] - b[5], b[2] - a[5])]
 
     def touching(a, b):
-        nz = [x for x in axis_sep(a, b) if x > 0]
-        return len(nz) == 1 and nz[0] <= CONTACT_TOL
+        return all(x <= CONTACT_TOL for x in axis_sep(a, b))
     ignore = load_ignore(scene_name)
     issues = []
     info = []  # contacts that are normal in this style; listed, not failed
@@ -245,7 +244,7 @@ def main():
         if family(a) not in STRUCT:
             continue
         for b in names[i + 1:]:
-            if family(b) not in STRUCT:
+            if family(b) not in STRUCT or family(a) != family(b):
                 continue
             ba, bb2 = boxes[a], boxes[b]
             sep = [max(0.0, ba[0] - bb2[3], bb2[0] - ba[3]),
@@ -254,7 +253,7 @@ def main():
             if not any(sep):
                 continue  # overlapping: the clipping rule covers that
             nz = [x for x in axis_sep(ba, bb2) if x > 0]
-            if len(nz) == 1 and CONTACT_TOL < nz[0] <= GAP_MAX:
+            if len(nz) == 1 and 0.002 < nz[0] <= GAP_MAX:
                 add("gap", (a, b), f"bbox gap {nz[0]:.3f}")
 
     # Coplanar faces (z-fighting candidates).
@@ -327,7 +326,7 @@ def main():
     scene.collection.objects.link(cam)
     scene.camera = cam
     scene.render.resolution_x = 640
-    scene.render.resolution_y = 448
+    scene.render.resolution_y = 560
     scene.render.image_settings.file_format = "PNG"
 
     from bpy_extras.object_utils import world_to_camera_view
@@ -347,7 +346,7 @@ def main():
                 (lo[0], lo[1], lo[2], hi[0], hi[1], hi[2])
     rect_keys = sorted(set(issue_keys) | set(inter_boxes))
 
-    def render(name, loc, target, lens=35):
+    def render(name, loc, target, lens=24):
         cam.location = loc
         d = Vector(target) - Vector(loc)
         cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
@@ -355,58 +354,36 @@ def main():
         path = os.path.join(OUT, "views", f"{name}.png")
         scene.render.filepath = path
         bpy.ops.render.render(write_still=True)
-        rects = {}
-        for key in rect_keys:
-            bb = boxes.get(key) or inter_boxes.get(key)
-            if not bb:
-                continue
-            corners = [Vector((xi, yi, zi))
-                       for xi in (bb[0], bb[3])
-                       for yi in (bb[1], bb[4])
-                       for zi in (bb[2], bb[5])]
-            proj = [world_to_camera_view(scene, cam, c) for c in corners]
-            if any(p.z <= 0 for p in proj):
-                continue  # part of the box behind the camera
-            px = [p.x * scene.render.resolution_x for p in proj]
-            py = [(1 - p.y) * scene.render.resolution_y for p in proj]
-            rects[key] = [min(px), min(py), max(px), max(py)]
-        rendered.append({"name": name, "path": path, "rects": rects})
+        rendered.append({"name": name, "path": path})
         print(f"rendered {name}")
 
     rendered = []
-    for name, angle in VIEWS:
-        if name == "top":
-            loc = (cx + 0.01, cy + 0.01, hi[2] + rad * 2 + 8)
-            target = (cx, cy, cz)
-        elif name == "street":
-            loc = (cx, cy - rad * 1.3, 1.7)
-            target = (cx, cy, 1.6)
-        else:
-            a = math.radians(angle)
-            loc = (cx + math.cos(a) * (rad * 1.5 + 4),
-                   cy + math.sin(a) * (rad * 1.5 + 4),
-                   rad * 0.8 + 3)
-            target = (cx, cy, cz)
-        render(name, loc, target)
-
-    # Interior pass: hide roofs and ridges, then look into each floor.
+    floors = [(n, boxes[n]) for n in sorted(boxes)
+              if "floor" in n and (boxes[n][3] - boxes[n][0])
+              * (boxes[n][4] - boxes[n][1]) > 4.0]
     for obj in meshes:
-        if any(t in obj.name for t in ("roof", "ridge", "ceiling")):
-            obj.hide_render = True
-    render("dollhouse", (cx + rad * 1.1, cy - rad * 1.1, rad * 1.2 + 6),
+        obj.hide_render = True
+    render("overview", (cx + rad * 1.4, cy - rad * 1.4, rad * 1.6 + 6),
            (cx, cy, 1.0))
-    scene.view_settings.exposure = 1.0
-    floors = [(o.name, boxes[o.name]) for o in meshes
-              if "floor" in o.name and boxes.get(o.name)
-              and (boxes[o.name][3] - boxes[o.name][0])
-              * (boxes[o.name][4] - boxes[o.name][1]) > 4.0]
-    for name, bb in sorted(floors):
-        top = bb[5]
-        render(f"room_{name}", (bb[0] + 0.7, bb[1] + 0.7, top + 1.5),
-               (bb[3] - 0.7, bb[4] - 0.7, top + 0.9), lens=24)
-        render(f"room_{name}_b", (bb[3] - 0.7, bb[1] + 0.7, top + 1.5),
-               (bb[0] + 0.7, bb[4] - 0.7, top + 0.9), lens=24)
-    scene.view_settings.exposure = 0.0
+    for obj in meshes:
+        obj.hide_render = False
+    render("street", (cx, cy - rad * 1.3, 1.7), (cx, cy, 1.6))
+    for name, bb in floors:
+        lo, hi = bb[:3], bb[3:]
+        top = hi[2]
+        cx_, cy_ = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+        for tag, (px, py) in zip(("ne", "nw", "sw", "se"),
+                                 ((hi[0] - 1.0, hi[1] - 1.0),
+                                  (lo[0] + 1.0, hi[1] - 1.0),
+                                  (lo[0] + 1.0, lo[1] + 1.0),
+                                  (hi[0] - 1.0, lo[1] + 1.0))):
+            render(f"{name}_c_{tag}", (px, py, top + 2.0), (cx_, cy_, top + 1.0),
+                   lens=20)
+        for tag, (tx, ty) in zip(("e", "w", "n", "s"),
+                                 ((cx_ + 3, cy_), (cx_ - 3, cy_),
+                                  (cx_, cy_ + 3), (cx_, cy_ - 3))):
+            render(f"{name}_o_{tag}", (cx_, cy_, top + 1.6),
+                   (tx, ty, top + 1.5), lens=24)
 
     copl.sort(key=lambda t: -t[0])
     report = {

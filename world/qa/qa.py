@@ -21,6 +21,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scene", default="village")
     ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--sheet", action="store_true",
+                    help="also montage renders into sheet.png")
     args = ap.parse_args()
 
     if args.rebuild and args.scene == "village":
@@ -32,8 +34,9 @@ def main():
          "--", "--scene", args.scene])
     if audit.returncode == 2:
         return 2
-    subprocess.run([sys.executable, os.path.join(HERE, "qa_sheet.py"),
-                    "--scene", args.scene], check=True)
+    if args.sheet:
+        subprocess.run([sys.executable, os.path.join(HERE, "qa_sheet.py"),
+                        "--scene", args.scene], check=True)
     return audit.returncode
 
 
