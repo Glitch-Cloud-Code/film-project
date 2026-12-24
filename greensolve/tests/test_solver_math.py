@@ -87,7 +87,7 @@ def test_sequence_solves_rendered_frames():
     dictionary = cv2.aruco.getPredefinedDictionary(
         cv2.aruco.DICT_APRILTAG_36H11)
     tag_images = make_tag_images(dictionary, list(layout.keys()), side_px=160)
-    centers, rotations, _ = camera_path(6)
+    centers, rotations = camera_path(6)
     frames = [render_frame(R, C, intrinsics, layout, tag_images,
                            size=(960, 540), background=GREEN_BGR)
               for R, C in zip(rotations, centers)]
@@ -101,12 +101,11 @@ def test_sequence_solves_rendered_frames():
 
 def camera_path(n):
     """Close arc in front of the wall; all four wall tags stay in frame."""
-    centers, rotations, translations = [], [], []
+    centers, rotations = [], []
     for i in range(n):
         theta = -0.25 + 0.5 * i / max(n - 1, 1)
         C = np.array([600.0 * np.sin(theta), 1200.0, 1800.0 * np.cos(theta)])
-        R, t = camera_pose(C, np.array([0.0, 900.0, 0.0]))
+        R, _ = camera_pose(C, np.array([0.0, 900.0, 0.0]))
         centers.append(C)
         rotations.append(R)
-        translations.append(t)
-    return centers, rotations, translations
+    return centers, rotations
