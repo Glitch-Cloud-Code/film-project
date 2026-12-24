@@ -251,13 +251,13 @@ def build_bar():
     # Main counter.
     S.box("bar_main_panel", (-1.4, -1.35, 3.35), (3.8, 0.6, 0.98),
           "wood_dark")
-    S.box("bar_main_top", (-1.4, -1.35, 3.87), (4.0, 0.78, 0.06),
+    S.box("bar_main_top", (-1.645, -1.35, 3.87), (4.49, 0.78, 0.06),
           "wood_light")
     # Return counter along the left wall. Panel sits on the wall face;
     # the top butts the main top at the L corner without overlapping.
-    S.box("bar_return_panel", (-3.5, -0.244, 3.35), (0.6, 1.6, 0.98),
+    S.box("bar_return_panel", (-3.5, -0.25, 3.35), (0.6, 1.6, 0.98),
           "wood_dark")
-    S.box("bar_return_top", (-3.5, -0.124, 3.87), (0.78, 1.66, 0.06),
+    S.box("bar_return_top", (-3.5, -0.175, 3.87), (0.78, 1.75, 0.06),
           "wood_light")
     # Back bar carcass.
     S.box("backbar_back", (-1.4, -2.76, 3.93), (3.8, 0.07, 2.14),
@@ -720,10 +720,10 @@ def build_ai_props():
     crate("crate_ext", (1.2, -4.2, -0.1), 0.6)
     crate("crate_hall", (2.5, -2.4, FF_Z0 + 0.06), 0.55)
     AI.import_prop("ai_lantern_bar", f"{AI_GLB}\\gen_candle_lantern_detail.glb",
-                   (-0.5, -2.35, 3.90), 0.28, "lantern", glow=True,
+                   (-0.5, -2.72, 3.975), 0.28, "lantern", glow=True,
                    glow_strength=1.0, light_energy=20.0, faces=400)
     AI.import_prop("ai_tankard_a", f"{AI_GLB}\\gen_tankard_detail.glb",
-                   (-2.0, -2.15, 3.90), 0.12, "wood_dark", faces=250)
+                   (-2.0, -1.2, 3.90), 0.12, "wood_dark", faces=250)
     AI.import_prop("ai_tankard_b", f"{AI_GLB}\\gen_tankard_detail.glb",
                    (-3.45, -0.8, 3.90), 0.12, "wood_dark", rotation_z=1.2,
                    faces=250)
