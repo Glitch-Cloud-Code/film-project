@@ -41,7 +41,7 @@ Unit tests (no Blender, no footage):
 
 Scene scenarios (render, solve, write reports):
 
-    python tests/scenario_synthetic_solve.py
+    python greensolve/tests/scenario_synthetic_solve.py
 
 Blender world build:
 
