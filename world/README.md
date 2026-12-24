@@ -44,6 +44,22 @@ Headless with Blender 5.2:
 The script rebuilds the scene from nothing every run, so edits to the
 source are safe to re-run at any time.
 
+## QA
+
+Headless geometry and look check for any scene:
+
+    python qa/qa.py [--scene village] [--rebuild]
+
+`qa/qa_audit.py` runs inside Blender: it builds the scene, checks for
+missing meshes and textures, degenerate and non-manifold geometry,
+floating and sunken props, bounding-box clipping between families and
+coplanar z-fighting, renders six EEVEE cameras, and writes
+`out/qa/report.json` / `report.md`. `qa/qa_sheet.py` montages the
+renders with issue boxes into `out/qa/sheet.png`. Exit code 1 when new
+issues are found. Known-good exceptions live in `qa/ignore.json`,
+keyed by scene and rule; a rule matches object names by prefix.
+It supersedes `tools/audit_scene.py` and `tools/coplanar_scan.py`.
+
 ## The tavern
 
 A two-floor building, 8 m by 6 m, in the British reading: the ground

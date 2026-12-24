@@ -1,0 +1,7 @@
+{
+  "village": {
+    "degenerate": ["ai"],
+    "nonmanifold": ["ai"],
+    "_reason": "imported ai_ props carry dirty mesh data; validate() repairs on load and flat shading hides it. Re-check if any ai_ asset is rebuilt."
+  }
+}

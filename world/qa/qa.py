@@ -1,0 +1,41 @@
+"""QA entry point: audit a scene in Blender, then build the sheet.
+
+    python qa.py [--scene village] [--rebuild]
+
+--rebuild rebuilds the scene from source first (village only).
+Exit code 1 when new issues are found. Sheet lands in
+out/qa/sheet.png; details in report.md / report.json.
+"""
+
+import argparse
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+BLENDER = r"D:\Blender\blender.exe"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scene", default="village")
+    ap.add_argument("--rebuild", action="store_true")
+    args = ap.parse_args()
+
+    if args.rebuild and args.scene == "village":
+        subprocess.run([BLENDER, "--background", "--python",
+                        os.path.join(ROOT, "build_world.py")], check=True)
+
+    audit = subprocess.run(
+        [BLENDER, "--background", "--python", os.path.join(HERE, "qa_audit.py"),
+         "--", "--scene", args.scene])
+    if audit.returncode == 2:
+        return 2
+    subprocess.run([sys.executable, os.path.join(HERE, "qa_sheet.py"),
+                    "--scene", args.scene], check=True)
+    return audit.returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

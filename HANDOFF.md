@@ -5,8 +5,8 @@ Written 2026-12-22, around 00:45 local time. Updated 2026-12-22, around
 12:35 local time (test footage import step added). Updated again 2026-12-22,
 around 14:05 local time (git repo, chained solver, two-floor scenario).
 Updated again 2026-12-22, around 21:10 local time (tavern decor iteration,
-chained-solve continuity guard). Updated again 2026-12-23 (the unload and
-reload cycle adapted from Strata to the Unsloth Studio backend API).
+chained-solve continuity guard). Updated again (visual QA tooling in
+world/qa; the Unsloth Studio model cycle is dropped).
 
 ## Project goal
 
@@ -562,43 +562,20 @@ Still open:
    camera_animation.py needs for MPEG-4 output. Check frames at 30%,
    55% and 80% of the clip show no clipping against the new props.
 
-## Session 2026-12-23: the unload and reload cycle moved to Unsloth Studio
+## Session: visual QA tooling, Unsloth cycle dropped
 
-The assistant now runs on Unsloth Studio (X:\Unsloth), which serves the
-Qwen4-35B GGUF through its own llama-server and owns the model lifecycle.
-The Strata cycle scripts (runtime bridge plus app host API on port 47831)
-no longer apply. world/ai_assets was adapted in place:
-
-- unsloth_engine.ps1 (new): shared helpers. Find-StudioPort reads the
-  backend port from X:\Unsloth\studio\studio-<port>-<pid>.pid (the port
-  auto-increments when busy, so the pid files are the source of truth;
-  8888 is the fallback hint). The helpers call the studio backend API:
-  GET /api/inference/loaded-models, POST /api/inference/unload, POST
-  /api/inference/load (with use_saved_settings, so the reload restores the
-  saved launch settings), GET /api/inference/load-progress. There is one
-  control surface here, the same view the app and the agent read, so the
-  stale-second-layer failure that broke the Strata cycle cannot happen.
-- run_triposg_cycle.ps1: same log contract as before (cycle_log.txt,
-  FATAL lines, unload/load/gen result lines), but the unload and load go
-  through the studio API. The 409 retry keeps: the backend refuses an
-  unload while the turn that launched the cycle is still generating, so
-  the script waits that turn out. All appends pass -Encoding utf8; a bare
-  Out-File -Append on PowerShell 5.1 writes UTF-16 and corrupts the log.
-- wait_for_generation.ps1: the engine-ready wait now reads the studio
-  backend (model listed, no load phase running, twice in a row) instead
-  of the Strata native layer and bridge.
-- engine_cycle_test.ps1: two modes. check is read-only (backend found,
-  credential, model resolved, GPU baseline). cycle does the full
-  unload and reload without generation.
-
-Authentication: the studio backend answers 401 to keyless callers, and
-the keyless setting is off on this install. A full-access key (Studio
-Settings > API) now lives in X:\tools\studio_api_key.txt, machine-local
-and outside the git repo, and the helper reads it from there (or from
-UNSLOTH_STUDIO_API_KEY / UNSLOTH_STUDIO_KEY_FILE). The key never sits
-inside X:\film-project; the .gitignore entry stays only as a safety net.
-An inference-only key cannot load or unload models; the scripts print the
-setup instructions on a 401. Verified: check mode passes end to end and
-resolves the assistant model (unsloth/Qwen4-35B-A3B-GGUF). Not yet run
-live: the unload and reload round trip (cycle mode), and a full cycle
-with TripoSG generation.
+1. The Unsloth Studio model cycle is dropped: the assistant no longer
+   runs on Unsloth Studio, so the cycle scripts in world/ai_assets
+   (polystrata_engine.ps1, run_triposg_cycle.ps1, wait_for_generation.ps1,
+   guard_generation.ps1) are removed. The generated props (gen_*.glb),
+   refs/ and make_sketches.py stay.
+2. world/qa/ is the headless QA pass. qa_audit.py runs inside Blender:
+   it builds the scene, runs geometry checks (missing meshes and
+   textures, degenerate and non-manifold geometry, floating and sunken
+   props, bounding-box clipping between families, coplanar z-fighting),
+   renders six EEVEE cameras and writes report.json/report.md.
+   qa_sheet.py montages the renders with issue boxes into
+   out/qa/sheet.png. Entry point: python world/qa/qa.py [--scene
+   village] [--rebuild]; exit code 1 when new issues are found.
+   Known-good exceptions live in world/qa/ignore.json, keyed by scene
+   and rule.
