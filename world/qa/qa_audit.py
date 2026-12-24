@@ -37,6 +37,10 @@ FLOAT_TOL = 0.05      # metres above ground before "floating"
 SUNK_TOL = -0.15      # metres below ground before "sunken"
 SUPPORT_GAP = 0.06    # support top may sit this far below the bottom
 CLIP_MIN = 0.05       # bbox overlap depth that counts as clipping
+GAP_MAX = 0.06        # face-to-face miss contact that counts as a gap
+CONTACT_TOL = 0.002   # smaller separations count as touching, not gaps
+STRUCT = {"wall", "floor", "plinth", "stair", "shelf", "counter",
+          "bar", "bench", "step"}   # pieces meant to touch
 INFO_RULES = {"clipping"}
 
 # (loc, target, lens) for the render pass. Loc/target are computed from
@@ -146,6 +150,15 @@ def main():
     meshes = [o for o in scene.objects if o.type == "MESH"]
     boxes = {o.name: world_bbox(o) for o in meshes}
     boxes = {k: v for k, v in boxes.items() if v}
+
+    def axis_sep(a, b):
+        return [max(0.0, a[0] - b[3], b[0] - a[3]),
+                max(0.0, a[1] - b[4], b[1] - a[4]),
+                max(0.0, a[2] - b[5], b[2] - a[5])]
+
+    def touching(a, b):
+        nz = [x for x in axis_sep(a, b) if x > 0]
+        return len(nz) == 1 and nz[0] <= CONTACT_TOL
     ignore = load_ignore(scene_name)
     issues = []
     info = []  # contacts that are normal in this style; listed, not failed
@@ -168,9 +181,12 @@ def main():
                 if boxes_overlap(bb, obb) > 0:
                     supported = True
                     break
+                if touching(bb, obb):
+                    supported = True
+                    break
                 if xy_overlap_ratio(bb, obb) > 0.2:
                     top = obb[5]
-                    if FLOAT_TOL - SUPPORT_GAP <= top <= lo + 0.01:
+                    if lo - SUPPORT_GAP <= top <= lo + 0.01:
                         supported = True
                         break
             if not supported:
@@ -222,6 +238,24 @@ def main():
             if min(dx, dy, dz) > CLIP_MIN:
                 add("clipping", (a, b),
                     f"bbox overlap {dx:.3f} x {dy:.3f} x {dz:.3f}")
+
+    # Missed contacts: structural pieces meant to touch but sitting a
+    # small gap apart (face-to-face near miss in one axis).
+    for i, a in enumerate(names):
+        if family(a) not in STRUCT:
+            continue
+        for b in names[i + 1:]:
+            if family(b) not in STRUCT:
+                continue
+            ba, bb2 = boxes[a], boxes[b]
+            sep = [max(0.0, ba[0] - bb2[3], bb2[0] - ba[3]),
+                   max(0.0, ba[1] - bb2[4], bb2[1] - ba[4]),
+                   max(0.0, ba[2] - bb2[5], bb2[2] - ba[5])]
+            if not any(sep):
+                continue  # overlapping: the clipping rule covers that
+            nz = [x for x in axis_sep(ba, bb2) if x > 0]
+            if len(nz) == 1 and CONTACT_TOL < nz[0] <= GAP_MAX:
+                add("gap", (a, b), f"bbox gap {nz[0]:.3f}")
 
     # Coplanar faces (z-fighting candidates).
     copl = []
@@ -370,6 +404,8 @@ def main():
         top = bb[5]
         render(f"room_{name}", (bb[0] + 0.7, bb[1] + 0.7, top + 1.5),
                (bb[3] - 0.7, bb[4] - 0.7, top + 0.9), lens=24)
+        render(f"room_{name}_b", (bb[3] - 0.7, bb[1] + 0.7, top + 1.5),
+               (bb[0] + 0.7, bb[4] - 0.7, top + 0.9), lens=24)
     scene.view_settings.exposure = 0.0
 
     copl.sort(key=lambda t: -t[0])
