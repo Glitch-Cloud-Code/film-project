@@ -23,3 +23,4 @@ greensolve/data/demo/
 greensolve/data/test_footage/run_*/corridorkey_out/
 *.exr
 greensolve.egg-info/
+world/out/qa/
