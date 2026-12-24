@@ -83,10 +83,16 @@ def build_shell():
           "plaster")
     S.box("wall_right_ff", (3.9, 0.0, FF_Z0 + FF_H / 2), (WALL_T, 5.7, FF_H),
           "plaster")
-    # Close the 0.2 m band between the floors at the back wall where the
-    # slab stair gap would otherwise leave the wall open.
-    S.box("wall_back_band", (1.75, 2.9, (GF_H + FF_Z0) / 2),
-          (3.9, WALL_T, FF_Z0 - GF_H), "plaster")
+    # Close the 0.2 m band between the floors all the way round, so the
+    # facade reads continuous instead of a half-width patch at the back.
+    for name, (bx, by, bw, bd) in {
+        "front": (0.0, -2.9, 7.9, WALL_T + 0.04),
+        "back": (0.0, 2.9, 7.9, WALL_T + 0.04),
+        "west": (-3.9, 0.0, WALL_T + 0.04, 5.9),
+        "east": (3.9, 0.0, WALL_T + 0.04, 5.9),
+    }.items():
+        S.box(f"wall_band_{name}", (bx, by, (GF_H + FF_Z0) / 2),
+              (bw, bd, FF_Z0 - GF_H), "plaster")
     # Ground floor: stone slab floor.
     S.box("floor_gf", (0.0, 0.0, -0.05), (8.0, 6.0, 0.1), "stone")
     # Timber posts and beams, the Tudor look.
@@ -94,6 +100,8 @@ def build_shell():
                  (0.0, 2.85), (-3.85, 0.0), (3.85, 0.0)):
         S.box(f"post_{x}_{y}", (x, y, GF_H / 2), (0.16, 0.16, GF_H),
               "wood_dark")
+        S.box(f"post_ff_{x}_{y}", (x, y, FF_Z0 + FF_H / 2),
+              (0.16, 0.16, FF_H), "wood_dark")
     for y in (-2.85, 2.85):
         S.box(f"beam_gf_x{y}", (0.0, y, GF_H - 0.12), (7.7, 0.14, 0.2),
               "wood_dark")
@@ -116,10 +124,13 @@ def build_slab():
     ]
     for name, loc, size in pieces:
         S.box(name, loc, size, "stone")
-        # Wood floor overlay on the first floor. Inset 2 cm so its side
-        # faces stay clear of the wall outer faces (no coplanar flicker).
+        # Wood floor overlay on the first floor. The hole-trim pieces
+        # (d, e, f) run to the stair footprint exactly so the wood meets
+        # the stringers with no gap ring; the outer pieces inset 2 cm so
+        # their side faces stay clear of the wall outer faces.
+        inset = 0.0 if name in ("slab_d", "slab_e", "slab_f") else 0.04
         S.box(f"{name}_wood", (loc[0], loc[1], FF_Z0 + 0.03),
-              (size[0] - 0.04, size[1] - 0.04, 0.06), "wood_mid")
+              (size[0] - inset, size[1] - inset, 0.06), "wood_mid")
 
 
 def build_roof():
@@ -166,11 +177,11 @@ def build_door():
     # opening edge x=0.6. An inward swing buried the leaf corner in the
     # wall stub beside the gap; flat-open keeps the gap clear and the
     # leaf outside the wall face.
-    S.box("door_right", (0.89, -3.03, 1.0), (0.58, 0.07, 2.0), "wood_dark")
+    S.box("door_right", (0.89, -3.10, 1.0), (0.58, 0.07, 2.0), "wood_dark")
     # Handles: left leaf fixed, right leaf on the open panel's free end.
     S.box("door_handle_left", (-0.06, -2.83, 1.05), (0.05, 0.05, 0.16),
           "metal")
-    S.box("door_handle_right", (1.08, -3.08, 1.05), (0.05, 0.05, 0.16),
+    S.box("door_handle_right", (1.08, -3.16, 1.05), (0.05, 0.05, 0.16),
           "metal")
     # Hanging sign outside, the OSRS tavern way. Post base sits on the
     # ground plane at z -0.1; the board top meets the arm bottom.
@@ -306,7 +317,7 @@ def build_hall():
     # Two windows in the front wall, both east of the back bar so the
     # carcass never buries them. Warm light outside.
     for k, x in enumerate((2.0, 3.2)):
-        S.box(f"window_glass_{k}", (x, -2.9, 4.2), (0.9, 0.06, 1.0),
+        S.box(f"window_glass_{k}", (x, -2.92, 4.2), (0.9, 0.05, 0.98),
               "glass")
         S.box(f"window_frame_t_{k}", (x, -3.03, 4.72), (1.02, 0.1, 0.08),
               "wood_dark")
@@ -526,7 +537,7 @@ def build_exterior_decor():
     S.box("plinth_east", (4.05, 0.0, 0.125), (0.2, 6.36, 0.44), "stone_dark")
     # Ground-floor windows with shutters, one each side of the door.
     for k, x in enumerate((-2.2, 2.2)):
-        S.box(f"gf_window_glass_{k}", (x, -2.9, 1.5), (0.9, 0.06, 0.9),
+        S.box(f"gf_window_glass_{k}", (x, -2.92, 1.5), (0.9, 0.05, 0.88),
               "glass")
         S.box(f"gf_window_t_{k}", (x, -3.02, 2.0), (1.02, 0.08, 0.08),
               "wood_dark")
@@ -720,7 +731,7 @@ def build_ai_props():
     crate("crate_ext", (1.2, -4.2, -0.1), 0.6)
     crate("crate_hall", (2.5, -2.4, FF_Z0 + 0.06), 0.55)
     AI.import_prop("ai_lantern_bar", f"{AI_GLB}\\gen_candle_lantern_detail.glb",
-                   (-0.5, -2.72, 3.975), 0.28, "lantern", glow=True,
+                   (-0.5, -1.35, 3.90), 0.28, "lantern", glow=True,
                    glow_strength=1.0, light_energy=20.0, faces=400)
     AI.import_prop("ai_tankard_a", f"{AI_GLB}\\gen_tankard_detail.glb",
                    (-2.0, -1.2, 3.90), 0.12, "wood_dark", faces=250)
