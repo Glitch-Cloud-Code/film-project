@@ -86,7 +86,7 @@ def _shell(prefix, cx, cy, w, d, wall_h, win_offs=()):
     S.box(f"{prefix}_wall_west", (cx - hx + WALL_T / 2.0, cy, wall_h / 2.0),
           (WALL_T, d - 0.15, wall_h), "plaster")
     # Floor: stone slab with a wood overlay inside the walls.
-    S.box(f"{prefix}_floor", (cx, cy, -0.05), (w, d, 0.1), "stone")
+    S.box(f"{prefix}_floor", (cx, cy, -0.05), (w - 0.04, d - 0.04, 0.1), "stone")
     S.box(f"{prefix}_floor_wood", (cx, cy, 0.03),
           (w - 2 * WALL_T, d - 2 * WALL_T, 0.06), "wood_mid")
     # Stone plinth, split around the door gap.
@@ -187,17 +187,14 @@ def _window(prefix, name, x, y, z, light_at=None, shutters=True):
     inside EEVEE's shadow budget. Set shutters=False where the wall
     segment is too narrow for them.
     """
-    S.box(f"{prefix}_window_{name}_glass", (x, y, z), (0.8, 0.08, 0.8),
-          "glass")
-    for part, dz in (("t", 0.45), ("b", -0.45)):
-        S.box(f"{prefix}_window_{name}_{part}", (x, y - 0.11, z + dz),
-              (0.95, 0.1, 0.08), "wood_dark")
-    for part, dx in (("s_w", -0.44), ("s_e", 0.44)):
-        S.box(f"{prefix}_window_{name}_{part}", (x + dx, y - 0.11, z),
-              (0.08, 0.1, 0.98), "wood_dark")
+    frame_half = S.window(f"{prefix}_window_{name}", x, y, z, 0.8, 0.8,
+                          glass_t=0.08)
     if shutters:
-        for part, dx in (("sh_w", -0.62), ("sh_e", 0.62)):
-            S.box(f"{prefix}_window_{name}_{part}", (x + dx, y - 0.14, z),
+        # Shutters sit clear of the frame so their faces never coincide.
+        sh_x = frame_half + 0.04 + 0.14
+        for part, sign in (("sh_w", -1.0), ("sh_e", 1.0)):
+            S.box(f"{prefix}_window_{name}_{part}",
+                  (x + sign * sh_x, y - 0.14, z),
                   (0.28, 0.06, 0.85), "wood_dark")
     if light_at is not None:
         light_data = bpy.data.lights.new(f"{prefix}_window_light_{name}",
@@ -341,13 +338,13 @@ def build_cottage_b():
     S.stool("cb_stool_a", (B_CX + 1.2, B_CY - 0.85, 0.06))
     S.stool("cb_stool_b", (B_CX + 0.2, B_CY + 0.15, 0.06))
     # Wall shelf with one generated pot.
-    S.box("cb_shelf", (B_CX + 0.4, B_CY + B_D / 2.0 - 0.25, 1.35),
+    S.box("cb_shelf", (B_CX + 0.4, B_CY + B_D / 2.0 - 0.34, 1.35),
           (1.5, 0.28, 0.05), "wood_mid")
     AI.import_prop("ai_pot_shelf", f"{AI_GLB}\\gen_pot.glb",
-                   (B_CX + 0.4, B_CY + B_D / 2.0 - 0.25, 1.375), 0.3,
+                   (B_CX + 0.4, B_CY + B_D / 2.0 - 0.34, 1.375), 0.3,
                    "metal", faces=250)
     AI.import_prop("ai_candle_shelf", f"{AI_GLB}\\gen_candle_lantern_detail.glb",
-                   (B_CX + 0.9, B_CY + B_D / 2.0 - 0.25, 1.375), 0.22,
+                   (B_CX + 0.9, B_CY + B_D / 2.0 - 0.34, 1.375), 0.22,
                    "lantern", glow=True, glow_strength=1.0, light_energy=12.0,
                    faces=300)
     AI.import_prop("ai_tankard_table", f"{AI_GLB}\\gen_tankard_detail.glb",

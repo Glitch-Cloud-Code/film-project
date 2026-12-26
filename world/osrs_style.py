@@ -420,3 +420,27 @@ def lantern(name, location, energy=25.0):
     light.location = (x, y, z)
     bpy.context.collection.objects.link(light)
     return f"{name}_body"
+
+
+def window(prefix, cx, cy, cz, glass_w, glass_h, *, frame_t=0.08,
+           frame_d=0.10, glass_t=0.05, out=0.11):
+    """Glass pane plus a four-bar frame standing on the outside wall face.
+
+    cx, cy, cz is the wall centreline; the frame sits on the -y side. The
+    head and sill span the full frame width and the stiles span the gap
+    between them, so no two bars share a face and no corner z-fights.
+    Returns the frame outer half-width, for callers that must keep clear
+    of the opening.
+    """
+    y_f = cy - out
+    box(f"{prefix}_glass", (cx, cy, cz), (glass_w, glass_t, glass_h), "glass")
+    half_w = glass_w / 2.0 + frame_t
+    for part, dz in (("t", (glass_h + frame_t) / 2.0),
+                     ("b", -(glass_h + frame_t) / 2.0)):
+        box(f"{prefix}_frame_{part}", (cx, y_f, cz + dz),
+            (2.0 * half_w, frame_d, frame_t), "wood_dark")
+    for part, dx in (("w", -(glass_w + frame_t) / 2.0),
+                     ("e", (glass_w + frame_t) / 2.0)):
+        box(f"{prefix}_frame_s{part}", (cx + dx, y_f, cz),
+            (frame_t, frame_d, glass_h), "wood_dark")
+    return half_w

@@ -43,6 +43,32 @@ FF_TOP = FF_Z0 + FF_H
 RIDGE_Z = 6.8
 EAVE_Z = 5.05
 EAVE_Y = 3.4
+# First floor front windows. Glass is HALL_GLASS_W x HALL_GLASS_H and the
+# frame stands FRAME_T outside the glass on every side, so a stud must keep
+# clear of an opening (glass + 2 * FRAME_T) square. HALL_MARGIN is the clear
+# gap from every stud edge to every window frame edge, which is what makes
+# the stud/window rhythm read evenly across the facade.
+# Rhythm west to east: stud, window, stud, window, stud.
+HALL_GLASS_W, HALL_GLASS_H = 0.9, 0.98
+HALL_WIN_Z = 4.2
+STUD_W = 0.18         # front stud width, x
+FRAME_T = 0.08        # window frame bar thickness
+HALL_MARGIN = 0.17    # clear gap, stud edge to window frame edge
+HALL_FRAME_HW = HALL_GLASS_W / 2.0 + FRAME_T
+
+# The back bar carcass ends at x = 0.505, so the run starts just clear of it.
+HALL_STUD_X, HALL_WIN_X = [], []
+_cursor = 0.51
+for _kind in ("stud", "win", "stud", "win", "stud"):
+    _half = (STUD_W if _kind == "stud" else 2.0 * HALL_FRAME_HW) / 2.0
+    (HALL_STUD_X if _kind == "stud" else HALL_WIN_X).append(_cursor + _half)
+    _cursor += 2.0 * _half + HALL_MARGIN
+HALL_WIN = tuple((x, HALL_WIN_Z) for x in HALL_WIN_X)
+
+
+def _hall_frame_half():
+    return (HALL_GLASS_W / 2.0 + FRAME_T,
+            HALL_GLASS_H / 2.0 + FRAME_T)
 
 
 def aim(obj, target):
@@ -57,31 +83,32 @@ def aim(obj, target):
 def build_shell():
     """Walls for both floors, with the ground-floor door gap."""
     # Ground floor front wall with a door gap x -0.6..0.6, z 0..2.0.
-    wfl = S.box("wall_front_gf_left", (-2.225, -2.9, GF_H / 2),
-                (3.25, WALL_T, GF_H), "plaster")
-    wfr = S.box("wall_front_gf_right", (2.225, -2.9, GF_H / 2),
-                (3.25, WALL_T, GF_H), "plaster")
-    S.cut(wfl, (-2.2, -2.9, 1.5), (0.9, WALL_T + 0.4, 0.9))
-    S.cut(wfr, (2.2, -2.9, 1.5), (0.9, WALL_T + 0.4, 0.9))
+    wfl = S.box("wall_front_gf_left", (-2.225, -2.9, GF_H / 2 - 0.05),
+                (3.25, WALL_T, GF_H + 0.1), "plaster")
+    wfr = S.box("wall_front_gf_right", (2.225, -2.9, GF_H / 2 - 0.05),
+                (3.25, WALL_T, GF_H + 0.1), "plaster")
+    S.cut(wfl, (-2.2, -2.9, 1.5), (0.94, WALL_T + 0.4, 0.9))
+    S.cut(wfr, (2.2, -2.9, 1.5), (0.94, WALL_T + 0.4, 0.9))
     S.box("wall_front_gf_lintel", (0.0, -2.9, 2.3), (1.2, WALL_T, 0.6),
           "plaster")
     # Ground floor back, left, right walls.
-    S.box("wall_back_gf", (0.0, 2.9, GF_H / 2), (7.7, WALL_T, GF_H),
+    S.box("wall_back_gf", (0.0, 2.9, GF_H / 2 - 0.05), (7.7, WALL_T, GF_H + 0.1),
           "plaster")
-    S.box("wall_left_gf", (-3.9, 0.0, GF_H / 2), (WALL_T, 5.7, GF_H),
+    S.box("wall_left_gf", (-3.9, 0.0, GF_H / 2 - 0.05), (WALL_T, 5.7, GF_H + 0.1),
           "plaster")
-    S.box("wall_right_gf", (3.9, 0.0, GF_H / 2), (WALL_T, 5.7, GF_H),
+    S.box("wall_right_gf", (3.9, 0.0, GF_H / 2 - 0.05), (WALL_T, 5.7, GF_H + 0.1),
           "plaster")
     # First floor walls, full.
     wff = S.box("wall_front_ff", (0.0, -2.9, FF_Z0 + FF_H / 2),
                 (7.7, WALL_T, FF_H), "plaster")
-    S.cut(wff, (2.0, -2.9, 4.2), (0.9, WALL_T + 0.4, 1.0))
-    S.cut(wff, (3.2, -2.9, 4.2), (0.9, WALL_T + 0.4, 1.0))
-    S.box("wall_back_ff", (0.0, 2.9, FF_Z0 + FF_H / 2), (7.7, WALL_T, FF_H),
+    for _wx, _wz in HALL_WIN:
+        S.cut(wff, (_wx, -2.9, _wz),
+              (HALL_GLASS_W, WALL_T + 0.4, HALL_GLASS_H + 0.02))
+    S.box("wall_back_ff", (0.0, 2.9, FF_Z0 + FF_H / 2 - 0.05), (7.7, WALL_T, FF_H + 0.1),
           "plaster")
-    S.box("wall_left_ff", (-3.9, 0.0, FF_Z0 + FF_H / 2), (WALL_T, 5.7, FF_H),
+    S.box("wall_left_ff", (-3.9, 0.0, FF_Z0 + FF_H / 2 - 0.05), (WALL_T, 5.7, FF_H + 0.1),
           "plaster")
-    S.box("wall_right_ff", (3.9, 0.0, FF_Z0 + FF_H / 2), (WALL_T, 5.7, FF_H),
+    S.box("wall_right_ff", (3.9, 0.0, FF_Z0 + FF_H / 2 - 0.05), (WALL_T, 5.7, FF_H + 0.1),
           "plaster")
     # Close the 0.2 m band between the floors all the way round, so the
     # facade reads continuous instead of a half-width patch at the back.
@@ -94,7 +121,7 @@ def build_shell():
         S.box(f"wall_band_{name}", (bx, by, (GF_H + FF_Z0) / 2),
               (bw, bd, FF_Z0 - GF_H), "plaster")
     # Ground floor: stone slab floor.
-    S.box("floor_gf", (0.0, 0.0, -0.05), (8.0, 6.0, 0.1), "stone")
+    S.box("floor_gf", (0.0, 0.0, -0.05), (7.96, 5.96, 0.1), "stone")
     # Timber posts and beams, the Tudor look.
     for x, y in ((-3.85, -2.85), (3.85, -2.85), (-3.85, 2.85), (3.85, 2.85),
                  (0.0, 2.85), (-3.85, 0.0), (3.85, 0.0)):
@@ -111,26 +138,23 @@ def build_shell():
 
 
 def build_slab():
-    """Floor slab with a stair hole over the back-right stair run."""
-    pieces = [
-        ("slab_a", (0.0, -0.6, (SLAB_Z0 + SLAB_Z1) / 2), (8.0, 4.8, 0.2)),
-        ("slab_b", (-2.1, 2.4, (SLAB_Z0 + SLAB_Z1) / 2), (3.8, 1.2, 0.2)),
-        ("slab_c", (3.85, 2.4, (SLAB_Z0 + SLAB_Z1) / 2), (0.3, 1.2, 0.2)),
-        # Trim the stair hole to the stair footprint: front and side
-        # strips so no open gap remains around the steps.
-        ("slab_d", (1.75, 1.85, (SLAB_Z0 + SLAB_Z1) / 2), (3.9, 0.1, 0.2)),
-        ("slab_e", (-0.1, 2.35, (SLAB_Z0 + SLAB_Z1) / 2), (0.2, 0.9, 0.2)),
-        ("slab_f", (3.55, 2.35, (SLAB_Z0 + SLAB_Z1) / 2), (0.3, 0.9, 0.2)),
-    ]
-    for name, loc, size in pieces:
-        S.box(name, loc, size, "stone")
-        # Wood floor overlay on the first floor. The hole-trim pieces
-        # (d, e, f) run to the stair footprint exactly so the wood meets
-        # the stringers with no gap ring; the outer pieces inset 2 cm so
-        # their side faces stay clear of the wall outer faces.
-        inset = 0.0 if name in ("slab_d", "slab_e", "slab_f") else 0.04
-        S.box(f"{name}_wood", (loc[0], loc[1], FF_Z0 + 0.03),
-              (size[0] - inset, size[1] - inset, 0.06), "wood_mid")
+    """First-floor slab: one stone slab and one wood overlay, cut.
+
+    The slab used to be tiled from six boxes. The tiles met edge to edge but
+    the wood overlay inset the outer tiles 2 cm, leaving open seams that read
+    as gaps in the floor. Cutting one continuous slab and one continuous
+    overlay gives a flat surface and a clean stairwell edge.
+    """
+    zc = (SLAB_Z0 + SLAB_Z1) / 2
+    # Stairwell opening. x -0.15..3.45 clears the whole run and the top step,
+    # which stands 0.06 above the floor; y 1.85..2.85 clears the tread depth
+    # and runs into the back wall.
+    hc, hs = (1.65, 2.35), (3.6, 1.0)
+    slab = S.box("slab", (0.0, 0.0, zc), (7.96, 5.96, SLAB_Z1 - SLAB_Z0), "stone")
+    S.cut(slab, (hc[0], hc[1], zc), (hs[0], hs[1], SLAB_Z1 - SLAB_Z0 + 0.02))
+    wood = S.box("slab_wood", (0.0, 0.0, FF_Z0 + 0.03), (7.96, 5.96, 0.06),
+                "wood_mid")
+    S.cut(wood, (hc[0], hc[1], FF_Z0 + 0.03), (hs[0], hs[1], 0.2))
 
 
 def build_roof():
@@ -177,11 +201,11 @@ def build_door():
     # opening edge x=0.6. An inward swing buried the leaf corner in the
     # wall stub beside the gap; flat-open keeps the gap clear and the
     # leaf outside the wall face.
-    S.box("door_right", (0.89, -3.10, 1.0), (0.58, 0.07, 2.0), "wood_dark")
+    S.box("door_right", (0.89, -3.20, 1.0), (0.58, 0.07, 2.0), "wood_dark")
     # Handles: left leaf fixed, right leaf on the open panel's free end.
     S.box("door_handle_left", (-0.06, -2.83, 1.05), (0.05, 0.05, 0.16),
           "metal")
-    S.box("door_handle_right", (1.08, -3.16, 1.05), (0.05, 0.05, 0.16),
+    S.box("door_handle_right", (1.08, -3.26, 1.05), (0.05, 0.05, 0.16),
           "metal")
     # Hanging sign outside, the OSRS tavern way. Post base sits on the
     # ground plane at z -0.1; the board top meets the arm bottom.
@@ -278,12 +302,12 @@ def build_bar():
     S.box("backbar_side_e", (0.47, -2.765, 3.93), (0.07, 0.23, 2.14),
           "wood_dark")
     for shelf, z in enumerate((3.35, 3.95, 4.55)):
-        S.box(f"backbar_shelf_{shelf}", (-1.4, -2.72, z), (3.66, 0.3, 0.05),
+        S.box(f"backbar_shelf_{shelf}", (-1.4, -2.65, z), (3.66, 0.3, 0.05),
               "wood_mid")
         for k in range(10):
             x = -3.05 + k * 0.36
             tint = S.BOTTLE_TINTS[(shelf + k) % len(S.BOTTLE_TINTS)]
-            S.bottle(f"bottle_{shelf}_{k}", (x, -2.72, z + 0.025), tint)
+            S.bottle(f"bottle_{shelf}_{k}", (x, -2.65, z + 0.025), tint)
     # Three brass taps on the main counter.
     for k, x in enumerate((-2.3, -1.7, -1.1)):
         S.cylinder(f"tap_{k}", (x, -1.55, 3.98), 0.03, 0.16, "brass",
@@ -316,17 +340,8 @@ def build_hall():
     S.lantern("ff_lantern_b", (-1.0, 1.5, 4.55))
     # Two windows in the front wall, both east of the back bar so the
     # carcass never buries them. Warm light outside.
-    for k, x in enumerate((2.0, 3.2)):
-        S.box(f"window_glass_{k}", (x, -2.92, 4.2), (0.9, 0.05, 0.98),
-              "glass")
-        S.box(f"window_frame_t_{k}", (x, -3.03, 4.72), (1.02, 0.1, 0.08),
-              "wood_dark")
-        S.box(f"window_frame_b_{k}", (x, -3.03, 3.68), (1.02, 0.1, 0.08),
-              "wood_dark")
-        for dx in (-0.47, 0.47):
-            S.box(f"window_frame_s{k}_{dx}", (x + dx, -3.03, 4.2),
-                  (0.08, 0.1, 1.12), "wood_dark")
-        # Daylight fill just inside the window, aimed into the room.
+    for k, (x, z) in enumerate(HALL_WIN):
+        S.window(f"window_{k}", x, -2.92, z, HALL_GLASS_W, HALL_GLASS_H)
         light_data = bpy.data.lights.new(f"window_light_{k}", "AREA")
         light_data.energy = 90.0
         light_data.size = 0.8
@@ -350,10 +365,24 @@ def build_exterior_timber():
 
     Vertical studs and two horizontal bands on the front, east and west
     walls. The ground floor keeps its plaster and door.
+
+    Front studs that would cross a window opening are split into a lower
+    and an upper run, so the timber reads as framing around the glass
+    rather than a bar through it.
     """
-    for k, x in enumerate((-3.5, -2.5, -1.5, 1.5, 2.5, 3.5)):
-        S.box(f"timber_front_v{k}", (x, -3.03, FF_Z0 + FF_H / 2),
-              (0.18, 0.07, FF_H), "wood_dark")
+    for k, x in enumerate(HALL_STUD_X):
+        runs = [(FF_Z0, FF_TOP)]
+        hw, hh = _hall_frame_half()
+        hit = [w for w in HALL_WIN if abs(x - w[0]) < hw + STUD_W / 2]
+        if hit:
+            lo = min(w[1] - hh for w in hit)
+            hi = max(w[1] + hh for w in hit)
+            runs = [(FF_Z0, lo), (hi, FF_TOP)]
+        for part, (z0, z1) in enumerate(runs):
+            if z1 - z0 < 0.05:
+                continue
+            S.box(f"timber_front_v{k}_{part}", (x, -3.03, (z0 + z1) / 2),
+                  (STUD_W, 0.07, z1 - z0), "wood_dark")
     for k, z in enumerate((FF_Z0 + 0.1, FF_TOP - 0.1)):
         S.box(f"timber_front_h{k}", (0.0, -3.03, z), (7.7, 0.10, 0.18),
               "wood_dark")
@@ -528,25 +557,17 @@ def build_exterior_decor():
     """
     # Stone plinth, protruding past the walls. The front run leaves the
     # door gap clear so the plinth does not fill the doorway.
-    S.box("plinth_front_w", (-2.325, -3.05, 0.125), (3.45, 0.2, 0.45),
+    S.box("plinth_front_w", (-2.395, -3.05, 0.125), (3.31, 0.2, 0.45),
           "stone_dark")
-    S.box("plinth_front_e", (2.325, -3.05, 0.125), (3.45, 0.2, 0.45),
+    S.box("plinth_front_e", (2.395, -3.05, 0.125), (3.31, 0.2, 0.45),
           "stone_dark")
     S.box("plinth_back", (0.0, 3.05, 0.125), (8.1, 0.2, 0.45), "stone_dark")
     S.box("plinth_west", (-4.05, 0.0, 0.125), (0.2, 6.36, 0.44), "stone_dark")
     S.box("plinth_east", (4.05, 0.0, 0.125), (0.2, 6.36, 0.44), "stone_dark")
     # Ground-floor windows with shutters, one each side of the door.
     for k, x in enumerate((-2.2, 2.2)):
-        S.box(f"gf_window_glass_{k}", (x, -2.92, 1.5), (0.9, 0.05, 0.88),
-              "glass")
-        S.box(f"gf_window_t_{k}", (x, -3.02, 2.0), (1.02, 0.08, 0.08),
-              "wood_dark")
-        S.box(f"gf_window_b_{k}", (x, -3.02, 0.98), (1.02, 0.08, 0.08),
-              "wood_dark")
-        for dx in (-0.47, 0.47):
-            S.box(f"gf_window_s{k}_{dx}", (x + dx, -3.02, 1.5),
-                  (0.08, 0.08, 1.1), "wood_dark")
-        for side, sx in (("w", -0.7), ("e", 0.7)):
+        S.window(f"gf_window_{k}", x, -2.92, 1.5, 0.9, 0.88)
+        for side, sx in (("w", -0.75), ("e", 0.75)):
             S.box(f"gf_shutter_{k}{side}", (x + sx, -3.05, 1.5),
                   (0.3, 0.06, 0.95), "wood_dark")
         # Warm light inside each window, aimed into the room.
@@ -560,11 +581,11 @@ def build_exterior_decor():
         aim(light, (x * 0.3, 0.5, 0.8))
     # Door trim: jambs and header on the wall face.
     for dx in (-0.68, 0.68):
-        S.box(f"door_jamb_{dx}", (dx, -3.02, 1.05), (0.12, 0.1, 2.1),
+        S.box(f"door_jamb_{dx}", (dx, -3.05, 1.05), (0.12, 0.1, 2.1),
               "wood_dark")
-    S.box("door_header", (0.0, -3.02, 2.16), (1.48, 0.1, 0.12), "wood_dark")
+    S.box("door_header", (0.0, -3.05, 2.16), (1.48, 0.1, 0.12), "wood_dark")
     # Flower boxes under the hall windows, set clear of the timber studs.
-    for k, x in enumerate((2.0, 3.2)):
+    for k, x in enumerate(HALL_WIN_X):
         S.box(f"flower_box_{k}", (x, -3.18, 3.5), (1.0, 0.22, 0.22),
               "wood_dark")
         for j, jx in enumerate((-0.3, 0.0, 0.3)):
@@ -724,7 +745,7 @@ def build_ai_props():
                    (-2.9, -2.2, 0.0), 0.7, "wood_mid", rotation_z=0.4,
                    faces=600)
     AI.import_prop("ai_barrel_ext", f"{AI_GLB}\\gen_barrel_detail.glb",
-                   (5.6, -2.7, -0.1), 0.8, "wood_dark", rotation_z=0.7,
+                   (6.9, -2.7, -0.1), 0.8, "wood_dark", rotation_z=0.7,
                    faces=600)
     # The generated crate decimates into loose slat shards; plain crates
     # read better at this scale.

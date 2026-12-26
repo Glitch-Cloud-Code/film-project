@@ -14,7 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-BLENDER = r"D:\Blender\blender.exe"
+BLENDER = os.environ.get("BLENDER_EXE", r"D:\Blender\blender.exe")
 
 
 def main():
