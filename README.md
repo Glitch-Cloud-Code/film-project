@@ -15,13 +15,16 @@ Post-production (keying, compositing) is the user's job with CorridorKey
 - `greensolve/scripts/` — one task per script: encode, validate,
   import, solve, key, export, print, build layout, Blender import.
 - `greensolve/blender_addon/filmkit/` — Blender panel for the keying step.
-- `greensolve/data/` — numbered run folders. `runs.json` records which
-  run is current; scripts read it instead of guessing folder names.
-- `world/` — Blender-built game world (scene scripts, style kit, tools).
+- `greensolve/data/` — numbered run folders. `greensolve/paths.py`
+  resolves the current run: the highest-numbered folder wins.
+- `world/` — Blender-built game world. Scene work happens through the
+  BlenderMCP bridge against the live session; the `build_*.py` scripts
+  are legacy records of how scenes were first assembled.
 - `greensolve/tests/` — fast pytest unit tests plus slow scenario demos.
+- `AGENTS.md`, `DOCS.md` — agent rules; documentation upkeep rules.
 - `BACKLOG.md` — known gaps and next steps.
-- `HANDOFF.md`, `PLAN.md`, `RESEARCH.md` — session state and planning
-  notes, not user documentation.
+- `HANDOFF.md` — current state, kept current. `PLAN.md` and
+  `RESEARCH.md` are historical notes, not maintained.
 
 ## Setup
 
@@ -43,8 +46,8 @@ Scene scenarios (render, solve, write reports):
 
     python greensolve/tests/scenario_synthetic_solve.py
 
-Blender world build:
-
-    D:\Blender\blender.exe --background --python world/build_world.py
+Blender world work happens through the BlenderMCP bridge (addon, socket
+port 9876) against the live session — see AGENTS.md. The world build
+scripts are legacy and are not run to change scenes.
 
 See `greensolve/README.md` for solver details.

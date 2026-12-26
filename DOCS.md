@@ -1,0 +1,42 @@
+# Documentation rules
+
+Docs must match reality. A stale doc costs every fresh agent time and
+trust. These rules are mandatory for every session and every commit.
+
+## File map
+
+| File | Role | Update when |
+| --- | --- | --- |
+| README.md | Entry point: what the project is, layout, how to run | layout or commands change |
+| HANDOFF.md | Living current state: rules, decisions, environment, state, open items | any state change; keep compressed |
+| AGENTS.md | Rules agents must follow | rules change |
+| DOCS.md | These rules; the doc file map | rarely |
+| BACKLOG.md | Gap record: done items kept as record, open items listed | items complete or open |
+| world/README.md | World scene state, QA tooling, style kit | world scene or tooling changes |
+| world/VILLAGE_PLAN.md | Village layout plan and zone table | layout decisions change |
+| greensolve/README.md | Solver details | solver changes |
+| greensolve/MARKERS.md | Marker printing and placement | marker conventions change |
+| greensolve/data/README.md | Run folder layout | run layout changes |
+| PLAN.md, RESEARCH.md | Historical session notes | never; history only |
+
+## Rules
+
+1. Change state, change docs, same commit. If your change invalidates a
+   documented fact, fix that fact before you commit.
+2. HANDOFF.md carries current state only. When a detail stops being
+   current, remove it; git history keeps it. Never append session logs.
+3. Everything a doc says must be true now: paths exist, commands run,
+   file names match. Check before writing, not after.
+4. New docs get a row in the file map above and a link in README.md.
+5. Scene work is MCP-only (AGENTS.md). Docs must never instruct a
+   headless .blend edit.
+6. Commit docs with the changes they describe. Same-commit is the
+   default; a doc-only commit is acceptable when docs catch up after
+   the fact.
+
+## Check before committing
+
+- HANDOFF.md current state reflects this session.
+- No broken paths or commands in the docs you touched.
+- New docs are in the file map and linked from README.md.
+- Regenerable or large outputs are in .gitignore, not committed.
