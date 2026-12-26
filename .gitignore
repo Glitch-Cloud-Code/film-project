@@ -14,13 +14,16 @@ greensolve/data/sample_footage/annotated/
 greensolve/data/test_footage/run_*/frames/
 # - generated synthetic frames (any numbered run); sample frames stay tracked
 greensolve/data/synthetic/run_*/frames/
-# - world marker test renders (regenerable with world/marker_test_render.py)
-world/markertest/frames/
-# - world flythrough test renders (regenerable with world/flythrough_solve_render.py)
-world/flythroughtest/frames/
 # - generated demo artifacts, incl. CorridorKey intermediates (regenerable)
 greensolve/data/demo/
 greensolve/data/test_footage/run_*/corridorkey_out/
 *.exr
 greensolve.egg-info/
 world/out/qa/
+# - pytest cache
+.pytest_cache/
+# - AI texture intermediates (regenerable from the generation pipeline)
+world/ai_assets/textured/
+world/ai_assets/textures/
+# - manual blend snapshots (git history is the backup)
+world/village/*_backup.blend
