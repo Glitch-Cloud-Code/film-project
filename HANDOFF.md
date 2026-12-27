@@ -125,10 +125,11 @@ solver. Post is the user's job.
   beside it). It splits a prop into numbered patches along its creases; a
   spec in crease_specs/ assigns patches to parts. Painted into
   textured/: barrel, bed, bookcase, chair, crate, oil_lantern,
-  candle_lantern, candle_lantern_lit, pot, sack, tankard, veg_potato.
+  candle_lantern, candle_lantern_lit, pot, sack, tankard, veg_potato,
+  fruit_apple.
   Specs exist for all of them except bookcase, chair, pot and tankard
   (painted before the spec workflow; re-run look if they need
-  retuning). The other 40 props (all fruit, cloth and tool, most veg,
+  retuning). The other 39 props (9 fruit, all cloth and tool, most veg,
   bullseye_lantern) still carry their generated textures. What to paint
   and make next, with status: world/ai_assets/ASSET_PLAN.md.
 - GLB export must pass use_active_scene=True. Without it every open scene
