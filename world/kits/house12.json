@@ -1,0 +1,227 @@
+{
+ "note": "Grey stone cottage with a thatch roof, gables front and back, and a stone chimney on the left over the hearth. One furnished room: table and chairs mid-room, bookcase and window back, storage corner right (barrel, sack), pot and crate by the hearth.",
+ "kind": "building",
+ "parts": [
+  {
+   "part": "room",
+   "id": "hall",
+   "size": [
+    4.8,
+    3.6
+   ],
+   "height": 2.4,
+   "wall": "stone",
+   "base": "stone",
+   "base_height": 0.4
+  },
+  {
+   "part": "gable_roof",
+   "id": "roof",
+   "on": "hall",
+   "ridge": "y",
+   "pitch": 45,
+   "overhang": 0.4,
+   "material": "thatch"
+  },
+  {
+   "part": "door",
+   "id": "door",
+   "on": "hall.front",
+   "at": "30%",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "part": "window",
+   "id": "front_window",
+   "on": "hall.front",
+   "at": "65%",
+   "sill": 1.0,
+   "size": [
+    0.9,
+    0.9
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "window",
+   "id": "left_window",
+   "on": "hall.left",
+   "at": "70%",
+   "sill": 1.0,
+   "size": [
+    0.8,
+    0.9
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "window",
+   "id": "right_window",
+   "on": "hall.right",
+   "at": "50%",
+   "sill": 1.0,
+   "size": [
+    0.8,
+    0.9
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "window",
+   "id": "back_window",
+   "on": "hall.back",
+   "at": [
+    "30%"
+   ],
+   "sill": 1.0,
+   "size": [
+    0.8,
+    0.9
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "chimney",
+   "id": "chimney",
+   "on": "hall.left",
+   "at": "35%",
+   "size": [
+    0.8,
+    0.65
+   ],
+   "above": 0.8,
+   "material": "stone_light"
+  },
+  {
+   "part": "fireplace",
+   "id": "fireplace",
+   "against": "hall.left",
+   "at": "35%"
+  },
+  {
+   "part": "rug",
+   "id": "hall_rug",
+   "on": "hall.floor",
+   "at": [
+    0.3,
+    -0.2
+   ],
+   "size": [
+    1.7,
+    1.2
+   ]
+  },
+  {
+   "part": "table",
+   "id": "table",
+   "on": "hall.floor",
+   "at": [
+    0.3,
+    -0.2
+   ],
+   "size": [
+    1.3,
+    0.75
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "chair_a",
+   "model": "chair",
+   "on": "hall.floor",
+   "at": [
+    0.3,
+    0.55
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "chair_b",
+   "model": "chair",
+   "on": "hall.floor",
+   "at": [
+    1.25,
+    -0.2
+   ],
+   "rot": 270
+  },
+  {
+   "part": "candle",
+   "id": "table_candle",
+   "on": "table.top"
+  },
+  {
+   "part": "prop",
+   "id": "tankard",
+   "model": "tankard",
+   "on": "table.top",
+   "at": [
+    0.35,
+    0.1
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "bookcase",
+   "model": "bookcase",
+   "on": "hall.floor",
+   "at": [
+    -0.86,
+    1.3
+   ],
+   "touch": true
+  },
+  {
+   "part": "prop",
+   "id": "barrel",
+   "model": "barrel",
+   "on": "hall.floor",
+   "at": [
+    1.7,
+    1.1
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "sack",
+   "model": "sack",
+   "on": "hall.floor",
+   "at": [
+    1.75,
+    -1.15
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "pot",
+   "model": "pot",
+   "on": "hall.floor",
+   "at": [
+    -1.2,
+    0.6
+   ]
+  },
+  {
+   "part": "stool",
+   "id": "stool",
+   "on": "hall.floor",
+   "at": [
+    -0.8,
+    0.55
+   ]
+  },
+  {
+   "part": "lantern",
+   "id": "hall_lantern",
+   "on": "hall.ceiling",
+   "at": [
+    0.2,
+    0.0
+   ],
+   "drop": 0.2
+  }
+ ]
+}
