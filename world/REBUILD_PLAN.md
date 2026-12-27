@@ -180,9 +180,11 @@ tavern ROOF (`character.py` no longer picks a roof).
       joined to `south_wood`, with a path from the coop2 or granary3 path —
       2026-12-27: pine band at density 10 touching south_wood's south edge;
       `deep_wood_path` runs from granary3_path's south end into it
-- [ ] a dungeon entrance in the clearing of `west_wood`: `kits/dungeon_gate.json`,
+- [x] a dungeon entrance in the clearing of `west_wood`: `kits/dungeon_gate.json`,
       a mossy stone arch with a dark doorway, steps, two torches or lanterns
-      and broken walls beside it. Draft first
+      and broken walls beside it. Draft first — 2026-12-27: drafted, then built
+      at -61 20 facing south; the notch was widened to hold it and
+      `west_wood_path` re-routed to its steps
 - [ ] animals (`CHARACTERS.md`): three boars in `deep_wood`, a pack of three
       wolves in `west_wood`, on slow `--loop` walks that stay in the woods
 

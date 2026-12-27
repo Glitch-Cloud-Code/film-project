@@ -1,0 +1,16 @@
+{
+ "note": "Dungeon entrance: mossy stone arch over a dark mouth, steps, two torches and broken walls beside it.",
+ "kind": "building",
+ "parts": [
+  {"part": "room", "id": "mouth", "size": [5.5, 4], "height": 3.0, "wall": "stone", "base": "stone", "floor": "stone"},
+  {"part": "gable_roof", "id": "mouth_roof", "on": "mouth", "pitch": 50, "material": "stone"},
+  {"part": "archway", "id": "gate_arch", "on": "mouth.front", "size": [2.4, 2.6], "shape": "arch", "frame": "stone:#6d7c4e"},
+  {"part": "stairs", "id": "gate_steps", "at": [0, -3.0], "z": 0, "width": 2.2, "height": 0.45, "tread": 0.3, "material": "stone"},
+  {"part": "bar", "id": "torch_left_pole", "from": [-1.7, -2.0, 1.5], "to": [-1.7, -2.45, 2.2], "size": [0.06, 0.06], "material": "wood_dark"},
+  {"part": "outline", "id": "torch_left_flame", "at": [-1.7, -2.5, 2.3], "points": [[-0.12, 0], [0.12, 0], [0.07, 0.25], [0, 0.4], [-0.07, 0.25]], "thick": 0.06, "material": "fire"},
+  {"part": "bar", "id": "torch_right_pole", "from": [1.7, -2.0, 1.5], "to": [1.7, -2.45, 2.2], "size": [0.06, 0.06], "material": "wood_dark"},
+  {"part": "outline", "id": "torch_right_flame", "at": [1.7, -2.5, 2.3], "points": [[-0.12, 0], [0.12, 0], [0.07, 0.25], [0, 0.4], [-0.07, 0.25]], "thick": 0.06, "material": "fire"},
+  {"part": "outline", "id": "broken_wall_left", "at": [-3.6, -2.0, 0], "points": [[0, 0], [2.6, 0], [2.6, 1.1], [2.1, 1.5], [1.6, 1.0], [1.0, 1.5], [0.5, 0.9], [0, 1.2]], "thick": 0.4, "material": "stone"},
+  {"part": "outline", "id": "broken_wall_right", "at": [1.0, -2.0, 0], "points": [[0, 0], [2.6, 0], [2.6, 1.2], [2.0, 0.9], [1.5, 1.5], [0.9, 1.0], [0.4, 1.4], [0, 1.1]], "thick": 0.4, "material": "stone"}
+ ]
+}

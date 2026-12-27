@@ -136,7 +136,9 @@ solver. Post is the user's job.
   (unsaved); the innkeeper stands one step outside the tavern door facing
   the lane, all standing characters have loop scripts and the yard props
   were checked house by house with four moved to the wall (REBUILD_PLAN
-  section 7 done 2026-12-27); there is no dungeon yet.
+  section 7 done 2026-12-27); the dungeon gate (`kits/dungeon_gate.json`,
+  built 2026-12-27) stands in the `west_wood` clearing, section 8 in
+  progress; the dungeon itself is not built yet.
   Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
 - Place props with world/props.py (world/PROPS.md). The work list for
   replacing the grey-box village is world/REBUILD_PLAN.md.
