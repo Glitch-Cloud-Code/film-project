@@ -84,6 +84,21 @@ solver. Post is the user's job.
 
 ### World (world/) — MCP-built, village layout is current
 
+- Move buildings and props only with world/world_move.py
+  (world/WORLD_MOVE.md). It moves all parts listed in
+  world/world_things.json, seats them, fits the foundation and can
+  undo. The parts list still needs the user's check. All houses except
+  house5, the church and the smithy still have a gap below their
+  lowest side.
+- Model and furnish buildings and structures with world/build_kit.py
+  (world/BUILD_KIT.md) from parts lists in world/kits/. house5 is the
+  first kit building, furnished on both floors. It stands by the lane west of the tavern in the
+  open Blender session and is not saved yet. The path spur5 still
+  leads to its old place. The church and the market are planned next.
+- Make creeks, rivers, roads, paths and forests with world/landscape.py
+  (world/LANDSCAPE.md). Tested on a copy only; the village has no
+  landscape.py features yet. The old blue stream pieces are listed as
+  old_stream in world_things.json.
 - Current village scene: world/village/village_layout.blend — the
   expanded layout from world/VILLAGE_PLAN.md (winding lane, house
   clusters, tavern, church and market green, fields, fences, woods).
@@ -102,6 +117,16 @@ solver. Post is the user's job.
   and their reference images (refs/), used by the cottages. The
   generation pipeline scripts are legacy. Intermediate texture output
   (textured/, textures/) is gitignored.
+- Prop texturing: use world/ai_assets/crease_tex.py (guide: CREASE_TEX.md
+  beside it). It splits a prop into numbered patches along its creases; a
+  spec in crease_specs/ assigns patches to parts. The bed and
+  veg_potato are done (painted into textured/). Specs for sack,
+  barrel and oil_lantern are tested starting points, not painted into
+  textured/ yet. The other props still
+  carry the older texwork.py textures. bed_creases.py and bed_manual.py
+  are superseded.
+- GLB export must pass use_active_scene=True. Without it every open scene
+  is written into the file and re-imports multiply the scenes in Blender.
 
 ## Open items
 

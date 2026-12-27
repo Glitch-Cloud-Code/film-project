@@ -1,0 +1,24 @@
+{
+ "parts": {
+  "skin_brown": {
+   "patches": [1, 8, 15, 21, 26],
+   "color": "#96683c",
+   "shade": [0.88, 1.04]
+  },
+  "skin_golden": {
+   "patches": [2, 6, 7, 9, 18, 19, 24, 28],
+   "color": "#c9a05a",
+   "shade": [0.88, 1.04]
+  },
+  "skin_red": {
+   "patches": [3, 4, 10, 11, 17, 22, 25, 27],
+   "color": "#b05a45",
+   "shade": [0.88, 1.04]
+  },
+  "skin_purple": {
+   "patches": [5, 12, 13, 14, 16, 20, 23],
+   "color": "#8a5f72",
+   "shade": [0.88, 1.04]
+  }
+ }
+}
