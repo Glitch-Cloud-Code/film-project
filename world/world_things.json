@@ -1866,6 +1866,21 @@
    "below": [
     "house8_steps"
    ]
+  },
+  "smithy_rack": {
+   "kind": "prop",
+   "body": [
+    "smithy_rack_post_l",
+    "smithy_rack_post_r",
+    "smithy_rack_crossbar",
+    "smithy_rack_shelf"
+   ],
+   "front": [
+    "smithy_rack_post_l",
+    -90
+   ],
+   "floor_above": 0.05,
+   "kit": true
   }
  },
  "old_roads": {

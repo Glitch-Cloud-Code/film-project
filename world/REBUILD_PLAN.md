@@ -44,8 +44,11 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       alcove (`kits/house11.json`); replaced its placeholder in place
 
 ### 2. Smithy and church
-- [ ] smithy: open front, stone forge with fire, anvil, water barrel, tool rack.
-      Then props: tool_hammer, tool_axe, sword, shield_kite.
+- [x] smithy — 2026-12-27: open-front shed already had the stone forge with
+      fire, anvil and water quench; seated it on the ground (it floated
+      0.86 m), added a tool rack (`kits/smithy_rack.json`) on the east wall
+      and placed tool_hammer and tool_axe on its shelf, sword and shield
+      on the floor
 - [ ] church: stone, nave with benches, tower. Copy `kits/example_chapel.json`.
 
 ### 3. Other houses

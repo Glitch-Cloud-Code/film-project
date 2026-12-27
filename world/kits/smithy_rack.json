@@ -1,0 +1,10 @@
+{
+ "note": "Wooden tool rack for the smithy: two posts, a high crossbar and a low shelf board for tools. Placed inside the smithy against the back wall.",
+ "kind": "prop",
+ "parts": [
+  {"part": "bar", "id": "post_l", "from": [-0.6, 0.0, 0.0], "to": [-0.6, 0.0, 1.7], "size": [0.09, 0.09], "material": "wood_dark"},
+  {"part": "bar", "id": "post_r", "from": [0.6, 0.0, 0.0], "to": [0.6, 0.0, 1.7], "size": [0.09, 0.09], "material": "wood_dark"},
+  {"part": "bar", "id": "crossbar", "from": [-0.65, 0.0, 1.5], "to": [0.65, 0.0, 1.5], "size": [0.12, 0.08], "material": "wood_dark"},
+  {"part": "bar", "id": "shelf", "from": [-0.65, -0.1, 0.9], "to": [0.65, -0.1, 0.9], "size": [0.25, 0.06], "material": "wood_mid"}
+ ]
+}
