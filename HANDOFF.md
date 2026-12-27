@@ -216,6 +216,10 @@ solver. Post is the user's job.
   world/TAVERN_PLAN.md; the old tavern (collection `Tavern`) still stands
   in the village until the draft is finished and checked.
 
+- **Spawn shrine (draft only, not in the village):** `world/kits/shrine.json`, round steps, spawn circle,
+  rune obelisk, crate shack for the hobo; about 18 x 10 m. Look: `python build_kit.py draft shrine`. Open:
+  the user's OK and a place, then build it, run `lighting.py` / `meadow.py` and move `hobo_pat` there.
+
 ## Open items
 
 0. Village: finish and place the tavern; four single fence posts of old
