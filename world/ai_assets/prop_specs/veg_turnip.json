@@ -1,0 +1,7 @@
+{"about": "turnip with purple shoulder and leaf sprigs",
+ "parts": [
+  {"id": "bulb", "shape": "ball", "size": [0.055, 0.055, 0.05], "at": [0, 0, 0.024], "sides": 8, "rings": 5, "color": "#e8e0d0"},
+  {"id": "shoulder", "shape": "ball", "size": [0.048, 0.048, 0.032], "at": [0, 0, 0.042], "sides": 8, "rings": 4, "color": "#b565a8"},
+  {"id": "leaf_side", "shape": "leaf", "path": [[0, 0, 0.055], [0.012, 0, 0.078], [0.022, 0, 0.1]], "w": 0.016, "fold": 0.3, "mirror": "x", "color": "#4e8c1e"},
+  {"id": "leaf_mid", "shape": "leaf", "path": [[0, 0, 0.055], [0, 0.008, 0.08], [0, 0.016, 0.105]], "w": 0.016, "fold": 0.3, "color": "#4e8c1e"}
+ ]}

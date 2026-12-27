@@ -133,11 +133,11 @@ solver. Post is the user's job.
   spec in crease_specs/ assigns patches to parts. Painted into
   textured/: barrel, bed, bookcase, chair, crate, oil_lantern,
   candle_lantern, candle_lantern_lit, pot, sack, tankard, veg_potato,
-  fruit_apple, fruit_banana, fruit_cherry, fruit_coconut, fruit_grape, fruit_lemon, fruit_orange, fruit_pineapple, fruit_strawberry, fruit_watermelon, veg_cabbage, veg_carrot, veg_cucumber, veg_garlic, veg_leek, veg_onion, veg_pumpkin, veg_radish.
+  fruit_apple, fruit_banana, fruit_cherry, fruit_coconut, fruit_grape, fruit_lemon, fruit_orange, fruit_pineapple, fruit_strawberry, fruit_watermelon, veg_cabbage, veg_carrot, veg_cucumber, veg_garlic, veg_leek, veg_onion, veg_pumpkin, veg_radish, veg_turnip.
   Specs exist for all of them except bookcase, chair, pot and tankard
   (painted before the spec workflow; re-run look if they need
-  retuning). The other 22 props (all cloth and tool, most veg,
-  bullseye_lantern) still carry their generated textures. What to paint
+  retuning). The other 21 props (all cloth and tool, bullseye_lantern)
+  still carry their generated textures. What to paint
   and make next, with status: world/ai_assets/ASSET_PLAN.md.
 - GLB export must pass use_active_scene=True. Without it every open scene
   is written into the file and re-imports multiply the scenes in Blender.
