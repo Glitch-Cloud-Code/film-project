@@ -94,10 +94,14 @@ coin, coins_pile, coin_pouch, chest.
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
 - Phase 1: DONE — fruit (10), veg (10), cloth (10), tool (10), bullseye_lantern, all with prop_kit.py.
 - Phase 2: DONE — stool, table, shelf, wardrobe, chair, rug, cauldron, kettle, frying_pan, plate, bowl, broom, bucket (13), all with prop_kit.py.
-  Next: Phase 3 crops and foliage (wheat_stalk, wheat_sheaf, herb_plant, bush, fern, wildflowers, reeds, herb_bundle) with prop_kit.py.
+- Phase 3: DONE — wheat_stalk, wheat_sheaf, herb_plant, bush, fern, wildflowers, reeds, herb_bundle (8), all with prop_kit.py.
+  Next: Phase 4 weapons and armor (battleaxe, mace, spear, helm_med, breastplate, bow, arrows, staff; sword and shield_kite already done).
 - Phases 3–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.
+
+**After Phase 3 do the QA notes below, all of them, before Phase 4.**
+When Phase 5 and the QA notes are done, stop. The map rebuild starts in a new session.
 
 ## QA notes: redo these before the next phase
 
@@ -120,5 +124,10 @@ the prop again, then delete its line.
 - tool_pliers: two crossed planks. Short curved jaws at the top (outline,
   mirrored), a round pivot, two long handles (tube, bent outwards) with a
   darker grip colour.
+- furn_cauldron: it looks solid. Make it hollow (lathe profile up outside, down
+  inside), dark grey instead of black, two ring handles, some green soup inside.
+- crop_bush: one ball. Use 4 or 5 overlapping balls of different size and two
+  greens, wider than high, with a few red berries.
+- furn_bed: add a pillow and a coloured blanket.
 - General: a plain ball is never enough. Give each item the one or two features
   that make it recognisable.
