@@ -120,8 +120,11 @@ solver. Post is the user's job.
   in place in the live session, and like house6 they are unsaved like
   everything after the 2026-12-27 save. The road spur now ends at house9's
   front steps. The old road strips (spur5-spur9) were removed
-  2026-12-27. Paths to doors and the forests that replace the ball trees
-  are the open REBUILD_PLAN items.
+  2026-12-27. On 2026-12-27 `landscape.py path` added 18 paths to the doors
+  that had none (five doors already sat at the lane edge) and eight `forest`
+  features (`south_wood`, `farm_wood`, `grove0`-`grove5`) replaced the 66
+  ball trees, which were removed after the new trees stood. REBUILD_PLAN
+  section 5 is done; section 6 (life) is the open work.
 - Make, place and animate characters with world/character.py
   (world/CHARACTERS.md) and dungeons with world/dungeon.py
   (world/DUNGEON.md). Both are tested on a copy of the village only;
@@ -137,7 +140,8 @@ solver. Post is the user's job.
   (world/LANDSCAPE.md). In the village west_creek runs from the north
   edge to a pond south of house3 with a bridge at the ford (2026-12-27);
   the old stream and the old road strips (spur5-spur9) are removed from
-  the scene and from world_things.json.
+  the scene and from world_things.json. The village now also carries 18
+  door paths and eight forests (2026-12-27); the old ball trees are gone.
 - Current village scene: world/village/village_layout.blend — the
   expanded layout from world/VILLAGE_PLAN.md (winding lane, house
   clusters, tavern, church and market green, fields, fences, woods).

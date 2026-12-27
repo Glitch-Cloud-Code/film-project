@@ -108,15 +108,17 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       features, so `build_kit.py remove NAME` removed them (map checked
       after each); `spur6` had no object left and its stale entry was
       dropped from `world_things.json`
-- [ ] a path from the road to every door that has none (`landscape.py path`).
-      Lead each path to the door side, not through a building, coop yard or
-      the creek. The two hay bales and the fields stay as they are
-- [ ] the ball trees (tree0 to tree59, gtree0 to gtree5) become landscape trees:
-      a few `forest` features of mixed kinds. A loose wood along the south edge
-      (y -34 to -48), a small wood in the south-east corner behind the fields,
-      single trees or groups of 2 to 4 between the houses. Keep them inside the
-      ground (x -78 to 70, y -63 to 33): some old trees float beyond the edge.
-      Remove the old ball trees only after the new trees stand
+- [x] paths to doors — 2026-12-27: `landscape.py path` leads 18 paths to the
+      doors that had none: house0-6, house8, house11-13, house15, church,
+      coop0/2/5 (routed around the yards and the pond) and granary3/6.
+      Tavern, smithy, house9, house10 and house14 doors already sit at the
+      lane edge, so they need no path. Hay bales and fields untouched
+- [x] ball trees — 2026-12-27: eight `forest` features replace tree0-59 and
+      gtree0-5: `south_wood` (loose wood along the south edge, x -70 to 30,
+      y -34 to -48), `farm_wood` (south-east corner behind the fields, clear
+      of the hay bales) and six 1-4 tree groves (`grove0`-`grove5`) at the
+      old gtree spots between the houses. The 66 old ball trees were removed
+      only after the new trees stood; the ground edges are now clean
 
 ### 6. Life
 - [ ] goods on the market stalls (`PROPS.md`): fruit on one, vegetables on one,
