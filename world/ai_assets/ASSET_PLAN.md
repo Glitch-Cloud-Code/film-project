@@ -1,0 +1,74 @@
+# Asset plan
+
+Low-poly OSRS-style props for the village: furnish the houses, grow
+crops, dress the world with foliage, weapons and armor, and add gold.
+One item at a time. Every item ends with a checked paint sheet and a
+commit; never batch several items into one change.
+
+Style: chunky flat-shaded geometry, plain saturated colours, no noise
+or grain. Existing budget: small props about 500 tris
+(`--faces 3000`), furniture-scale props about 3300 tris (tripio
+default). Match those, do not go higher.
+
+## Pipeline per item
+
+1. Reference: one object, whole, on a plain background, saved as
+   `refs/NAME.png`. Started work already has refs; new items get refs
+   fetched from the web (OSRS wiki item art is the style source).
+2. Mesh: `python tripio.py run NAME` (see TRIPIO.md). Small props
+   `--faces 3000`; furniture, weapons and armor use the default.
+   Expect 1 to 5 minutes per image.
+3. Paint: `python crease_tex.py look NAME`, write
+   `crease_specs/NAME.json`, `python crease_tex.py paint NAME`
+   (see CREASE_TEX.md). Open the sheet image and run its checklist
+   before calling the item done.
+4. Commit the spec plus the status lines below in the same commit.
+
+## Phase 1 — finish the started work (paint only, 40 props)
+
+Meshes and refs exist; only the OSRS paint is missing. Work family by
+family so colours stay consistent.
+
+| Family | Props to paint | Done |
+| --- | --- | --- |
+| Fruit (10) | apple, banana, cherry, coconut, grape, lemon, orange, pineapple, strawberry, watermelon | — |
+| Veg (10) | cabbage, carrot, cucumber, garlic, leek, onion, pumpkin, radish, turnip | potato |
+| Cloth (10) | belt, boot, cloak, dress, glove, hat, mitten, robe, scarf, tunic | — |
+| Tool (10) | awl, axe, chisel, file, hammer, handsaw, needle_thread, pliers, scissors, shovel | — |
+| Lantern (1) | bullseye_lantern | — |
+
+Already painted — use their specs as palette references: barrel, bed,
+bookcase, chair, crate, oil_lantern, candle_lantern, candle_lantern_lit,
+pot, sack, tankard. Note: bookcase, chair, pot and tankard were painted
+before the spec workflow; their specs are not in the repo. Re-run
+`look` on them if they ever need retuning.
+
+## Phase 2 — house furnishing (make + paint, 12)
+
+table, stool, shelf (wall-mounted), wardrobe, rug, cauldron, kettle,
+frying_pan, plate, bowl, broom, bucket.
+
+Optional later: candlestick, mirror, clock, oven.
+
+## Phase 3 — crops and foliage (make + paint, 8)
+
+wheat_stalk, wheat_sheaf, herb_plant, bush, fern, wildflowers, reeds,
+herb_bundle. Crops sit in the village fields; foliage dresses edges and
+gardens. Full trees and forest scatter stay with landscape.py.
+
+## Phase 4 — weapons and armor (make + paint, 10)
+
+sword, battleaxe, mace, spear, shield_kite, helm_med, breastplate,
+bow, arrows, staff. For the smithy, guard posts and the church.
+Optional: shield_round, full_helm, platelegs.
+
+## Phase 5 — gold (make + paint, 4)
+
+coin, coins_pile, coin_pouch, chest.
+
+## Status
+
+- Phase 1: in progress. Next: fruit_apple.
+- Phases 2–5: not started.
+
+Update the status lines as items land. One item per commit.

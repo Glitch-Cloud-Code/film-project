@@ -50,7 +50,8 @@ Blender world work happens through the BlenderMCP bridge (addon, socket
 port 9876) against the live session — see AGENTS.md.
 
 See `greensolve/README.md` for solver details.
-See `world/ai_assets/TRIPIO.md` for making new prop meshes,
+See `world/ai_assets/ASSET_PLAN.md` for the prop production plan,
+`world/ai_assets/TRIPIO.md` for making new prop meshes,
 `world/ai_assets/CREASE_TEX.md` for texturing props,
 `world/WORLD_MOVE.md` for moving buildings and props,
 `world/BUILD_KIT.md` for modelling and furnishing buildings from a parts

@@ -87,3 +87,7 @@ that could regenerate it are gone, git history holds both.
 - Real footage: blocked on user measurements (tag size, set layout,
   rolling-shutter readout). Tooling ready: make_print_sheet.py,
   build_layout.py, solve on set, key_test_footage.py.
+- Prop assets: world/ai_assets/ASSET_PLAN.md — paint the 40 started
+  props (fruit, veg, cloth, tool, bullseye_lantern), then make and
+  paint 34 new OSRS-style items (furnishings, crops and foliage,
+  weapons and armor, gold), one item at a time.

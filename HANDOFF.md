@@ -124,10 +124,13 @@ solver. Post is the user's job.
 - Prop texturing: use world/ai_assets/crease_tex.py (guide: CREASE_TEX.md
   beside it). It splits a prop into numbered patches along its creases; a
   spec in crease_specs/ assigns patches to parts. Painted into
-  textured/: bed, crate, sack, oil_lantern, candle_lantern,
-  candle_lantern_lit, veg_potato. The barrel spec is a tested starting
-  point, not painted yet. The other props still carry their original
-  generated textures.
+  textured/: barrel, bed, bookcase, chair, crate, oil_lantern,
+  candle_lantern, candle_lantern_lit, pot, sack, tankard, veg_potato.
+  Specs exist for all of them except bookcase, chair, pot and tankard
+  (painted before the spec workflow; re-run look if they need
+  retuning). The other 40 props (all fruit, cloth and tool, most veg,
+  bullseye_lantern) still carry their generated textures. What to paint
+  and make next, with status: world/ai_assets/ASSET_PLAN.md.
 - GLB export must pass use_active_scene=True. Without it every open scene
   is written into the file and re-imports multiply the scenes in Blender.
 
