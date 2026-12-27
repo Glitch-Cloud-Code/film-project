@@ -1,0 +1,4 @@
+{"about": "wide-brim hat with domed crown",
+ "parts": [
+  {"id": "hat", "shape": "lathe", "profile": [[0.1, 0.0], [0.1, 0.012], [0.05, 0.014], [0.048, 0.06], [0.03, 0.075], [0.0, 0.08]], "sides": 9, "color": "#6a4a2a"}
+ ]}
