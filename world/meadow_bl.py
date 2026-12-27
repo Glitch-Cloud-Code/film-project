@@ -73,3 +73,39 @@ def cmd_meadow(W, q):
     if col and not col.objects:
         bpy.data.collections.remove(col)
     bpy.context.view_layer.update(); return dict(lines=["Grown: " + ", ".join("%d %s" % (v, k) for k, v in sorted(count.items(), key=lambda x: -x[1])) + ". %d triangles in %d pieces (collection Meadow)." % (sum(len(o.data.polygons) for o in made), len(made)) if made else "All grass and flowers are gone."])
+
+
+def cmd_ground(W, q):
+    """One material for the land that mixes six textures by two maps."""
+    te = W.O[W.reg["terrain"]]; tx = bpy.data.texts.get("landscape_data"); meshes = {te.data} | ({bpy.data.meshes[json.loads(tx.as_string())["base"]]} if tx else set()); old = bpy.data.materials.get("village_ground"); plain = bpy.data.materials.get("green")
+    if q["plain"]:
+        if old is None or plain is None:
+            raise Stop("The ground is plain already.")
+        for me in meshes:
+            for i, m in enumerate(me.materials):
+                if m == old:
+                    me.materials[i] = plain
+        return dict(lines=["The ground is plain green again."])
+    m = old or bpy.data.materials.new("village_ground"); m.use_nodes = True; m.use_fake_user = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new; plain.use_fake_user = True
+    out = N("ShaderNodeOutputMaterial"); b = N("ShaderNodeBsdfPrincipled"); b.inputs["Roughness"].default_value = 1; b.inputs["Specular IOR Level"].default_value = .08; L(b.outputs[0], out.inputs["Surface"]); pos = N("ShaderNodeNewGeometry").outputs["Position"]; x0, y0, x1, y1 = q["box"]
+
+    def tex(k, size, move, turn=0.0, data=False):
+        n = "ground_" + k; im = bpy.data.images.get(n)
+        if im:
+            bpy.data.images.remove(im)
+        im = bpy.data.images.load(q["files"][k]); im.name = n; im.pack(); mp = N("ShaderNodeMapping"); mp.inputs["Location"].default_value = move; mp.inputs["Rotation"].default_value = (0, 0, turn); mp.inputs["Scale"].default_value = size; L(pos, mp.inputs[0]); t = N("ShaderNodeTexImage"); t.image = im; t.interpolation = "Linear" if data else "Closest"; t.extension = "EXTEND" if data else "REPEAT"; L(mp.outputs[0], t.inputs[0])
+        if data:
+            im.colorspace_settings.name = "Non-Color"
+        return t.outputs["Color"]
+
+    def mix(f, a, c, how="MIX"):
+        x = N("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = how; I = [i for i in x.inputs if i.type == "RGBA"]; L(a, I[0]); L(c, I[1]); L(f, x.inputs[0]) if f is not None else setattr(x.inputs[0], "default_value", 1.0); return next(o for o in x.outputs if o.type == "RGBA")
+    s = (1 / (x1 - x0), 1 / (y1 - y0), 1); mv = (-x0 * s[0], -y0 * s[1], 0); A = N("ShaderNodeSeparateColor"); L(tex("map_a", s, mv, data=True), A.inputs[0]); B = N("ShaderNodeSeparateColor"); L(tex("map_b", s, mv, data=True), B.inputs[0]); c = tex("meadow", (.25, .25, 1), (0, 0, 0))
+    for k, f, sz, tr in (("dry", A.outputs[1], .23, .5), ("lush", A.outputs[0], .27, 0), ("forest", A.outputs[2], .25, .9), ("worn", B.outputs[0], .25, 0), ("bank", B.outputs[1], .25, .4)):
+        c = mix(f, c, tex(k, (sz, sz, 1), (.13, .31, 0), tr))
+    k = N("ShaderNodeMapRange"); L(B.outputs[2], k.inputs[0]); k.inputs[3].default_value = .72; k.inputs[4].default_value = 1.28; g = N("ShaderNodeCombineColor"); [L(k.outputs[0], g.inputs[i]) for i in range(3)]; c = mix(None, c, g.outputs[0], "MULTIPLY"); L(c, b.inputs["Base Color"])
+    for me in meshes:
+        for i, x in enumerate(me.materials):
+            if x == plain:
+                me.materials[i] = m
+    return dict(lines=["The ground has 6 blended textures now: meadow, lush, dry, forest floor, worn earth at roads and houses, damp earth at water."])

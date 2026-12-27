@@ -1,13 +1,16 @@
-"""Grass, flowers, pebbles and mushrooms on the free ground of the open village. Guide: LANDSCAPE.md
+"""Ground textures, grass, flowers, pebbles and mushrooms for the open village. Guide: LANDSCAPE.md
 
     python meadow.py grow [--grass 1.0] [--flowers 1.0] [--seed 1]     make it, or make it again
     python meadow.py remove
+    python meadow.py ground [--seed 1]        blended ground: meadow, lush, dry, forest floor, worn earth at roads, damp earth at water
+    python meadow.py ground --plain           the old plain green again
 
-Run `grow` again after a new road, river, forest or building: the plants make room.
+Run `ground` and `grow` again after a new road, river, forest or building: the plants make room.
 It never saves the open .blend.
 """
 import argparse, json, math, os
 import numpy as np
+import ground_tex
 import land_geo as lg
 import landscape
 import world_move as wm
@@ -79,13 +82,19 @@ def places(I, grass, flowers, seed):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sub = ap.add_subparsers(dest="cmd", required=True); g = sub.add_parser("grow"); g.add_argument("--grass", type=float, default=1.0); g.add_argument("--flowers", type=float, default=1.0); g.add_argument("--seed", type=int, default=1); sub.add_parser("remove"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sub = ap.add_subparsers(dest="cmd", required=True); g = sub.add_parser("grow"); g.add_argument("--grass", type=float, default=1.0); g.add_argument("--flowers", type=float, default=1.0); g.add_argument("--seed", type=int, default=1); sub.add_parser("remove"); g = sub.add_parser("ground"); g.add_argument("--seed", type=int, default=1); g.add_argument("--plain", action="store_true"); a = ap.parse_args()
     reg = json.load(open(wm.REG, encoding="utf-8")); L = []
     if a.cmd == "grow":
         if not 0 <= a.grass <= 3 or not 0 <= a.flowers <= 3:
             wm.die("--grass and --flowers go from 0 to 3. 1 is normal")
         L = places(landscape.blender(dict(cmd="land_info", reg=reg)), a.grass, a.flowers, a.seed)
-    r = wm.blender(dict(cmd="meadow", reg=reg, plants=L, seed=a.seed), FILES)
+    if a.cmd == "ground":
+        q = dict(cmd="ground", reg=reg, plain=a.plain)
+        if not a.plain:
+            I = landscape.blender(dict(cmd="land_info", reg=reg)); land = lg.Land(lg.Terrain(I["terrain"]), I["features"]); q.update(box=list(land.t.box), files=ground_tex.make(land, I["blocks"], [t[:2] for f in I["features"].values() if f["kind"] == "forest" for t in f["trees"] if t[2] not in ("bush", "rock")], a.seed, os.path.join(wm.STATE, "tex")))
+    else:
+        q = dict(cmd="meadow", reg=reg, plants=L, seed=getattr(a, "seed", 1))
+    r = wm.blender(q, FILES)
     if not r["ok"]:
         wm.die("Nothing was changed. " + "\n".join(r["lines"]))
     print("\n".join(r["lines"])); print("The .blend is NOT saved. Save only after the user agrees.")
