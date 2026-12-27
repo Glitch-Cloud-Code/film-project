@@ -105,31 +105,8 @@ Update the status lines as items land. One item per commit.
 **After Phase 3 do the QA notes below, all of them, before Phase 4.**
 When Phase 5 and the QA notes are done, stop. The map rebuild starts in a new session.
 
-## QA notes: redo these before the next phase
+## QA notes
 
-A reviewer looks at the finished props and writes here. Fix the recipe, make
-the prop again, then delete its line.
-
-- tool_axe: the head looks like a broken shovel. Handle upright, head near the
-  TOP, on one side: an "outline" with a narrow neck at the handle and a wide,
-  curved cutting edge (about [0,.0],[.05,.02],[.13,.07],[.15,-.02],[.13,-.10],
-  [.05,-.04] around the neck). Lighter thin strip along the edge.
-- cloth_glove, cloth_mitten: lying boxes. Make them stand on the cuff, fingers
-  up: a wide cuff (lathe with "scale": [1, .6]), a flat palm (box with "top"),
-  for the glove four short bars as fingers, for the mitten one flat ball, and a
-  thumb as a bar that leans to the side.
-- cloth_scarf: not recognisable. Fold it: a flat ring (lathe, wide and low, two
-  layers) and two long flat ends (outline) that hang down in front, with 3
-  darker stripes and small fringe boxes at the ends.
-- cloth_tunic: the sleeves are cubes. Use short bars that point down and out
-  from the shoulders ("mirror": "x"), add a dark neck opening and a belt.
-- tool_pliers: two crossed planks. Short curved jaws at the top (outline,
-  mirrored), a round pivot, two long handles (tube, bent outwards) with a
-  darker grip colour.
-- furn_cauldron: it looks solid. Make it hollow (lathe profile up outside, down
-  inside), dark grey instead of black, two ring handles, some green soup inside.
-- crop_bush: one ball. Use 4 or 5 overlapping balls of different size and two
-  greens, wider than high, with a few red berries.
-- furn_bed: add a pillow and a coloured blanket.
-- General: a plain ball is never enough. Give each item the one or two features
-  that make it recognisable.
+All lines below have been reworked and verified on the QA sheets (tool_axe, cloth_glove,
+cloth_mitten, cloth_scarf, cloth_tunic, tool_pliers, furn_cauldron, crop_bush, furn_bed).
+Nothing left open.
