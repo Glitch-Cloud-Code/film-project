@@ -1,5 +1,84 @@
-{"about": "axe: tall wood shaft with flared steel head at the bottom",
+{
+ "about": "axe: upright wood handle, steel head near the top on one side with a light cutting edge",
  "parts": [
-  {"id": "shaft", "shape": "lathe", "profile": [[0.011, 0.05], [0.013, 0.15], [0.011, 0.29]], "sides": 8, "color": "#b8863f"},
-  {"id": "head", "shape": "outline", "points": [[-0.028, 0.075], [0.028, 0.075], [0.052, 0.02], [0.04, 0.0], [0.0, 0.02], [-0.04, 0.0], [-0.052, 0.02]], "thick": 0.022, "at": [0, 0, 0], "color": "#7a7a7a"}
- ]}
+  {
+   "id": "shaft",
+   "shape": "tube",
+   "r": 0.018,
+   "sides": 8,
+   "color": "#8a6230",
+   "path": [
+    [
+     0,
+     0,
+     0.0
+    ],
+    [
+     0,
+     0,
+     0.66
+    ]
+   ]
+  },
+  {
+   "id": "head",
+   "shape": "outline",
+   "color": "#6a6f75",
+   "points": [
+    [
+     0.0,
+     0.5
+    ],
+    [
+     0.05,
+     0.56
+    ],
+    [
+     0.13,
+     0.5
+    ],
+    [
+     0.15,
+     0.58
+    ],
+    [
+     0.13,
+     0.67
+    ],
+    [
+     0.05,
+     0.62
+    ],
+    [
+     0.0,
+     0.68
+    ]
+   ],
+   "thick": 0.035
+  },
+  {
+   "id": "edge",
+   "shape": "outline",
+   "color": "#c8c8c8",
+   "points": [
+    [
+     0.12,
+     0.5
+    ],
+    [
+     0.15,
+     0.58
+    ],
+    [
+     0.12,
+     0.67
+    ],
+    [
+     0.138,
+     0.585
+    ]
+   ],
+   "thick": 0.037
+  }
+ ]
+}
