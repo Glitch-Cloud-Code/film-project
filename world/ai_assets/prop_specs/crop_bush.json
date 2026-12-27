@@ -1,0 +1,4 @@
+{"about": "garden bush: lumpy round shrub sitting on the ground",
+ "parts": [
+  {"id": "crown", "shape": "ball", "size": [0.45, 0.42, 0.34], "at": [0, 0, 0.16], "sides": 8, "rings": 5, "bumps": 0.12, "color": "#3f6d2a"}
+ ]}
