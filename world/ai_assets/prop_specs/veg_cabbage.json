@@ -1,0 +1,6 @@
+{"about": "cabbage head wrapped in leaves",
+ "parts": [
+  {"id": "head", "shape": "ball", "size": [0.1, 0.1, 0.085], "at": [0, 0, 0.05], "sides": 8, "rings": 6, "color": "#a6c464"},
+  {"id": "leaf_outer", "shape": "leaf", "path": [[0.045, 0, 0.005], [0.075, 0, 0.045], [0.072, 0, 0.085]], "w": 0.085, "fold": 0.35, "copies": {"ring": 5, "r": 0}, "color": "#557f2b"},
+  {"id": "leaf_mid", "shape": "leaf", "path": [[0.035, 0, 0.03], [0.06, 0, 0.06], [0.055, 0, 0.095]], "w": 0.07, "fold": 0.35, "copies": {"ring": 4, "r": 0, "start": 45}, "color": "#7aa33f"}
+ ]}
