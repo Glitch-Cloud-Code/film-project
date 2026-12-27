@@ -1,5 +1,11 @@
-{"about": "hanging tunic: short body with sleeve stubs",
+{"about": "tunic: green lathe body with sleeve bars pointing down and out, dark neck opening and a belt",
  "parts": [
-  {"id": "body", "shape": "lathe", "profile": [[0.075, 0.0], [0.065, 0.04], [0.06, 0.09], [0.065, 0.13], [0.04, 0.145]], "sides": 8, "color": "#3a7a2a"},
-  {"id": "sleeve", "shape": "box", "size": [0.035, 0.05, 0.035], "at": [0.075, 0, 0.1], "copies": {"list": [[0, 0, 0], [-0.15, 0, 0]]}, "color": "#3a7a2a"}
+  {"id": "body", "shape": "lathe", "at": [0, 0, 0.0], "sides": 8, "color": "#3a7a2a",
+   "profile": [[0.075, 0.0], [0.065, 0.04], [0.06, 0.09], [0.065, 0.13], [0.04, 0.145]]},
+  {"id": "neck", "shape": "lathe", "at": [0, 0, 0.14], "sides": 8, "color": "#2a1a1a",
+   "profile": [[0.02, 0.0], [0.036, 0.0], [0.036, 0.02], [0.02, 0.02]]},
+  {"id": "belt", "shape": "lathe", "at": [0, 0, 0.05], "sides": 8, "color": "#5a3a1a",
+   "profile": [[0.06, 0.0], [0.07, 0.0], [0.07, 0.015], [0.06, 0.015]]},
+  {"id": "sleeveL", "shape": "bar", "from": [-0.06, 0, 0.12], "to": [-0.11, 0, 0.08], "w": 0.03, "sides": 6, "color": "#3a7a2a"},
+  {"id": "sleeveR", "shape": "bar", "from": [0.06, 0, 0.12], "to": [0.11, 0, 0.08], "w": 0.03, "sides": 6, "color": "#3a7a2a"}
  ]}
