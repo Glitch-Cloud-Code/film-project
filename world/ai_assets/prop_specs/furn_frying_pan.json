@@ -1,0 +1,6 @@
+{"about": "iron frying pan: shallow open pan with a straight handle",
+ "parts": [
+  {"id": "pan", "shape": "lathe", "at": [0, 0, 0.0], "sides": 10, "color": "#333333",
+   "profile": [[0.0, 0.0], [0.1, 0.0], [0.11, 0.03], [0.115, 0.04], [0.1, 0.04], [0.09, 0.015], [0.0, 0.015]]},
+  {"id": "handle", "shape": "bar", "from": [0.1, 0, 0.03], "to": [0.24, 0, 0.06], "w": 0.022, "sides": 4, "color": "#2a2a2a"}
+ ]}
