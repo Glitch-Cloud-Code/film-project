@@ -117,17 +117,16 @@ solver. Post is the user's job.
   shingle roof (`kits/house3.json`) and house4 (2026-12-27) a plank
   cottage with a slate roof (`kits/house4.json`); all replaced their
   placeholders
-  in place in the live session, and like house6 they are unsaved like
-  everything after the 2026-12-27 save. The road spur now ends at house9's
+  in place. The road spur now ends at house9's
   front steps. The old road strips (spur5-spur9) were removed
   2026-12-27. On 2026-12-27 `landscape.py path` added 18 paths to the doors
   that had none (five doors already sat at the lane edge) and eight `forest`
   features (`south_wood`, `farm_wood`, `grove0`-`grove5`) replaced the 66
   ball trees, which were removed after the new trees stood. REBUILD_PLAN
   section 6 (life) is done 2026-12-27: market_path, stall goods, door-yard
-  props at all 15 houses and 13 characters; all of it unsaved in the live
-  session. All REBUILD_PLAN sections (1-9) are done and checked.
-  Copy of the live scene:
+  props at all 15 houses and 13 characters; all in
+  village_layout.blend. All REBUILD_PLAN sections (1-9) are done and checked.
+  Extra copy, made just before that save:
   world/village/village_rebuild_backup.blend (`props.py snapshot`).
 - Make, place and animate characters with world/character.py
   (world/CHARACTERS.md) and dungeons with world/dungeon.py
@@ -137,7 +136,15 @@ solver. Post is the user's job.
   (kits/dungeons/under_wood.json, 12 rooms, 1 boss, 13 goblins) is its own
   scene dungeon_under_wood in the same file. Each scene has its own
   characters collection; never link one into two scenes.
-- Open: the live file with all of this is NOT saved; the user decides.
+- The user saved the village with all of this on 2026-12-27, 22:23
+  (village_layout.blend).
+- Faces: char_geo.py now makes the face the user chose (concept E2: flat
+  front, square dot eyes, quiet mouth; goblins and the boss in the same
+  style). Characters already in the .blend still have the OLD faces: with
+  the file open in Blender run `python character.py refresh` in world/
+  (not used on the full village yet), look at the result, and save only
+  after the user agrees.
+- Open:
   The scene ends at frame 250 but the walker loops run to about frame 2300.
   The gate and the crypt are not linked (separate scenes). wpn_breastplate
   is flat. field1/field2 fences overlap (from the old layout).

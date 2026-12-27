@@ -13,13 +13,22 @@ SKINS = ["#c98f68", "#d9a780", "#b57a52", "#8d5a3b", "#6a4330"]; HAIRS = ["brown
 
 # joints in metres, before `size`. hw, hd, hh: half width, half depth and height of the head. arm, leg: thickness
 BODIES = {
-    "man": dict(rig="human", ankle=.09, knee=.49, hip=.92, hipx=.10, waist=1.04, neck=1.49, sh=1.41, shx=.222, elbow=1.12, wrist=.86, chest=.20, depth=.125, arm=.056, leg=.082, hw=.092, hd=.105, hh=.29, belly=0.0, item=1.0, lean=0, skin=SKINS),
-    "woman": dict(rig="human", ankle=.08, knee=.47, hip=.89, hipx=.095, waist=1.03, neck=1.42, sh=1.35, shx=.192, elbow=1.08, wrist=.84, chest=.172, depth=.112, arm=.046, leg=.080, hw=.086, hd=.098, hh=.28, belly=0.0, item=.95, lean=0, slim=1, skin=SKINS),
-    "goblin": dict(rig="human", ankle=.07, knee=.27, hip=.47, hipx=.085, waist=.55, neck=.86, sh=.82, shx=.180, elbow=.58, wrist=.36, chest=.155, depth=.12, arm=.043, leg=.058, hw=.128, hd=.115, hh=.25, belly=.05, item=.72, lean=14, skin=["#5f7d34", "#6f8a3a", "#4f6d3a", "#7b8740"]),
+    "man": dict(rig="human", ankle=.09, knee=.49, hip=.92, hipx=.10, waist=1.04, neck=1.49, sh=1.41, shx=.222, elbow=1.12, wrist=.86, chest=.20, depth=.125, arm=.056, leg=.082, hw=.105, hd=.107, hh=.267, belly=0.0, item=1.0, lean=0, skin=SKINS),
+    "woman": dict(rig="human", ankle=.08, knee=.47, hip=.89, hipx=.095, waist=1.03, neck=1.42, sh=1.35, shx=.192, elbow=1.08, wrist=.84, chest=.172, depth=.112, arm=.046, leg=.080, hw=.098, hd=.100, hh=.258, belly=0.0, item=.95, lean=0, slim=1, skin=SKINS),
+    "goblin": dict(rig="human", ankle=.07, knee=.27, hip=.47, hipx=.085, waist=.55, neck=.86, sh=.82, shx=.180, elbow=.58, wrist=.36, chest=.155, depth=.12, arm=.043, leg=.058, hw=.135, hd=.117, hh=.23, belly=.05, item=.72, lean=14, skin=["#5f7d34", "#6f8a3a", "#4f6d3a", "#7b8740"]),
     "boss": dict(rig="human", ankle=.22, knee=.82, hip=1.45, hipx=.29, waist=1.68, neck=2.72, sh=2.62, shx=.76, elbow=1.90, wrist=1.18, chest=.68, depth=.46, arm=.20, leg=.30, hw=.27, hd=.29, hh=.60, belly=.18, item=2.1, lean=12, skin=["#6d5a4c", "#5a6350", "#74493c"]),
     "boar": dict(rig="four", skin=["#4a3626", "#3b2c22", "#5b4430"]),
     "wolf": dict(rig="four", skin=["#6f6e6c", "#4d4b4a", "#86796a", "#2f2e30"]),
 }
+# head outline from chin to top: height, half width, half depth, half width of the flat front (parts of hh, hw, hd, hw)
+HEADS = {"man": [(.03, .50, .86, .34), (.14, .80, .98, .48), (.34, 1, 1, .60), (.60, 1, 1, .60), (.67, .96, .93, .40), (.92, .72, .74, .30), (1, .34, .36, .14)],
+         "woman": [(.04, .38, .84, .24), (.15, .68, .96, .38), (.36, .98, 1, .58), (.60, 1, 1, .58), (.67, .96, .93, .40), (.92, .72, .74, .30), (1, .34, .36, .14)],
+         "goblin": [(.02, .44, .84, .26), (.20, .86, .98, .50), (.46, 1.08, 1, .64), (.64, .98, .97, .52), (.90, .64, .66, .26), (1, .26, .30, .12)],
+         "boss": [(.02, .72, .88, .44), (.20, 1.06, 1.04, .62), (.48, 1.02, 1, .64), (.66, .98, .98, .52), (.90, .74, .74, .30), (1, .40, .40, .16)]}
+# painted faces, 8 squares wide, from the brows down. b brow, k eye, n nose, m mouth, t tooth
+FACES = {"goblin": ["b......b", ".bb..bb.", ".k....k.", "...nn...", "..nnnn..", ".mmmmmm.", ".t....t."],
+         "boss": ["bb....bb", ".bb..bb.", ".kk..kk.", "...nn...", "..nnnn..", "........", ".mmmmmm.", ".t.tt.t."]}
+
 SLOTS = {}                                                       # slot -> item -> (default colours, text)
 SLOT_ORDER = ("hair", "beard", "hat", "torso", "legs", "feet", "hands", "back", "right", "left")
 
@@ -109,7 +118,7 @@ class Body:
         S = self.spec
         for k in ("legs", "feet", "hands", "torso", "hat", "hair", "beard", "back", "right", "left"):
             v = S.get(k, "none")
-            if v == "none" or (k == "hair" and not self.hairok):
+            if v == "none" or (k == "hair" and not self.hairok) or (k == "beard" and self.closed):
                 continue
             n, _, c = v.partition(":"); SLOTS[k][n][2](self, c or SLOTS[k][n][0][0])
         self.flesh()
@@ -158,26 +167,56 @@ class Body:
             self.tube("foot" + e, [(x, .01 * it, an * .7), (x, .01 * it, an * 1.25)], [l * .56 + sh, l * .54 + sh], self.shoe if self.shoe != self.skin else f if f != self.skin else self.skin, axis=(0, 0, 1))
         self.face_()
 
+    def z(self, t): return self.P["neck"] + self.P["hh"] * t
+
+    def skull(self, T, col, grow=0.0, back=1.0):
+        """Head outline at the heights T with a flat front. back: how far it goes round (1 = whole head, .1 = a beard)."""
+        P = self.P; w, d = P["hw"], P["hd"]; R = HEADS[self.spec["body"]]; V, F = [], []
+        for t in T:
+            p, q = next(((p, q) for p, q in zip(R, R[1:]) if t <= q[0]), R[-2:]); k = max(0, (t - p[0]) / (q[0] - p[0])); a, b, c = [p[i] + (q[i] - p[i]) * k for i in (1, 2, 3)]
+            X, Y, f = w * a + grow, d * b + grow, w * c + grow * .6; bk = d * back * (b if t > .2 else .55); ch = min(Y * .5, (X - f) * 1.15); cb = ch if back > .5 else 0
+            V += [(x, y, self.z(t)) for x, y in ((-f, -Y), (f, -Y), (X, ch - Y), (X, bk - cb), (f, bk), (-f, bk), (-X, bk - cb), (-X, ch - Y))]
+        for i in range(0, len(V) - 8, 8):
+            F += [(i + j, i + (j + 1) % 8, i + 8 + (j + 1) % 8, i + 8 + j) for j in range(8)]
+        self.solid("head", V, F + [tuple(range(8))[::-1], tuple(range(len(V) - 8, len(V)))], col)
+
+    def paint(self, x, t, hx, ht, col, over=.0015):
+        """A flat square on the face. x, hx in half head widths; t, ht in head heights."""
+        P = self.P; R = HEADS[self.spec["body"]]; o = over * P["item"]; y = []
+        for v in (t - ht, t + ht):
+            p, q = next(((p, q) for p, q in zip(R, R[1:]) if v <= q[0]), R[-2:]); y.append(-P["hd"] * (p[2] + (q[2] - p[2]) * max(0, (v - p[0]) / (q[0] - p[0]))) - o)
+        w = P["hw"]; self.plate("head", [((x - hx) * w, y[0], self.z(t - ht)), ((x + hx) * w, y[0], self.z(t - ht)), ((x + hx) * w, y[1], self.z(t + ht)), ((x - hx) * w, y[1], self.z(t + ht))], (0, .012 * P["item"], 0), col)
+
     def face_(self):
-        P = self.P; n = P["neck"]; w, d, h = P["hw"], P["hd"], P["hh"]; kind = self.spec["body"]; s = self.skin; z = lambda t: n + h * t; self.z = z; it = P["item"]
-        J = {"goblin": [(.02, .50, .62), (.22, .92, .92), (.48, 1.08, 1.0), (.72, .95, .92), (.92, .62, .62), (1, .25, .28)], "boss": [(.02, .72, .85), (.2, 1.06, 1.06), (.48, 1.02, 1.0), (.68, .98, 1.04), (.9, .74, .74), (1, .4, .4)]}.get(kind, [(.05, .50, .60), (.20, .84, .88), (.45, 1.0, 1.0), (.72, 1.0, 1.0), (.92, .74, .76), (1, .34, .36)])
-        self.tube("head", [(0, -d * .10 if t < .3 else 0, z(t)) for t, _, _ in J], [(w * a, d * b) for _, a, b in J], s, 8, axis=(0, 0, 1)); f = -d * 1.0; dark = shade(s, .72); ey = .53
-        if self.closed:
-            return
-        big = kind in ("goblin", "boss"); el = {"goblin": "glow:#d8c21e", "boss": "glow:#ff5a14"}.get(kind, "#efe9dc")
+        P = self.P; w, d, h = P["hw"], P["hd"], P["hh"]; kind = self.spec["body"]; s = self.skin; z = self.z; f = -d; dark = "#241813"
+        if self.closed:                                          # narrow enough for the inside of a closed helmet
+            self.tube("head", [(0, 0, z(t)) for t in (.05, .20, .45, .72, .92, 1)], [(w * a, d * b) for a, b in ((.50, .60), (.80, .84), (.94, .94), (.94, .94), (.70, .72), (.34, .36))], s, 8, axis=(0, 0, 1)); return
+        self.skull([r[0] for r in HEADS[kind]], s)
         for q in (1, -1):
-            ex = q * w * (.42 if not big else .45); ew, eh = w * (.17 if not big else .22), h * .032; self.box("head", (ex - ew, f - .004 * it, z(ey) - eh), (ex + ew, f + .03 * it, z(ey) + eh), el)
-            self.box("head", (ex - ew * .42 - q * ew * .1, f - .007 * it, z(ey) - eh), (ex + ew * .42 - q * ew * .1, f + .02 * it, z(ey) + eh), "#1c1512")
-            self.plate("head", [(ex - q * ew * 1.35, f - .009 * it, z(ey + (.045 if big else .06))), (ex + q * ew * 1.3, f - .004 * it, z(ey + (.10 if big else .065))), (ex + q * ew * 1.3, f - .004 * it, z(ey + (.15 if big else .092))), (ex - q * ew * 1.35, f - .009 * it, z(ey + (.10 if big else .092)))], (0, .03 * it, 0), shade(self.spec.get("hair", "").partition(":")[2] or s, .75) if not big else dark)
             if kind == "goblin":
-                self.tube("head", [(q * w * .9, .01, z(.48)), (q * w * 1.55, .03, z(.62)), (q * w * 2.25, .06, z(.74))], [(.012, .05), (.012, .042), (.004, .008)], s, 4, side=(0, 1, 0)); self.tube("head", [(q * w * .42, f * 1.0, z(.17)), (q * w * .46, f * 1.12, z(.30))], [.010, .002], "bone", 4)
+                self.tube("head", [(q * w * .9, .01, z(.44)), (q * w * 1.6, .03, z(.60)), (q * w * 2.3, .06, z(.72))], [(.012, .05), (.012, .042), (.004, .008)], s, 4, side=(0, 1, 0))
             elif kind == "boss":
                 self.tube("head", [(q * w * .5, f * .98, z(.12)), (q * w * .72, f * 1.28, z(.22)), (q * w * .74, f * 1.30, z(.46))], [.048, .040, .006], "bone", 6)
                 self.tube("head", [(q * w * .72, 0, z(.80)), (q * w * 1.5, .02, z(.92)), (q * w * 2.0, -.06, z(1.22)), (q * w * 1.85, -.22, z(1.55))], [.10, .085, .055, .008], shade("bone", .8), 6); self.tube("head", [(q * w * .92, .02, z(.45)), (q * w * 1.35, .09, z(.56))], [(.05, .09), (.01, .015)], s, 4)
             else:
-                self.box("head", (q * w * .94, -.018, z(.42)), (q * w * 1.10, .022, z(.60)), shade(s, .93))
-        nl = {"goblin": (.62, .24, .17, .30), "boss": (.20, .30, .13, .16)}.get(kind, (.26, .19, .07, .11)); self.tube("head", [(0, f * .96, z(ey + .02)), (0, f * (1 + nl[0] * .62), z(.40)), (0, f * (1 + nl[0]), z(.40 - nl[3] * .55)), (0, f * .92, z(.33 - nl[3] * .3))], [(w * nl[1] * .45, h * .02), (w * nl[1] * .8, h * .035), (w * nl[1], h * .03), (w * nl[1] * .9, h * .01)], shade(s, .94), 4)
-        self.box("head", (-w * (.32 if not big else .55), f * (.97 if not big else 1.0) - .004 * it, z(.19)), (w * (.32 if not big else .55), f * .8, z(.215 if not big else .23)), shade(s, .5))
+                self.box("head", (q * w * .94, -.016, z(.38)), (q * w * 1.10, .020, z(.54)), shade(s, .93))
+        c = .148; ct = c * w / h                                 # one square
+        if kind in FACES:
+            K = dict(b=shade(s, .55), k="glow:#ff5a14" if kind == "boss" else dark, n=shade(s, .84), m=shade(s, .62), t="#e9e2d2")
+            for r, row in enumerate(FACES[kind]):
+                for j, ch in enumerate(row):
+                    if ch != ".":
+                        self.paint((j - 3.5) * c + (0 if ch != "k" or kind == "boss" else .04 if j > 3 else -.04), .565 - r * ct, c / 2, ct / 2, K[ch])
+            return
+        for q in (1, -1):
+            self.paint(q * .41, .478, c / 2, ct, dark)
+        self.paint(0, .39, c, ct / 2, shade(s, .84)); beard = self.spec.get("beard", "none").partition(":")[0]; lip = "#%02x%02x%02x" % tuple(round(int(s[i:i + 2], 16) * .5 + x * .5) for i, x in ((1, 0x9c), (3, 0x53), (5, 0x48))) if kind == "woman" else shade(s, .74)
+        if beard in ("short", "long"):
+            self.paint(0, .205, .15, .011, shade(s, .62), .0125)
+        else:                                                    # a quiet mouth: a thin line, the ends a little higher
+            self.paint(0, .205, .13, .011, lip)
+            for q in (1, -1):
+                self.paint(q * .165, .219, .035, .011, lip)
 
     def hold(self, e, pole=False, arm=True):
         """Place in the hand. Gives f(along the thing, sideways, third)."""
@@ -241,7 +280,7 @@ class Body:
 # ---------------------------------------------------------------- hair and beards
 def scalp(b, c, t0, grow=.012, bone="head", back=0.0):
     P = b.P; w, d, h, n = P["hw"], P["hd"], P["hh"], P["neck"]; k = P["item"] * grow
-    b.tube(bone, [(0, d * back + .012, n + h * t) for t in (t0, .74, .93, 1.02)], [(w * 1.0 + k, d * (.98 - back * .3) + k), (w + k, d + k * .6), (w * .76 + k, d * .78 + k), (w * .34 + k, d * .36 + k)], c, 8, axis=(0, 0, 1))
+    b.tube(bone, [(0, d * back + .012, n + h * t) for t in (t0, .74, .93, 1.02 + grow * .5)], [(w * 1.0 + k, d * (.98 - back * .3) + k), (w + k, d + k * .6), (w * .76 + k, d * .78 + k), (w * .34 + k, d * .36 + k)], c, 8, axis=(0, 0, 1))
 
 
 @slot("hair.short", HAIRS)
@@ -271,19 +310,28 @@ def _(b, c): SLOTS["hair"]["short"][2](b, c); P = b.P; z = P["neck"] + P["hh"] *
 def _(b, c): P = b.P; b.tube("head", [(0, P["hd"] * .28, P["neck"] + P["hh"] * t) for t in (.36, .68)], [(P["hw"] * 1.1, P["hd"] * .86), (P["hw"] * 1.08, P["hd"] * .84)], c, 8, axis=(0, 0, 1))
 
 
+def lip_hair(b, c, over):
+    P = b.P; y = -P["hd"] - over; w = P["hw"]
+    for q in (1, -1):
+        b.plate("head", [(x * w, y, b.z(t)) for x, t in ((0, .300), (q * .12, .300), (q * .42, .238), (q * .38, .222), (0, .250))], (0, .02, 0), c)
+
+
 @slot("beard.moustache", HAIRS)
-def _(b, c): P = b.P; b.box("head", (-P["hw"] * .5, -P["hd"] * 1.06, P["neck"] + P["hh"] * .235), (P["hw"] * .5, -P["hd"] * .8, P["neck"] + P["hh"] * .30), c)
+def _(b, c): lip_hair(b, c, .008)
 
 
 @slot("beard.short", HAIRS)
-def _(b, c): P = b.P; b.tube("head", [(0, -P["hd"] * .22, P["neck"] + P["hh"] * t) for t in (-.02, .10, .30)], [(P["hw"] * .5, P["hd"] * .62), (P["hw"] * .86, P["hd"] * .84), (P["hw"] * 1.03, P["hd"] * .76)], c, 8, axis=(0, 0, 1))
+def _(b, c):
+    b.skull([.03, .14, .235], c, .010, .10); lip_hair(b, c, .013); w = b.P["hw"]
+    for q in (1, -1):
+        b.plate("head", [(q * x * w, -b.P["hd"] - .004, b.z(t)) for x, t in ((.42, .22), (.62, .22), (.60, .35), (.54, .35))], (0, .012, 0), c)
 
 
 @slot("beard.long", HAIRS)
-def _(b, c): SLOTS["beard"]["short"][2](b, c); SLOTS["beard"]["moustache"][2](b, c); P = b.P; b.tube("head", [(0, -P["hd"] * .80, P["neck"] + P["hh"] * t) for t in (.12, -.3, -.75)], [(P["hw"] * .7, .05), (P["hw"] * .62, .045), (P["hw"] * .12, .012)], c, axis=(0, 0, 1))
+def _(b, c): SLOTS["beard"]["short"][2](b, c); P = b.P; b.tube("head", [(0, -P["hd"] * .80, b.z(t)) for t in (.12, -.3, -.75)], [(P["hw"] * .7, .05), (P["hw"] * .62, .045), (P["hw"] * .12, .012)], c, axis=(0, 0, 1))
 
 
-# ---------------------------------------------------------------- hats
+# ---------------------------------------------------------------- hats and helmets
 def brim(b, c, w, t0=.70, t1=1.08, taper=.72, band=None, bend=0.0):
     b.flat = True; P = b.P; Z = lambda t: P["neck"] + P["hh"] * t; k = .016 * P["item"]; W, D = P["hw"] + k, P["hd"] + k; b.tube("head", [(0, 0, Z(t0) - .008), (0, 0, Z(t0) + .012)], [(W + w, D + w), (W + w * .9, D + w * .9)], c, 8, axis=(0, 0, 1))
     b.tube("head", [(0, 0, Z(t0)), (0, bend * .3, Z((t0 + t1) / 2)), (0, bend, Z(t1))], [(W, D), (W * .95, D * .95), (W * taper, D * taper)], c, 8, axis=(0, 0, 1))

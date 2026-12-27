@@ -47,10 +47,14 @@ entry to `kits/characters/presets.json`. New action: add an entry to
 `kits/actions/human.json` or `four.json`. Copy an old entry and look at the
 result with `python character.py draft villager --action NAME`.
 
+Faces are painted flat on the head. The square patterns of goblins and the
+boss are `FACES` in `char_geo.py`; people are in `face_`. Under a closed helmet
+there is no face and no beard.
+
 ## Other commands
 
 `show NAME`, `list`, `remove NAME ...`, `refresh` (builds the characters again
-after the ground or the frame rate changed).
+after the ground, the frame rate or the shape code in `char_geo.py` changed).
 
 ## When it says STOP
 
