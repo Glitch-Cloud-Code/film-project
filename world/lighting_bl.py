@@ -119,7 +119,7 @@ def li_outside(sc):
 
 def li_apply(sc):
     sc.eevee.gi_irradiance_pool_size = "64"
-    g, n = li_glass(), li_outside(sc); li_cozy(sc); return "%d kinds of window glass and %d outside lights follow the hour." % (g, n)
+    g, n = li_glass(), li_outside(sc); li_cozy(sc); li_open_lamps(); return "%d kinds of window glass and %d outside lights follow the hour." % (g, n)
 
 
 def licmd_setup(q):
@@ -317,6 +317,15 @@ def li_panes(sc):
     return out
 
 
+
+
+def li_open_lamps():
+    """The head of a street lamp must not hold back its own light."""
+    for n in ("lamp_glow", "lamp_iron"):
+        m = bpy.data.materials.get(n)
+        if m is None or "dn_through" in m.node_tree.nodes:
+            continue
+        nt = m.node_tree; out = next(x for x in nt.nodes if x.type == "OUTPUT_MATERIAL"); src = out.inputs["Surface"].links[0].from_socket; y = nt.nodes.new("ShaderNodeMixShader"); y.name = "dn_through"; z = nt.nodes.new("ShaderNodeBsdfTransparent"); s = nt.nodes.new("ShaderNodeLightPath"); nt.links.new(s.outputs["Is Shadow Ray"], y.inputs[0]); nt.links.new(src, y.inputs[1]); nt.links.new(z.outputs[0], y.inputs[2]); nt.links.new(y.outputs[0], out.inputs["Surface"]); m.use_transparent_shadow = True
 
 def li_cozy(sc):
     """Colour and strength of the light in the rooms: golden daylight, lamps that also help by day."""
