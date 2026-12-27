@@ -7,6 +7,18 @@
     {"part": "timber", "id": "loft_timber", "on": "loft", "spacing": 1.3},
     {"part": "gable_roof", "id": "roof", "on": "loft", "ridge": "x", "pitch": 50, "overhang": 0.45, "material": "shingles"},
     {"part": "room", "id": "kitchen", "attach": "hall.right", "size": [3.5, 4.5], "height": 2.3, "wall": "planks", "base": "stone", "base_height": 0.4},
-    {"part": "gable_roof", "id": "kitchen_roof", "on": "kitchen", "ridge": "x", "pitch": 40, "overhang": 0.35, "material": "shingles"}
+    {"part": "gable_roof", "id": "kitchen_roof", "on": "kitchen", "ridge": "x", "pitch": 40, "overhang": 0.35, "material": "shingles"},
+    {"part": "door", "id": "door", "on": "hall.front", "at": "40%", "size": [1.25, 2.15], "shape": "arch"},
+    {"part": "porch", "id": "porch", "on": "hall.front", "at": "40%", "size": [2.2, 1.3], "height": 2.3},
+    {"part": "window", "id": "front_window_a", "on": "hall.front", "at": "15%", "sill": 1.0, "size": [1.1, 1.1], "pattern": "diamond", "shutters": "wood_mid", "flowers": true},
+    {"part": "window", "id": "front_window_b", "on": "hall.front", "at": "72%", "sill": 1.0, "size": [1.1, 1.1], "pattern": "diamond", "shutters": "wood_mid", "flowers": true},
+    {"part": "window", "id": "loft_front_windows", "on": "loft.front", "at": ["22%", "50%", "78%"], "sill": 0.6, "size": [0.8, 0.9], "pattern": "cross"},
+    {"part": "window", "id": "left_window", "on": "hall.left", "at": "50%", "sill": 1.2, "size": [0.8, 0.9], "pattern": "cross"},
+    {"part": "window", "id": "left_gable_window", "on": "loft.left", "at": "50%", "sill": 0.9, "size": [0.7, 0.9], "shape": "arch", "pattern": "cross"},
+    {"part": "window", "id": "back_windows", "on": "hall.back", "at": ["30%", "70%"], "sill": 1.1, "size": [0.9, 1.0], "pattern": "cross"},
+    {"part": "window", "id": "loft_back_windows", "on": "loft.back", "at": ["30%", "70%"], "sill": 0.7, "size": [0.8, 0.85], "pattern": "cross"},
+    {"part": "window", "id": "right_gable_window", "on": "loft.right", "at": "50%", "sill": 0.9, "size": [0.7, 0.9], "shape": "arch", "pattern": "cross"},
+    {"part": "chimney", "id": "kitchen_chimney", "on": "kitchen", "at": ["70%", "50%"], "size": [1.1, 0.95], "above": 0.8, "material": "brick"},
+    {"part": "chimney", "id": "roof_chimney", "on": "loft", "at": ["50%", "80%"], "size": [0.7, 0.7], "above": 0.7, "material": "stone"}
   ]
 }

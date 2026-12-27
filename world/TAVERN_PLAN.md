@@ -23,7 +23,7 @@ commit `kits/tavern.json` and `TAVERN_PLAN.md`, then go to the next step.
 - [x] 2. Side wing `kitchen` against `hall.right`, about 3.5 x 4.5 m, one
       floor, planks or stone, its own lower roof. All together at most 13 m wide
       and 7.5 m deep.
-- [ ] 3. Front: a wide door near the middle with a porch. Two or three big
+- [x] 3. Front: a wide door near the middle with a porch. Two or three big
       windows with diamond pattern, shutters and flowers on the ground floor,
       three smaller ones above. A gable or small window on the left side and the
       back too: no wall may be empty.
