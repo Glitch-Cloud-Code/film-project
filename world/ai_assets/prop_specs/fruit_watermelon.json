@@ -1,0 +1,5 @@
+{"about": "whole watermelon with light stripes",
+ "parts": [
+  {"id": "skin", "shape": "ball", "size": [0.2, 0.2, 0.17], "at": [0, 0, 0.085], "sides": 10, "rings": 7, "color": "#35793c"},
+  {"id": "stripe", "shape": "tube", "path": [[0.068, 0, -0.06], [0.09, 0, -0.03], [0.096, 0, 0], [0.09, 0, 0.03], [0.068, 0, 0.06]], "r": 0.005, "sides": 4, "at": [0, 0, 0.085], "copies": {"ring": 4, "r": 0}, "color": "#86a832"}
+ ]}
