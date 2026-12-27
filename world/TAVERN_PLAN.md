@@ -35,7 +35,7 @@ commit `kits/tavern.json` and `TAVERN_PLAN.md`, then go to the next step.
 - [x] 6. Two lit lanterns on the front wall, one on each side of the door, about
       2.1 m high. Make them from `bar`, `lathe` with `fire`, and add a `light`
       part at each flame. Give the parts ids that start with `outlamp`.
-- [ ] 7. Life in front: a long bench under a window, two barrels, a crate.
+- [x] 7. Life in front: a long bench under a window, two barrels, a crate.
       Keep 1.5 m free in front of the door.
 
 ## Inside
