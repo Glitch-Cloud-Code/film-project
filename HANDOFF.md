@@ -2,7 +2,7 @@
 
 Read this file first. It carries the current state forward. Keep it
 current-state only: update it in the same commit as any state change and
-compress rather than append (rules in DOCS.md). Updated 2026-12-26.
+compress rather than append (rules in DOCS.md). Updated 2026-12-27.
 
 ## Project goal
 
@@ -92,9 +92,9 @@ solver. Post is the user's job.
   lowest side.
 - Model and furnish buildings and structures with world/build_kit.py
   (world/BUILD_KIT.md) from parts lists in world/kits/. house5 is the
-  first kit building, furnished on both floors. It stands by the lane west of the tavern in the
-  open Blender session and is not saved yet. The path spur5 still
-  leads to its old place. The church and the market are planned next.
+  first kit building, furnished on both floors. It stands by the lane west
+  of the tavern and is saved into village_layout.blend (2026-12-27 save).
+  The path spur5 still leads to its old place. The church and the market are planned next.
 - Make creeks, rivers, roads, paths and forests with world/landscape.py
   (world/LANDSCAPE.md). Tested on a copy only; the village has no
   landscape.py features yet. The old blue stream pieces are listed as
@@ -113,16 +113,16 @@ solver. Post is the user's job.
   six EEVEE cameras, writes out/qa/report.json and report.md, exits 1
   on new issues; known-good exceptions live in qa/ignore.json. QA reads
   the saved scene; it never edits scenes.
-- Asset library: world/ai_assets/ holds 59 generated props (gen_*.glb)
+- Asset library: world/ai_assets/ holds 60 generated props (gen_*.glb)
   and their reference images (refs/), used by the cottages. The
   generation pipeline scripts are legacy. Intermediate texture output
   (textured/, textures/) is gitignored.
 - Prop texturing: use world/ai_assets/crease_tex.py (guide: CREASE_TEX.md
   beside it). It splits a prop into numbered patches along its creases; a
-  spec in crease_specs/ assigns patches to parts. The bed and
-  veg_potato are done (painted into textured/). Specs for sack,
-  barrel and oil_lantern are tested starting points, not painted into
-  textured/ yet. The other props still
+  spec in crease_specs/ assigns patches to parts. Painted into
+  textured/: bed, crate, sack, oil_lantern, candle_lantern,
+  candle_lantern_lit, veg_potato. The barrel spec is a tested starting
+  point, not painted yet. The other props still
   carry the older texwork.py textures. bed_creases.py and bed_manual.py
   are superseded.
 - GLB export must pass use_active_scene=True. Without it every open scene
