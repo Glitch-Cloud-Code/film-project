@@ -1,0 +1,1600 @@
+{
+ "terrain": "terrain",
+ "roads": [
+  "road_ribbon",
+  "road_ribbon_01"
+ ],
+ "foundation_material": "stone",
+ "along_ground": [
+  "fence_post",
+  "fence_post_01",
+  "fence_post_02",
+  "fence_rail",
+  "fence_rail_01",
+  "fence_rail_02",
+  "fence_rail_03",
+  "fence_rail_04",
+  "fence_rail_05",
+  "field_rail",
+  "field_rail_01",
+  "field_rail_02",
+  "field_rail_03",
+  "field_rail_04",
+  "field_rail_05",
+  "field_rail_06",
+  "field_rail_07",
+  "field_rail_08",
+  "field_rail_09",
+  "field_rail_10",
+  "field_rail_11",
+  "field_rail_12",
+  "field_rail_13",
+  "field_rail_14",
+  "field_rail_15",
+  "field_rail_16",
+  "field_rail_17",
+  "field_rail_18",
+  "field_rail_19",
+  "field_rail_20",
+  "field_rail_21",
+  "field_rail_22",
+  "field_rail_23",
+  "field_rail_24",
+  "field_rail_25",
+  "field_rail_26",
+  "field_rail_27",
+  "field_rail_28",
+  "field_rail_29",
+  "field_rail_30",
+  "field_rail_31",
+  "field_rail_32",
+  "field_rail_33",
+  "field_rail_34",
+  "field_rail_35",
+  "field_rail_36",
+  "field_rail_37",
+  "field_rail_38",
+  "field_rail_39",
+  "field_rail_40",
+  "field_rail_41",
+  "field_rail_42",
+  "field_rail_43",
+  "field_rail_44",
+  "field_rail_45",
+  "field_rail_46",
+  "field_rail_47",
+  "yard11_p3_3",
+  "yard14_p0_0",
+  "yard14_p0_4",
+  "yard14_p3_5"
+ ],
+ "ignore": [],
+ "things": {
+  "tavern": {
+   "kind": "building",
+   "body": [
+    "ai_barrel_ground",
+    "ai_lantern_bar",
+    "ai_tankard_a",
+    "ai_tankard_b",
+    "ff_barrel",
+    "ff_barrel_rim0",
+    "ff_barrel_rim1",
+    "ff_lantern_a_base",
+    "ff_lantern_a_body",
+    "ff_lantern_a_cap",
+    "ff_lantern_a_post_-1-1",
+    "ff_lantern_a_post_-11",
+    "ff_lantern_a_post_1-1",
+    "ff_lantern_a_post_11",
+    "ff_lantern_a_rod",
+    "ff_lantern_b_base",
+    "ff_lantern_b_body",
+    "ff_lantern_b_cap",
+    "ff_lantern_b_post_-1-1",
+    "ff_lantern_b_post_-11",
+    "ff_lantern_b_post_1-1",
+    "ff_lantern_b_post_11",
+    "ff_lantern_b_rod",
+    "ff_stool_0a_leg",
+    "ff_stool_0a_top",
+    "ff_stool_0b_leg",
+    "ff_stool_0b_top",
+    "ff_stool_0c_leg",
+    "ff_stool_0c_top",
+    "ff_stool_1a_leg",
+    "ff_stool_1a_top",
+    "ff_stool_1b_leg",
+    "ff_stool_1b_top",
+    "ff_stool_1c_leg",
+    "ff_stool_1c_top",
+    "ff_table_0_foot",
+    "ff_table_0_post",
+    "ff_table_0_top",
+    "ff_table_1_foot",
+    "ff_table_1_post",
+    "ff_table_1_top",
+    "ff_tankard_a_body",
+    "ff_tankard_a_handle",
+    "ff_tankard_b_body",
+    "ff_tankard_b_handle",
+    "lantern_door_base",
+    "lantern_door_body",
+    "lantern_door_cap",
+    "lantern_door_post_-1-1",
+    "lantern_door_post_-11",
+    "lantern_door_post_1-1",
+    "lantern_door_post_11",
+    "lantern_door_rod",
+    "backbar_back",
+    "backbar_shelf_0",
+    "backbar_shelf_1",
+    "backbar_shelf_2",
+    "backbar_side_e",
+    "backbar_side_w",
+    "bar_main_panel",
+    "bar_main_top",
+    "bar_return_panel",
+    "bar_return_top",
+    "beam_gf_x-2_01",
+    "beam_gf_x2_01",
+    "beam_gf_y-3_01",
+    "beam_gf_y3_01",
+    "bottle_0_0",
+    "bottle_0_0_neck",
+    "bottle_0_1",
+    "bottle_0_1_neck",
+    "bottle_0_2",
+    "bottle_0_2_neck",
+    "bottle_0_3",
+    "bottle_0_3_neck",
+    "bottle_0_4",
+    "bottle_0_4_neck",
+    "bottle_0_5",
+    "bottle_0_5_neck",
+    "bottle_0_6",
+    "bottle_0_6_neck",
+    "bottle_0_7",
+    "bottle_0_7_neck",
+    "bottle_0_8",
+    "bottle_0_8_neck",
+    "bottle_0_9",
+    "bottle_0_9_neck",
+    "bottle_1_0",
+    "bottle_1_0_neck",
+    "bottle_1_1",
+    "bottle_1_2",
+    "bottle_1_2_neck",
+    "bottle_1_3",
+    "bottle_1_3_neck",
+    "bottle_1_4",
+    "bottle_1_4_neck",
+    "bottle_1_5",
+    "bottle_1_5_neck",
+    "bottle_1_6",
+    "bottle_1_6_neck",
+    "bottle_1_7",
+    "bottle_1_7_neck",
+    "bottle_1_8",
+    "bottle_1_8_neck",
+    "bottle_1_9",
+    "bottle_1_9_neck",
+    "bottle_2_0",
+    "bottle_2_0_neck",
+    "bottle_2_1",
+    "bottle_2_1_neck",
+    "bottle_2_2",
+    "bottle_2_2_neck",
+    "bottle_2_3",
+    "bottle_2_3_neck",
+    "bottle_2_5",
+    "bottle_2_6",
+    "bottle_2_6_neck",
+    "bottle_2_7",
+    "bottle_2_8",
+    "bottle_2_9",
+    "ceiling_beam_-1_01",
+    "ceiling_beam_0_01",
+    "ceiling_beam_1_01",
+    "chimney",
+    "crate_hall",
+    "crate_hall_band",
+    "crate_hall_post-1-1",
+    "crate_hall_post-11",
+    "crate_hall_post1-1",
+    "crate_hall_post11",
+    "door_handle_left",
+    "door_handle_right",
+    "door_header",
+    "door_jamb_-0_01",
+    "door_jamb_0_01",
+    "door_left",
+    "door_right",
+    "firewood_0",
+    "firewood_1",
+    "firewood_2",
+    "firewood_3",
+    "firewood_4",
+    "floor_gf",
+    "flower_0_0",
+    "flower_0_1",
+    "flower_0_2",
+    "flower_1_0",
+    "flower_1_1",
+    "flower_1_2",
+    "flower_box_0",
+    "flower_box_1",
+    "gable_east",
+    "gable_west",
+    "gf_barrel_a",
+    "gf_barrel_a_rim0",
+    "gf_barrel_a_rim1",
+    "gf_barrel_b",
+    "gf_barrel_b_rim0",
+    "gf_barrel_b_rim1",
+    "gf_barrel_stair_rim0",
+    "gf_bench_leg0",
+    "gf_bench_leg1",
+    "gf_bench_seat",
+    "gf_crate_stair",
+    "gf_lantern_base",
+    "gf_lantern_body",
+    "gf_lantern_cap",
+    "gf_lantern_post_-1-1",
+    "gf_lantern_post_-11",
+    "gf_lantern_post_1-1",
+    "gf_lantern_post_11",
+    "gf_lantern_rod",
+    "gf_notice_board",
+    "gf_notice_paper_0",
+    "gf_notice_paper_1",
+    "gf_pot_0",
+    "gf_pot_1",
+    "gf_pot_2",
+    "gf_shutter_0e",
+    "gf_shutter_0w",
+    "gf_shutter_1e",
+    "gf_shutter_1w",
+    "gf_stool_0a_leg",
+    "gf_stool_0a_top",
+    "gf_stool_0b_leg",
+    "gf_stool_0b_top",
+    "gf_stool_1a_leg",
+    "gf_stool_1a_top",
+    "gf_stool_1b_leg",
+    "gf_stool_1b_top",
+    "gf_table_0_foot",
+    "gf_table_0_post",
+    "gf_table_0_top",
+    "gf_table_1_foot",
+    "gf_table_1_post",
+    "gf_table_1_top",
+    "gf_window_0_frame_b",
+    "gf_window_0_frame_se",
+    "gf_window_0_frame_sw",
+    "gf_window_0_frame_t",
+    "gf_window_0_glass",
+    "gf_window_1_frame_b",
+    "gf_window_1_frame_se",
+    "gf_window_1_frame_sw",
+    "gf_window_1_frame_t",
+    "gf_window_1_glass",
+    "hall_rug",
+    "hearth_breast",
+    "hearth_fire",
+    "hearth_log_-0_01",
+    "hearth_log_0_01",
+    "hearth_log_top",
+    "hearth_mantel",
+    "hearth_opening",
+    "hearth_rug",
+    "ivy_front_corner",
+    "ivy_front_corner_hi",
+    "ivy_west_wall",
+    "notice_board",
+    "notice_paper_0",
+    "notice_paper_1",
+    "notice_paper_2",
+    "plinth_back",
+    "plinth_east",
+    "plinth_front_e",
+    "plinth_front_w",
+    "plinth_west",
+    "post_-3_01",
+    "post_-3_02",
+    "post_-3_03",
+    "post_0_01",
+    "post_3_01",
+    "post_3_02",
+    "post_3_03",
+    "post_ff_-3_01",
+    "post_ff_-3_02",
+    "post_ff_-3_03",
+    "post_ff_0_01",
+    "post_ff_3_01",
+    "post_ff_3_02",
+    "post_ff_3_03",
+    "ridge",
+    "roof_north",
+    "roof_south",
+    "sign_arm",
+    "sign_post",
+    "step_01",
+    "step_02",
+    "step_03",
+    "step_04",
+    "step_05",
+    "step_06",
+    "step_07",
+    "step_08",
+    "step_09",
+    "step_10",
+    "step_11",
+    "step_12",
+    "step_13",
+    "step_14",
+    "tap_0",
+    "tap_1",
+    "tap_2",
+    "tap_handle_0",
+    "tap_handle_1",
+    "tap_handle_2",
+    "timber_east_h0",
+    "timber_east_h1",
+    "timber_east_v0",
+    "timber_east_v1",
+    "timber_east_v2",
+    "timber_east_v3",
+    "timber_east_v4",
+    "timber_east_v5",
+    "timber_front_h0",
+    "timber_front_h1",
+    "timber_front_v0_0",
+    "timber_front_v1_0",
+    "timber_front_v2_0",
+    "timber_west_h0",
+    "timber_west_h1",
+    "timber_west_v0",
+    "timber_west_v1",
+    "timber_west_v2",
+    "timber_west_v3",
+    "timber_west_v4",
+    "timber_west_v5",
+    "wainscot_back_e",
+    "wainscot_back_e_cap",
+    "wainscot_back_w",
+    "wainscot_back_w_cap",
+    "wainscot_front_e",
+    "wainscot_front_e_cap",
+    "wainscot_left_n",
+    "wainscot_left_n_cap",
+    "wainscot_left_s",
+    "wainscot_right",
+    "wainscot_right_cap",
+    "wall_back_ff",
+    "wall_back_gf",
+    "wall_band_back",
+    "wall_band_east",
+    "wall_band_front",
+    "wall_band_west",
+    "wall_front_ff",
+    "wall_front_gf_left",
+    "wall_front_gf_lintel",
+    "wall_front_gf_right",
+    "wall_left_ff",
+    "wall_left_gf",
+    "wall_right_ff",
+    "wall_right_gf",
+    "window_0_frame_b",
+    "window_0_frame_se",
+    "window_0_frame_sw",
+    "window_0_frame_t",
+    "window_0_glass",
+    "window_1_frame_b",
+    "window_1_frame_se",
+    "window_1_frame_sw",
+    "window_1_frame_t",
+    "window_1_glass",
+    "lantern_door_post_1-1.001",
+    "lantern_door_post_1-1.002",
+    "slab",
+    "slab_wood",
+    "hearth_light"
+   ],
+   "yard": {
+    "cart": [
+     "cart_bed",
+     "cart_hub_a",
+     "cart_hub_b",
+     "cart_peg_5_01",
+     "cart_peg_5_02",
+     "cart_rail_a",
+     "cart_rail_b",
+     "cart_rest",
+     "cart_shaft_a",
+     "cart_shaft_b",
+     "cart_spoke_a_0",
+     "cart_spoke_a_1",
+     "cart_spoke_a_2",
+     "cart_spoke_a_3",
+     "cart_spoke_a_4",
+     "cart_spoke_a_5",
+     "cart_spoke_b_0",
+     "cart_spoke_b_1",
+     "cart_spoke_b_2",
+     "cart_spoke_b_3",
+     "cart_spoke_b_4",
+     "cart_spoke_b_5",
+     "cart_stake_a_0",
+     "cart_stake_a_1",
+     "cart_stake_a_2",
+     "cart_stake_b_0",
+     "cart_stake_b_1",
+     "cart_stake_b_2",
+     "cart_wheel_a",
+     "cart_wheel_b"
+    ],
+    "crate_stack": [
+     "crate_a",
+     "crate_b",
+     "crate_c"
+    ],
+    "front_crate": [
+     "crate_ext",
+     "crate_ext_band",
+     "crate_ext_post-1-1",
+     "crate_ext_post-11",
+     "crate_ext_post1-1",
+     "crate_ext_post11"
+    ],
+    "barrel": [
+     "out_barrel",
+     "out_barrel_rim0",
+     "out_barrel_rim1"
+    ],
+    "big_barrel": [
+     "ai_barrel_ext"
+    ]
+   },
+   "foundation": "tavern_foundation",
+   "front": "door_header",
+   "floor_above": 0.45
+  },
+  "church": {
+   "kind": "building",
+   "body": [
+    "church_nave",
+    "church_roof",
+    "church_tower",
+    "church_tower_roof"
+   ]
+  },
+  "smithy": {
+   "kind": "building",
+   "body": [
+    "smithy_anvil_base",
+    "smithy_anvil_top",
+    "smithy_back_wall",
+    "smithy_bellows",
+    "smithy_bellows_rod",
+    "smithy_forge",
+    "smithy_forge_fire",
+    "smithy_forge_rim_x0",
+    "smithy_forge_rim_x1",
+    "smithy_forge_rim_y0",
+    "smithy_forge_rim_y1",
+    "smithy_front_band",
+    "smithy_post_0",
+    "smithy_post_1",
+    "smithy_post_2",
+    "smithy_post_3",
+    "smithy_quench",
+    "smithy_roof",
+    "smithy_roof_beam",
+    "smithy_stump",
+    "smithy_tool_head_0",
+    "smithy_tool_head_1",
+    "smithy_tool_shaft_0",
+    "smithy_tool_shaft_1",
+    "smithy_west_band",
+    "smithy_west_wall",
+    "smithy_forge_light"
+   ],
+   "foundation": "smithy_pad",
+   "front": "smithy_front_band"
+  },
+  "house0": {
+   "kind": "building",
+   "body": [
+    "house0_chimney",
+    "house0_door",
+    "house0_roof",
+    "house0_walls",
+    "house0_win+2",
+    "house0_win-2"
+   ],
+   "front": [
+    "house0_walls",
+    -90
+   ]
+  },
+  "house1": {
+   "kind": "building",
+   "body": [
+    "house1_chimney",
+    "house1_door",
+    "house1_roof",
+    "house1_walls",
+    "house1_win+2",
+    "house1_win-2"
+   ],
+   "front": [
+    "house1_walls",
+    -90
+   ]
+  },
+  "house2": {
+   "kind": "building",
+   "body": [
+    "house2_chimney",
+    "house2_door",
+    "house2_roof",
+    "house2_walls",
+    "house2_win+2",
+    "house2_win-2"
+   ],
+   "front": [
+    "house2_walls",
+    -90
+   ]
+  },
+  "house3": {
+   "kind": "building",
+   "body": [
+    "house3_chimney",
+    "house3_door",
+    "house3_roof",
+    "house3_walls",
+    "house3_win+1",
+    "house3_win-1"
+   ],
+   "front": [
+    "house3_walls",
+    -90
+   ]
+  },
+  "house4": {
+   "kind": "building",
+   "body": [
+    "house4_chimney",
+    "house4_door",
+    "house4_roof",
+    "house4_walls",
+    "house4_win+1",
+    "house4_win-1"
+   ],
+   "front": [
+    "house4_walls",
+    -90
+   ]
+  },
+  "house5": {
+   "kind": "building",
+   "body": [
+    "house5_roof",
+    "house5_door",
+    "house5_porch",
+    "house5_front_window",
+    "house5_loft_windows",
+    "house5_right_window",
+    "house5_gable_window",
+    "house5_back_windows",
+    "house5_chimney",
+    "house5_hall_timber",
+    "house5_loft_timber",
+    "house5_beams",
+    "house5_hatch",
+    "house5_fireplace",
+    "house5_hall_rug",
+    "house5_table",
+    "house5_table_candle",
+    "house5_cupboard",
+    "house5_shelf",
+    "house5_hall_lantern",
+    "house5_chest",
+    "house5_loft_rug",
+    "house5_stool",
+    "house5_desk",
+    "house5_desk_candle",
+    "house5_loft_lantern",
+    "house5_hall",
+    "house5_loft",
+    "house5_chair_a",
+    "house5_chair_b",
+    "house5_tankard",
+    "house5_barrel",
+    "house5_sack",
+    "house5_bed",
+    "house5_bookcase",
+    "house5_light_1",
+    "house5_light_2",
+    "house5_light_3",
+    "house5_light_4",
+    "house5_light_5"
+   ],
+   "front": [
+    "house5_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house5_foundation",
+   "below": [
+    "house5_steps"
+   ]
+  },
+  "house8": {
+   "kind": "building",
+   "body": [
+    "house8_chimney",
+    "house8_roof",
+    "house8_walls",
+    "house8_win+1",
+    "house8_win-1"
+   ],
+   "front": [
+    "house8_walls",
+    -90
+   ]
+  },
+  "house9": {
+   "kind": "building",
+   "body": [
+    "house9_chimney",
+    "house9_roof",
+    "house9_walls",
+    "house9_win+1",
+    "house9_win-1"
+   ],
+   "front": [
+    "house9_walls",
+    -90
+   ]
+  },
+  "house10": {
+   "kind": "building",
+   "body": [
+    "house10_chimney",
+    "house10_door",
+    "house10_roof",
+    "house10_walls",
+    "house10_win+2",
+    "house10_win-2"
+   ],
+   "front": [
+    "house10_walls",
+    -90
+   ]
+  },
+  "house11": {
+   "kind": "building",
+   "body": [
+    "house11_chimney",
+    "house11_door",
+    "house11_roof",
+    "house11_walls",
+    "house11_win+2",
+    "house11_win-2"
+   ],
+   "front": [
+    "house11_walls",
+    -90
+   ]
+  },
+  "house12": {
+   "kind": "building",
+   "body": [
+    "house12_chimney",
+    "house12_roof",
+    "house12_walls",
+    "house12_win+1",
+    "house12_win-1"
+   ],
+   "front": [
+    "house12_walls",
+    -90
+   ]
+  },
+  "house13": {
+   "kind": "building",
+   "body": [
+    "house13_chimney",
+    "house13_door",
+    "house13_roof",
+    "house13_walls",
+    "house13_win+2",
+    "house13_win-2"
+   ],
+   "front": [
+    "house13_walls",
+    -90
+   ]
+  },
+  "house14": {
+   "kind": "building",
+   "body": [
+    "house14_chimney",
+    "house14_door",
+    "house14_roof",
+    "house14_walls",
+    "house14_win+2",
+    "house14_win-2"
+   ],
+   "front": [
+    "house14_walls",
+    -90
+   ]
+  },
+  "house15": {
+   "kind": "building",
+   "body": [
+    "house15_chimney",
+    "house15_door",
+    "house15_roof",
+    "house15_walls",
+    "house15_win+2",
+    "house15_win-2"
+   ],
+   "front": [
+    "house15_walls",
+    -90
+   ]
+  },
+  "coop0": {
+   "kind": "building",
+   "body": [
+    "coop0",
+    "coop_roof0"
+   ]
+  },
+  "coop2": {
+   "kind": "building",
+   "body": [
+    "coop2",
+    "coop_roof2"
+   ]
+  },
+  "coop5": {
+   "kind": "building",
+   "body": [
+    "coop5",
+    "coop_roof5"
+   ]
+  },
+  "granary3": {
+   "kind": "building",
+   "body": [
+    "granary3",
+    "granary_roof3"
+   ]
+  },
+  "granary6": {
+   "kind": "building",
+   "body": [
+    "granary6",
+    "granary_roof6"
+   ]
+  },
+  "field0": {
+   "kind": "fixed",
+   "body": [
+    "field0_f-5_-3",
+    "field0_f-5_3",
+    "field0_f0_-3",
+    "field0_f0_3",
+    "field0_f5_-3",
+    "field0_f5_3",
+    "field0_fur0",
+    "field0_fur1",
+    "field0_fur2",
+    "field0_fur3",
+    "field0"
+   ]
+  },
+  "field1": {
+   "kind": "fixed",
+   "body": [
+    "field1_f-5_-3",
+    "field1_f-5_3",
+    "field1_f0_-3",
+    "field1_f0_3",
+    "field1_f5_-3",
+    "field1_f5_3",
+    "field1_fur0",
+    "field1_fur1",
+    "field1_fur2",
+    "field1_fur3",
+    "field1"
+   ]
+  },
+  "field2": {
+   "kind": "fixed",
+   "body": [
+    "field2_f-5_-3",
+    "field2_f-5_3",
+    "field2_f0_-3",
+    "field2_f0_3",
+    "field2_f5_-3",
+    "field2_f5_3",
+    "field2_fur0",
+    "field2_fur1",
+    "field2_fur2",
+    "field2_fur3",
+    "field2"
+   ]
+  },
+  "field3": {
+   "kind": "fixed",
+   "body": [
+    "field3_f-5_-3",
+    "field3_f-5_3",
+    "field3_f0_-3",
+    "field3_f0_3",
+    "field3_f5_-3",
+    "field3_f5_3",
+    "field3_fur0",
+    "field3_fur1",
+    "field3_fur2",
+    "field3_fur3",
+    "field3"
+   ]
+  },
+  "gtree0": {
+   "kind": "prop",
+   "body": [
+    "gtree0_trunk",
+    "gtree0_canopy"
+   ]
+  },
+  "gtree1": {
+   "kind": "prop",
+   "body": [
+    "gtree1_trunk",
+    "gtree1_canopy"
+   ]
+  },
+  "gtree2": {
+   "kind": "prop",
+   "body": [
+    "gtree2_trunk",
+    "gtree2_canopy"
+   ]
+  },
+  "gtree3": {
+   "kind": "prop",
+   "body": [
+    "gtree3_trunk",
+    "gtree3_canopy"
+   ]
+  },
+  "gtree4": {
+   "kind": "prop",
+   "body": [
+    "gtree4_trunk",
+    "gtree4_canopy"
+   ]
+  },
+  "gtree5": {
+   "kind": "prop",
+   "body": [
+    "gtree5_trunk",
+    "gtree5_canopy"
+   ]
+  },
+  "hay0": {
+   "kind": "prop",
+   "body": [
+    "hay0"
+   ]
+  },
+  "hay1": {
+   "kind": "prop",
+   "body": [
+    "hay1"
+   ]
+  },
+  "rock0": {
+   "kind": "prop",
+   "body": [
+    "rock0"
+   ]
+  },
+  "rock1": {
+   "kind": "prop",
+   "body": [
+    "rock1"
+   ]
+  },
+  "rock2": {
+   "kind": "prop",
+   "body": [
+    "rock2"
+   ]
+  },
+  "rock3": {
+   "kind": "prop",
+   "body": [
+    "rock3"
+   ]
+  },
+  "rock4": {
+   "kind": "prop",
+   "body": [
+    "rock4"
+   ]
+  },
+  "rock5": {
+   "kind": "prop",
+   "body": [
+    "rock5"
+   ]
+  },
+  "tree0": {
+   "kind": "prop",
+   "body": [
+    "tree0_trunk",
+    "tree0_canopy"
+   ]
+  },
+  "tree10": {
+   "kind": "prop",
+   "body": [
+    "tree10_trunk",
+    "tree10_canopy"
+   ]
+  },
+  "tree11": {
+   "kind": "prop",
+   "body": [
+    "tree11_trunk",
+    "tree11_canopy"
+   ]
+  },
+  "tree12": {
+   "kind": "prop",
+   "body": [
+    "tree12_trunk",
+    "tree12_canopy"
+   ]
+  },
+  "tree13": {
+   "kind": "prop",
+   "body": [
+    "tree13_trunk",
+    "tree13_canopy"
+   ]
+  },
+  "tree14": {
+   "kind": "prop",
+   "body": [
+    "tree14_trunk",
+    "tree14_canopy"
+   ]
+  },
+  "tree15": {
+   "kind": "prop",
+   "body": [
+    "tree15_trunk",
+    "tree15_canopy"
+   ]
+  },
+  "tree16": {
+   "kind": "prop",
+   "body": [
+    "tree16_trunk",
+    "tree16_canopy"
+   ]
+  },
+  "tree17": {
+   "kind": "prop",
+   "body": [
+    "tree17_trunk",
+    "tree17_canopy"
+   ]
+  },
+  "tree18": {
+   "kind": "prop",
+   "body": [
+    "tree18_trunk",
+    "tree18_canopy"
+   ]
+  },
+  "tree19": {
+   "kind": "prop",
+   "body": [
+    "tree19_trunk",
+    "tree19_canopy"
+   ]
+  },
+  "tree1": {
+   "kind": "prop",
+   "body": [
+    "tree1_trunk",
+    "tree1_canopy"
+   ]
+  },
+  "tree20": {
+   "kind": "prop",
+   "body": [
+    "tree20_trunk",
+    "tree20_canopy"
+   ]
+  },
+  "tree21": {
+   "kind": "prop",
+   "body": [
+    "tree21_trunk",
+    "tree21_canopy"
+   ]
+  },
+  "tree22": {
+   "kind": "prop",
+   "body": [
+    "tree22_trunk",
+    "tree22_canopy"
+   ]
+  },
+  "tree23": {
+   "kind": "prop",
+   "body": [
+    "tree23_trunk",
+    "tree23_canopy"
+   ]
+  },
+  "tree24": {
+   "kind": "prop",
+   "body": [
+    "tree24_trunk",
+    "tree24_canopy"
+   ]
+  },
+  "tree25": {
+   "kind": "prop",
+   "body": [
+    "tree25_trunk",
+    "tree25_canopy"
+   ]
+  },
+  "tree26": {
+   "kind": "prop",
+   "body": [
+    "tree26_trunk",
+    "tree26_canopy"
+   ]
+  },
+  "tree27": {
+   "kind": "prop",
+   "body": [
+    "tree27_trunk",
+    "tree27_canopy"
+   ]
+  },
+  "tree28": {
+   "kind": "prop",
+   "body": [
+    "tree28_trunk",
+    "tree28_canopy"
+   ]
+  },
+  "tree29": {
+   "kind": "prop",
+   "body": [
+    "tree29_trunk",
+    "tree29_canopy"
+   ]
+  },
+  "tree2": {
+   "kind": "prop",
+   "body": [
+    "tree2_trunk",
+    "tree2_canopy"
+   ]
+  },
+  "tree30": {
+   "kind": "prop",
+   "body": [
+    "tree30_trunk",
+    "tree30_canopy"
+   ]
+  },
+  "tree31": {
+   "kind": "prop",
+   "body": [
+    "tree31_trunk",
+    "tree31_canopy"
+   ]
+  },
+  "tree32": {
+   "kind": "prop",
+   "body": [
+    "tree32_trunk",
+    "tree32_canopy"
+   ]
+  },
+  "tree33": {
+   "kind": "prop",
+   "body": [
+    "tree33_trunk",
+    "tree33_canopy"
+   ]
+  },
+  "tree34": {
+   "kind": "prop",
+   "body": [
+    "tree34_trunk",
+    "tree34_canopy"
+   ]
+  },
+  "tree35": {
+   "kind": "prop",
+   "body": [
+    "tree35_trunk",
+    "tree35_canopy"
+   ]
+  },
+  "tree36": {
+   "kind": "prop",
+   "body": [
+    "tree36_trunk",
+    "tree36_canopy"
+   ]
+  },
+  "tree37": {
+   "kind": "prop",
+   "body": [
+    "tree37_trunk",
+    "tree37_canopy"
+   ]
+  },
+  "tree38": {
+   "kind": "prop",
+   "body": [
+    "tree38_trunk",
+    "tree38_canopy"
+   ]
+  },
+  "tree39": {
+   "kind": "prop",
+   "body": [
+    "tree39_trunk",
+    "tree39_canopy"
+   ]
+  },
+  "tree3": {
+   "kind": "prop",
+   "body": [
+    "tree3_trunk",
+    "tree3_canopy"
+   ]
+  },
+  "tree40": {
+   "kind": "prop",
+   "body": [
+    "tree40_trunk",
+    "tree40_canopy"
+   ]
+  },
+  "tree41": {
+   "kind": "prop",
+   "body": [
+    "tree41_trunk",
+    "tree41_canopy"
+   ]
+  },
+  "tree42": {
+   "kind": "prop",
+   "body": [
+    "tree42_trunk",
+    "tree42_canopy"
+   ]
+  },
+  "tree43": {
+   "kind": "prop",
+   "body": [
+    "tree43_trunk",
+    "tree43_canopy"
+   ]
+  },
+  "tree44": {
+   "kind": "prop",
+   "body": [
+    "tree44_trunk",
+    "tree44_canopy"
+   ]
+  },
+  "tree45": {
+   "kind": "prop",
+   "body": [
+    "tree45_trunk",
+    "tree45_canopy"
+   ]
+  },
+  "tree46": {
+   "kind": "prop",
+   "body": [
+    "tree46_trunk",
+    "tree46_canopy"
+   ]
+  },
+  "tree47": {
+   "kind": "prop",
+   "body": [
+    "tree47_trunk",
+    "tree47_canopy"
+   ]
+  },
+  "tree48": {
+   "kind": "prop",
+   "body": [
+    "tree48_trunk",
+    "tree48_canopy"
+   ]
+  },
+  "tree49": {
+   "kind": "prop",
+   "body": [
+    "tree49_trunk",
+    "tree49_canopy"
+   ]
+  },
+  "tree4": {
+   "kind": "prop",
+   "body": [
+    "tree4_trunk",
+    "tree4_canopy"
+   ]
+  },
+  "tree50": {
+   "kind": "prop",
+   "body": [
+    "tree50_trunk",
+    "tree50_canopy"
+   ]
+  },
+  "tree51": {
+   "kind": "prop",
+   "body": [
+    "tree51_trunk",
+    "tree51_canopy"
+   ]
+  },
+  "tree52": {
+   "kind": "prop",
+   "body": [
+    "tree52_trunk",
+    "tree52_canopy"
+   ]
+  },
+  "tree53": {
+   "kind": "prop",
+   "body": [
+    "tree53_trunk",
+    "tree53_canopy"
+   ]
+  },
+  "tree54": {
+   "kind": "prop",
+   "body": [
+    "tree54_trunk",
+    "tree54_canopy"
+   ]
+  },
+  "tree55": {
+   "kind": "prop",
+   "body": [
+    "tree55_trunk",
+    "tree55_canopy"
+   ]
+  },
+  "tree56": {
+   "kind": "prop",
+   "body": [
+    "tree56_trunk",
+    "tree56_canopy"
+   ]
+  },
+  "tree57": {
+   "kind": "prop",
+   "body": [
+    "tree57_trunk",
+    "tree57_canopy"
+   ]
+  },
+  "tree58": {
+   "kind": "prop",
+   "body": [
+    "tree58_trunk",
+    "tree58_canopy"
+   ]
+  },
+  "tree59": {
+   "kind": "prop",
+   "body": [
+    "tree59_trunk",
+    "tree59_canopy"
+   ]
+  },
+  "tree5": {
+   "kind": "prop",
+   "body": [
+    "tree5_trunk",
+    "tree5_canopy"
+   ]
+  },
+  "tree6": {
+   "kind": "prop",
+   "body": [
+    "tree6_trunk",
+    "tree6_canopy"
+   ]
+  },
+  "tree7": {
+   "kind": "prop",
+   "body": [
+    "tree7_trunk",
+    "tree7_canopy"
+   ]
+  },
+  "tree8": {
+   "kind": "prop",
+   "body": [
+    "tree8_trunk",
+    "tree8_canopy"
+   ]
+  },
+  "tree9": {
+   "kind": "prop",
+   "body": [
+    "tree9_trunk",
+    "tree9_canopy"
+   ]
+  },
+  "old_stream": {
+   "kind": "fixed",
+   "loose": true,
+   "body": [
+    "ford0",
+    "ford1",
+    "ford2",
+    "stream0",
+    "stream1",
+    "stream10",
+    "stream11",
+    "stream12",
+    "stream13",
+    "stream2",
+    "stream3",
+    "stream4",
+    "stream5",
+    "stream6",
+    "stream7",
+    "stream8",
+    "stream9"
+   ]
+  },
+  "spur5": {
+   "kind": "fixed",
+   "loose": true,
+   "body": [
+    "spur5"
+   ]
+  },
+  "spur6": {
+   "kind": "fixed",
+   "loose": true,
+   "body": [
+    "spur6"
+   ]
+  },
+  "spur7": {
+   "kind": "fixed",
+   "loose": true,
+   "body": [
+    "spur7"
+   ]
+  },
+  "spur8": {
+   "kind": "fixed",
+   "loose": true,
+   "body": [
+    "spur8"
+   ]
+  },
+  "spur9": {
+   "kind": "fixed",
+   "loose": true,
+   "body": [
+    "spur9"
+   ]
+  },
+  "house6": {
+   "kind": "building",
+   "body": [
+    "house6_roof",
+    "house6_door",
+    "house6_porch",
+    "house6_front_window",
+    "house6_right_window",
+    "house6_left_window",
+    "house6_back_windows",
+    "house6_chimney",
+    "house6_hall_timber",
+    "house6_fireplace",
+    "house6_hall_rug",
+    "house6_table",
+    "house6_table_candle",
+    "house6_cupboard",
+    "house6_shelf",
+    "house6_chest",
+    "house6_stool",
+    "house6_hall_lantern",
+    "house6_hall",
+    "house6_chair_a",
+    "house6_chair_b",
+    "house6_tankard",
+    "house6_barrel",
+    "house6_sack",
+    "house6_light_1",
+    "house6_light_2",
+    "house6_light_3"
+   ],
+   "front": [
+    "house6_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house6_foundation",
+   "below": [
+    "house6_steps"
+   ]
+  },
+  "stall_1": {
+   "kind": "prop",
+   "body": [
+    "stall_1_s1"
+   ],
+   "front": [
+    "stall_1_s1",
+    -90
+   ],
+   "floor_above": 0.05,
+   "kit": true
+  },
+  "stall_2": {
+   "kind": "prop",
+   "body": [
+    "stall_2_s2"
+   ],
+   "front": [
+    "stall_2_s2",
+    -90
+   ],
+   "floor_above": 0.05,
+   "kit": true
+  },
+  "stall_3": {
+   "kind": "prop",
+   "body": [
+    "stall_3_s3"
+   ],
+   "front": [
+    "stall_3_s3",
+    -90
+   ],
+   "floor_above": 0.05,
+   "kit": true
+  },
+  "stall_4": {
+   "kind": "prop",
+   "body": [
+    "stall_4_s4"
+   ],
+   "front": [
+    "stall_4_s4",
+    -90
+   ],
+   "floor_above": 0.05,
+   "kit": true
+  },
+  "market_crate": {
+   "kind": "prop",
+   "body": [
+    "market_crate_crate"
+   ],
+   "front": [
+    "market_crate_crate",
+    -90
+   ],
+   "floor_above": 0.05,
+   "kit": true
+  },
+  "market_sack": {
+   "kind": "prop",
+   "body": [
+    "market_sack_sack"
+   ],
+   "front": [
+    "market_sack_sack",
+    -90
+   ],
+   "floor_above": 0.05,
+   "kit": true
+  },
+  "market_barrel": {
+   "kind": "prop",
+   "body": [
+    "market_barrel_barrel"
+   ],
+   "front": [
+    "market_barrel_barrel",
+    -90
+   ],
+   "floor_above": 0.05,
+   "kit": true
+  },
+  "market_board": {
+   "kind": "prop",
+   "body": [
+    "market_board_post_l",
+    "market_board_post_r",
+    "market_board_board"
+   ],
+   "front": [
+    "market_board_post_l",
+    -90
+   ],
+   "floor_above": 0.05,
+   "kit": true
+  }
+ },
+ "old_roads": {
+  "road_ribbon": {
+   "path": [
+    [
+     -58,
+     -8
+    ],
+    [
+     -40,
+     -14
+    ],
+    [
+     -22,
+     -6
+    ],
+    [
+     -4,
+     -13
+    ],
+    [
+     14,
+     -5
+    ],
+    [
+     32,
+     -12
+    ],
+    [
+     50,
+     -6
+    ],
+    [
+     62,
+     -10
+    ]
+   ],
+   "width": 3.2
+  }
+ }
+}

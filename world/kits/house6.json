@@ -1,0 +1,31 @@
+{
+ "note": "One-storey plaster-and-timber cottage replacing house6: porch, timber frame, chimney, furnished single room.",
+ "kind": "building",
+ "parts": [
+  {"part": "room", "id": "hall", "size": [5.6, 6.4], "height": 2.5, "wall": "plaster", "base": "stone", "base_height": 0.4},
+  {"part": "gable_roof", "id": "roof", "on": "hall", "ridge": "x", "pitch": 42, "overhang": 0.45},
+  {"part": "door", "id": "door", "on": "hall.front", "at": "30%", "size": [1.05, 2.05], "shape": "arch"},
+  {"part": "porch", "id": "porch", "on": "hall.front", "at": "30%", "size": [2.0, 1.2], "height": 2.2},
+  {"part": "window", "id": "front_window", "on": "hall.front", "at": "74%", "sill": 1.0, "size": [1.1, 1.0], "pattern": "diamond", "shutters": "wood_mid", "flowers": true},
+  {"part": "window", "id": "right_window", "on": "hall.right", "at": "50%", "sill": 1.0, "size": [0.9, 1.0], "pattern": "cross"},
+  {"part": "window", "id": "left_window", "on": "hall.left", "at": "28%", "sill": 1.0, "size": [0.8, 0.9], "pattern": "cross"},
+  {"part": "window", "id": "back_windows", "on": "hall.back", "at": ["22%", "78%"], "sill": 1.0, "size": [0.9, 1.0], "pattern": "cross"},
+  {"part": "chimney", "id": "chimney", "on": "hall.back", "at": "50%", "size": [1.0, 0.8], "above": 0.7},
+  {"part": "timber", "id": "hall_timber", "on": "hall", "spacing": 1.3},
+
+  {"part": "fireplace", "id": "fireplace", "against": "hall.back", "at": "50%"},
+  {"part": "rug", "id": "hall_rug", "on": "hall.floor", "at": [0.9, -0.4], "size": [2.4, 1.8]},
+  {"part": "table", "id": "table", "on": "hall.floor", "at": [0.9, -0.4], "size": [1.5, 0.8]},
+  {"part": "prop", "id": "chair_a", "model": "chair", "on": "hall.floor", "at": [0.9, 0.35]},
+  {"part": "prop", "id": "chair_b", "model": "chair", "on": "hall.floor", "at": [0.9, -1.15], "rot": 180},
+  {"part": "candle", "id": "table_candle", "on": "table.top"},
+  {"part": "prop", "id": "tankard", "model": "tankard", "on": "table.top", "at": [0.4, 0.15]},
+  {"part": "cupboard", "id": "cupboard", "against": "hall.right", "at": "82%"},
+  {"part": "shelf", "id": "shelf", "against": "hall.right", "at": "20%", "z": 1.3, "items": "jars"},
+  {"part": "prop", "id": "barrel", "model": "barrel", "on": "hall.floor", "at": [1.9, -2.2], "height": 0.8},
+  {"part": "prop", "id": "sack", "model": "sack", "on": "hall.floor", "at": [-2.2, -2.5]},
+  {"part": "chest", "id": "chest", "on": "hall.floor", "at": [-1.8, 2.6], "rot": 0},
+  {"part": "stool", "id": "stool", "on": "hall.floor", "at": [1.9, 1.6]},
+  {"part": "lantern", "id": "hall_lantern", "on": "hall.ceiling", "at": [-0.6, -0.4], "drop": 0.15}
+ ]
+}

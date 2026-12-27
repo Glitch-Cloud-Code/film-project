@@ -51,3 +51,7 @@ port 9876) against the live session — see AGENTS.md. The world build
 scripts are legacy and are not run to change scenes.
 
 See `greensolve/README.md` for solver details.
+See `world/ai_assets/CREASE_TEX.md` for texturing props,
+`world/WORLD_MOVE.md` for moving buildings and props,
+`world/BUILD_KIT.md` for modelling and furnishing buildings from a parts
+list, and `world/LANDSCAPE.md` for water, roads and forests.

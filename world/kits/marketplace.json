@@ -1,0 +1,22 @@
+{
+ "note": "Market lane: five staggered stalls in a row along the contour, goods piled in front, notice board behind. Contour-following row keeps the drop under half a metre so no stall sinks.",
+ "kind": "prop",
+ "parts": [
+  {"part": "stall", "id": "stall_w", "at": [-6.0, 0.6], "cloth": "stripes:#a02020,#e0d8c0"},
+  {"part": "stall", "id": "stall_wc", "at": [-3.0, -0.5], "cloth": "cloth:#6b4a2a"},
+  {"part": "stall", "id": "stall_c", "at": [0, 0.6], "cloth": "stripes:#2f4a6b,#c0b080"},
+  {"part": "stall", "id": "stall_ec", "at": [3.0, -0.5], "cloth": "cloth:#704a8a"},
+  {"part": "stall", "id": "stall_e", "at": [6.0, 0.6], "cloth": "stripes:#3a6b52,#e0d8c0"},
+
+  {"part": "prop", "id": "crate_a", "model": "crate", "at": [-4.5, -1.5]},
+  {"part": "prop", "id": "sack_a", "model": "sack", "at": [-1.5, -1.6]},
+  {"part": "prop", "id": "barrel_a", "model": "barrel", "at": [1.5, -1.5]},
+  {"part": "prop", "id": "pot_a", "model": "pot", "at": [4.5, -1.6]},
+  {"part": "prop", "id": "crate_b", "model": "crate", "at": [-7.2, -0.6]},
+  {"part": "prop", "id": "sack_b", "model": "sack", "at": [7.2, -0.6]},
+
+  {"part": "bar", "id": "board_post_l", "from": [-0.9, 1.9, 0], "to": [-0.9, 1.9, 2.2], "size": [0.09, 0.09]},
+  {"part": "bar", "id": "board_post_r", "from": [0.9, 1.9, 0], "to": [0.9, 1.9, 2.2], "size": [0.09, 0.09]},
+  {"part": "outline", "id": "notice_board", "at": [0, 1.9, 1.5], "points": [[-0.7, -0.4], [0.7, -0.4], [0.7, 0.4], [-0.7, 0.4]], "thick": 0.06, "material": "planks"}
+ ]
+}

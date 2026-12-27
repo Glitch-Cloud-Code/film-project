@@ -20,10 +20,15 @@ greensolve/data/test_footage/run_*/corridorkey_out/
 *.exr
 greensolve.egg-info/
 world/out/qa/
+# - undo records and pictures of world_move.py
+world/.world_undo/
 # - pytest cache
 .pytest_cache/
 # - AI texture intermediates (regenerable from the generation pipeline)
 world/ai_assets/textured/
 world/ai_assets/textures/
+# - QA renders and patch caches (regenerable with crease_tex.py look/paint)
+world/ai_assets/qa/
+world/ai_assets/crease_specs/*.patches.npz
 # - manual blend snapshots (git history is the backup)
 world/village/*_backup.blend

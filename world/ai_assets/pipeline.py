@@ -282,7 +282,8 @@ def process(name, res=1024):
         o.select_set(True)
     bpy.context.view_layer.objects.active = mats[0][0]
     out = os.path.join(OUT_GLB, "gen_%s.glb" % name)
-    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True)
+    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True,
+                              use_active_scene=True)  # else every open scene is written too
     # cleanup
     for o in list(scene.objects):
         bpy.data.objects.remove(o, do_unlink=True)

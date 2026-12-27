@@ -1,0 +1,8 @@
+{"parts": {
+  "side_slats": {"patches": [5, 6, 7, 8, 11, 13, 14, 15, 16, 17, 18, 20, 22, 26, 27],
+                 "color": "#6f5836", "shade": [0.85, 1.02]},
+  "lid_planks": {"patches": [2, 3, 19, 21, 23, 24, 25, 28],
+                 "color": "#8a7048", "shade": [0.9, 1.06]},
+  "base": {"patches": [1], "color": "#554226", "shade": [0.8, 0.98]},
+  "interior": {"patches": [4, 9, 10, 12], "color": "#3f311c", "shade": [0.75, 0.9]}
+}}

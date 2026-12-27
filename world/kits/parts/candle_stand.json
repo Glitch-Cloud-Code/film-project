@@ -1,0 +1,7 @@
+{
+ "note": "Example of a saved part made with shape tools. Use it with {\"part\": \"candle_stand\"}.",
+ "parts": [
+  {"part": "lathe", "profile": [[0.18, 0], [0.18, 0.05], [0.04, 0.12], [0.03, 1.1], [0.14, 1.18], [0.14, 1.22]], "sides": 8, "material": "iron"},
+  {"part": "lathe", "profile": [[0.04, 1.22], [0.04, 1.42]], "sides": 6, "material": "plaster"}
+ ]
+}

@@ -37,10 +37,21 @@ moving away from Python scene files.
   matches the current layout described in `VILLAGE_PLAN.md`.
 - `render_village.py`, `render_night*.py`, `tools/` — legacy render and
   diagnostic scripts.
-- `ai_assets/` — the generated prop library: 59 `gen_*.glb` props and
+- `ai_assets/` — the generated prop library: 60 `gen_*.glb` props and
   their reference images in `refs/`, used by the cottages. The
   generation pipeline scripts are legacy. Intermediate texture output
-  (`textured/`, `textures/`) is gitignored.
+  (`textured/`, `textures/`) is gitignored. `crease_tex.py` textures
+  props through the live Blender session; see `ai_assets/CREASE_TEX.md`.
+- `world_move.py` (with `world_move_bl.py` and the parts list
+  `world_things.json`) moves whole buildings and props in the live
+  session, seats them on the ground and can undo; see `WORLD_MOVE.md`.
+- `build_kit.py` (with `kit_geo.py` geometry, `kit_tex.py` textures and
+  `build_kit_bl.py` for the Blender side) models buildings and
+  structures, with interiors, from the parts lists in `kits/`; see
+  `BUILD_KIT.md`.
+- `landscape.py` (with `land_geo.py` geometry and `landscape_bl.py` for
+  the Blender side) makes creeks, rivers, roads and forests; see
+  `LANDSCAPE.md`.
 
 ## QA
 

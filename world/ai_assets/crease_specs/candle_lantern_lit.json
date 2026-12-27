@@ -1,0 +1,8 @@
+{"parts": {
+  "frame": {"patches": [1, 2, 4, 5, 7, 8, 11, 12, 17, 19, 20, 21, 23, 25, 26, 27, 28],
+            "color": "#43434a", "metal": 0.7, "rough": 0.5, "shade": [0.85, 1.05]},
+  "inside": {"patches": [3, 6, 10, 13, 15, 16, 18, 22, 24],
+             "color": "#6b4e2e", "shade": [0.9, 1.12], "glow": 0.15, "ao": 0.4},
+  "candle": {"patches": [14], "color": "#ffcf7e", "glow": 0.85, "rough": 0.4},
+  "bottom": {"patches": [9], "color": "#2e2e33", "metal": 0.6, "rough": 0.6}
+}}
