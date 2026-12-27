@@ -49,7 +49,9 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
 - [ ] church: stone, nave with benches, tower. Copy `kits/example_chapel.json`.
 
 ### 3. Other houses
-- [ ] house0
+- [x] house0 — 2026-12-27: stone cottage with a slate roof and a brick
+      chimney over the right hearth (`kits/house0.json`); replaced its
+      placeholder in place
 - [ ] house1
 - [ ] house2
 - [ ] house3
