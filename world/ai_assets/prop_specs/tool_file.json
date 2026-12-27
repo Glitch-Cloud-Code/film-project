@@ -1,0 +1,5 @@
+{"about": "file: flat tapered steel blade rising from a dark handle",
+ "parts": [
+  {"id": "blade", "shape": "outline", "points": [[-0.009, 0.085], [0.009, 0.085], [0.005, 0.26], [-0.005, 0.26]], "thick": 0.006, "at": [0, 0, 0], "color": "#b8bcc0"},
+  {"id": "handle", "shape": "lathe", "profile": [[0.011, 0.0], [0.016, 0.02], [0.015, 0.06], [0.01, 0.085], [0.004, 0.09]], "sides": 8, "color": "#333333"}
+ ]}
