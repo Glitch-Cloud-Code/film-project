@@ -715,16 +715,39 @@
   "house11": {
    "kind": "building",
    "body": [
-    "house11_chimney",
-    "house11_door",
     "house11_roof",
-    "house11_walls",
-    "house11_win+2",
-    "house11_win-2"
+    "house11_door",
+    "house11_front_window",
+    "house11_left_window",
+    "house11_back_window",
+    "house11_chimney",
+    "house11_fireplace",
+    "house11_hall_rug",
+    "house11_table",
+    "house11_table_candle",
+    "house11_cupboard",
+    "house11_shelf",
+    "house11_stool",
+    "house11_hall_lantern",
+    "house11_hall",
+    "house11_chair_a",
+    "house11_chair_b",
+    "house11_tankard",
+    "house11_bed",
+    "house11_crate",
+    "house11_light_1",
+    "house11_light_2",
+    "house11_light_3"
    ],
    "front": [
-    "house11_walls",
+    "house11_roof",
     -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house11_foundation",
+   "below": [
+    "house11_steps"
    ]
   },
   "house12": {

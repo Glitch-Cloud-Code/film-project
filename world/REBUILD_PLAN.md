@@ -39,7 +39,9 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
 - [x] house10 — 2026-12-27: plank-walled thatch cottage with brick chimney
       and stained-glass front window (`kits/house10.json`); replaced its
       placeholder in place
-- [ ] house11
+- [x] house11 — 2026-12-27: whitewashed plaster cottage with a slate roof,
+      gables front and back, brick chimney over the right hearth and a bed
+      alcove (`kits/house11.json`); replaced its placeholder in place
 
 ### 2. Smithy and church
 - [ ] smithy: open front, stone forge with fire, anvil, water barrel, tool rack.
