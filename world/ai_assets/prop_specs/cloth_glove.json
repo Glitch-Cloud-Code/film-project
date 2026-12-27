@@ -1,0 +1,7 @@
+{"about": "leather glove lying flat: palm, fingers, thumb and cuff",
+ "parts": [
+  {"id": "palm", "shape": "box", "size": [0.05, 0.06, 0.024], "at": [0, 0, 0.012], "color": "#7a4a26"},
+  {"id": "fingers", "shape": "box", "size": [0.048, 0.035, 0.02], "at": [0, 0.045, 0.01], "top": [0.85, 0.9], "color": "#7a4a26"},
+  {"id": "thumb", "shape": "box", "size": [0.018, 0.035, 0.02], "at": [0.03, -0.012, 0.01], "turn": [0, 0, -40], "color": "#7a4a26"},
+  {"id": "cuff", "shape": "box", "size": [0.056, 0.032, 0.03], "at": [0, -0.045, 0.015], "color": "#5a3a1a"}
+ ]}
