@@ -134,7 +134,8 @@ solver. Post is the user's job.
   (world/DUNGEON.md). Both are tested on a copy of the village only;
   the live village session now carries the 13 REBUILD_PLAN characters
   (unsaved); the innkeeper stands one step outside the tavern door facing
-  the lane (REBUILD_PLAN section 7 in progress); there is no dungeon yet.
+  the lane and all standing characters have loop scripts (REBUILD_PLAN
+  section 7 in progress); there is no dungeon yet.
   Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
 - Place props with world/props.py (world/PROPS.md). The work list for
   replacing the grey-box village is world/REBUILD_PLAN.md.

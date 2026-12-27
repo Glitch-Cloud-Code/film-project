@@ -156,10 +156,12 @@ tavern ROOF (`character.py` no longer picks a roof).
 - [x] innkeeper_tom — 2026-12-27: re-added with the same seed one step
       outside the tavern door, on the wall side by the front crate, facing
       down the lane; the lane stays open for walker2
-- [ ] everyone who only stands gets something to do, with `script ... --loop`:
+- [x] everyone who only stands gets something to do, with `script ... --loop`:
       the smith faces the anvil and hammers, sellers talk, wave and beckon,
       guards look and salute, the hobo sits on the ground or drinks, the farmer
       picks things up, the innkeeper waves. Mix in `idle` or `look` pauses
+      — 2026-12-27: all nine standing characters scripted with idle/look
+      pauses; pictures checked, nobody on a roof, wall or tree
 - [ ] the yard props are smaller now. Look at each house once
       (`props.py show X Y --wide 5`): a barrel, sack or crate that stands alone in the
       grass moves to the wall. Nothing on a path
