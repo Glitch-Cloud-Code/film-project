@@ -100,6 +100,8 @@ solver. Post is the user's job.
   (world/DUNGEON.md). Both are tested on a copy of the village only;
   village_layout.blend has no characters and no dungeon yet.
   Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
+- Place props with world/props.py (world/PROPS.md). The work list for
+  replacing the grey-box village is world/REBUILD_PLAN.md.
 - Make small props with world/ai_assets/prop_kit.py (PROP_KIT.md) from
   recipes in prop_specs/; tripio and crease_tex are the fallback.
 - Make creeks, rivers, roads, paths and forests with world/landscape.py
@@ -133,10 +135,10 @@ solver. Post is the user's job.
   spec in crease_specs/ assigns patches to parts. Painted into
   textured/: barrel, bed, bookcase, chair, crate, oil_lantern,
   candle_lantern, candle_lantern_lit, pot, sack, tankard, veg_potato,
-  fruit_apple, fruit_banana, fruit_cherry, fruit_coconut, fruit_grape, fruit_lemon, fruit_orange, fruit_pineapple, fruit_strawberry, fruit_watermelon, veg_cabbage, veg_carrot, veg_cucumber, veg_garlic, veg_leek, veg_onion, veg_pumpkin, veg_radish, veg_turnip.
+  fruit_apple, fruit_banana, fruit_cherry, fruit_coconut, fruit_grape, fruit_lemon, fruit_orange, fruit_pineapple, fruit_strawberry, fruit_watermelon, veg_cabbage, veg_carrot, veg_cucumber, veg_garlic, veg_leek, veg_onion, veg_pumpkin, veg_radish, veg_turnip, cloth_belt.
   Specs exist for all of them except bookcase, chair, pot and tankard
   (painted before the spec workflow; re-run look if they need
-  retuning). The other 21 props (all cloth and tool, bullseye_lantern)
+  retuning). The other 20 props (all cloth and tool, bullseye_lantern)
   still carry their generated textures. What to paint
   and make next, with status: world/ai_assets/ASSET_PLAN.md.
 - GLB export must pass use_active_scene=True. Without it every open scene

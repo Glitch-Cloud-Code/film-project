@@ -49,6 +49,8 @@ the bridge.
 - `landscape.py` (with `land_geo.py` geometry and `landscape_bl.py` for
   the Blender side) makes creeks, rivers, roads and forests; see
   `LANDSCAPE.md`.
+- `props.py` (with `props_bl.py`) places finished props on the ground,
+  tables and stalls and writes safety copies; see `PROPS.md`.
 - `character.py` (with `char_geo.py` bodies and gear, `char_anim.py`
   animation and `char_bl.py` for the Blender side) makes, places and
   animates people, goblins, boars, wolves and the boss, from the presets

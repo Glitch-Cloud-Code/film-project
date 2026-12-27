@@ -1,0 +1,76 @@
+# Village rebuild: replace the placeholders
+
+Work list for the open scene `village_layout.blend`. The simple box houses and
+ball trees are placeholders. They get replaced with the project's tools. The
+style is Old School RuneScape: low-poly, flat shading, plain strong colours,
+timber frames, plaster, stone feet, thatch or tiles.
+
+## Rules
+
+1. One item at a time, from top to bottom. Finish it before the next.
+2. Use only the tools. Read the guide of the tool first: `BUILD_KIT.md`,
+   `LANDSCAPE.md`, `PROPS.md`, `CHARACTERS.md`, `WORLD_MOVE.md`. No own Blender code.
+3. Make a draft first (`build_kit.py draft`), open the picture, improve it.
+   Build only when the draft is good.
+4. Open every image that a tool prints. Answer these: Is it whole? Does it
+   stand on the ground? Is the door free and reached by a path? Does it cut
+   into something? Does it fit its neighbours? If one answer is bad, `undo`,
+   fix, try again. After three bad tries write a line under Problems, go on.
+5. NEVER save the open .blend, and never open another file. After each item run
+   `python props.py snapshot`. The user saves later.
+6. After each item: mark it here with [x], write the date and one short line,
+   and commit only the files that you changed (`git commit -- FILES`).
+   Do not push. Do not change branches.
+
+## Items
+
+House recipes: copy `kits/house5.json` or `house6.json`, change size, storeys,
+roof, materials and furniture, so that no two neighbours look the same. Keep the
+name of the house (`kits/house0.json` replaces house0 in its place) and leave
+out `--to`, so it stays where it is. One recipe per house, furnished inside
+(`draft NAME --inside`).
+
+### 1. Houses at the green
+- [ ] house8
+- [ ] house9
+- [ ] house10
+- [ ] house11
+
+### 2. Smithy and church
+- [ ] smithy: open front, stone forge with fire, anvil, water barrel, tool rack.
+      Then props: tool_hammer, tool_axe, sword, shield_kite.
+- [ ] church: stone, nave with benches, tower. Copy `kits/example_chapel.json`.
+
+### 3. Other houses
+- [ ] house0
+- [ ] house1
+- [ ] house2
+- [ ] house3
+- [ ] house4
+- [ ] house12
+- [ ] house13
+- [ ] house14
+- [ ] house15
+
+### 4. Farm buildings
+- [ ] granary3 and granary6: wood, on short stone feet, ladder, sacks
+- [ ] coop0, coop2, coop5: small wooden hen houses with a ramp
+
+### 5. Water, roads, trees (`landscape.py map` first)
+- [ ] the old blue stream (`old_stream`) becomes a real creek with a bridge or
+      ford at the road
+- [ ] a path from the road to every door that has none
+- [ ] the ball trees (tree0 to tree59, gtree0 to gtree5) become landscape trees
+
+### 6. Life
+- [ ] goods on the market stalls (`PROPS.md`): fruit on one, vegetables on one,
+      tools on one, cloth on one. Neat groups, one kind next to the other.
+- [ ] props in yards and at doors: barrels, crates, sacks, broom, bucket,
+      flowers. Two to four per house, not in the way of the door.
+- [ ] people (`CHARACTERS.md`): innkeeper at the tavern, smith at the smithy,
+      three sellers behind stalls, two guards at the road, a hobo, a farmer in the
+      field, four villagers who walk between houses with `--loop`.
+
+## Problems
+
+(none yet)

@@ -500,7 +500,7 @@ def char_main(q):
         if bpy.context.mode != "OBJECT" and q["cmd"] not in ("info",):
             raise Stop("Blender is in %s mode. Press Tab in Blender to leave it, then try again." % bpy.context.mode)
         r = dict(ok=True, **globals()["ccmd_" + q["cmd"]](q))
-        if q["cmd"] in ("put", "remove", "mark", "dungeon", "dungeon_remove"):
+        if q["cmd"] in ("put", "remove", "mark", "dungeon", "dungeon_remove", "prop_add", "prop_remove"):
             try:
                 bpy.ops.ed.undo_push(message="character tool: " + q["cmd"])
             except RuntimeError:

@@ -21,6 +21,8 @@ trust. These rules are mandatory for every session and every commit.
 | world/ai_assets/TRIPIO.md | How to make prop meshes with tripio.py next to Basalt | tripio.py commands, exit codes or limits change |
 | world/WORLD_MOVE.md | How to move buildings and props with world_move.py | world_move.py commands or world_things.json format change |
 | world/BUILD_KIT.md | How to model and furnish buildings and structures with build_kit.py | build_kit.py commands, parts or keys change |
+| world/PROPS.md | How to place finished props with props.py | props.py commands change |
+| world/REBUILD_PLAN.md | Work list for replacing the placeholders in the village | an item is done or added |
 | world/CHARACTERS.md | How to make, place and animate people, animals and monsters with character.py | character.py commands, presets, items or actions change |
 | world/DUNGEON.md | How to make dungeons with dungeon.py | dungeon.py commands, themes or rooms change |
 | world/TOOLKIT_PLAN.md | Work items and decisions for the character and dungeon tools | a tool item is added or done |
