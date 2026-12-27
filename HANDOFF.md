@@ -137,8 +137,9 @@ solver. Post is the user's job.
   the lane, all standing characters have loop scripts and the yard props
   were checked house by house with four moved to the wall (REBUILD_PLAN
   section 7 done 2026-12-27); the dungeon gate (`kits/dungeon_gate.json`,
-  built 2026-12-27) stands in the `west_wood` clearing, section 8 in
-  progress; the dungeon itself is not built yet.
+  built 2026-12-27) stands in the `west_wood` clearing; six looping animals
+  (3 boars, 3 wolves) patrol the two woods; section 8 done 2026-12-27,
+  section 9 (dungeon) not started; the dungeon itself is not built yet.
   Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
 - Place props with world/props.py (world/PROPS.md). The work list for
   replacing the grey-box village is world/REBUILD_PLAN.md.

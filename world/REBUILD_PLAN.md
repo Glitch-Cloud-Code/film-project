@@ -185,8 +185,11 @@ tavern ROOF (`character.py` no longer picks a roof).
       and broken walls beside it. Draft first — 2026-12-27: drafted, then built
       at -61 20 facing south; the notch was widened to hold it and
       `west_wood_path` re-routed to its steps
-- [ ] animals (`CHARACTERS.md`): three boars in `deep_wood`, a pack of three
+- [x] animals (`CHARACTERS.md`): three boars in `deep_wood`, a pack of three
       wolves in `west_wood`, on slow `--loop` walks that stay in the woods
+      — 2026-12-27: boars walk the deep_wood_path corridor and its west end,
+      wolves patrol the gate clearing and the two cluster edges; every loop
+      picture checked, all stay inside their woods
 
 ### 9. Dungeon (`DUNGEON.md`)
 - [ ] a dungeon `under_wood`, theme crypt, about 12 rooms with a boss hall:
