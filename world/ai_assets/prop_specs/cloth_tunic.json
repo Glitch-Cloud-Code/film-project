@@ -1,0 +1,5 @@
+{"about": "hanging tunic: short body with sleeve stubs",
+ "parts": [
+  {"id": "body", "shape": "lathe", "profile": [[0.075, 0.0], [0.065, 0.04], [0.06, 0.09], [0.065, 0.13], [0.04, 0.145]], "sides": 8, "color": "#3a7a2a"},
+  {"id": "sleeve", "shape": "box", "size": [0.035, 0.05, 0.035], "at": [0.075, 0, 0.1], "copies": {"list": [[0, 0, 0], [-0.15, 0, 0]]}, "color": "#3a7a2a"}
+ ]}

@@ -1,0 +1,5 @@
+{"about": "leather belt loop with buckle",
+ "parts": [
+  {"id": "strap", "shape": "box", "size": [0.022, 0.045, 0.02], "at": [0.055, 0, 0.01], "copies": {"ring": 10, "r": 0}, "color": "#7a4a26"},
+  {"id": "buckle", "shape": "box", "size": [0.014, 0.03, 0.026], "at": [0.063, 0, 0.013], "color": "#b8b8c0", "metal": 0.6}
+ ]}
