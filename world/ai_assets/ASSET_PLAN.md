@@ -54,7 +54,7 @@ family so colours stay consistent.
 
 | Family | Props to paint | Done |
 | --- | --- | --- |
-| Fruit (10) | orange, pineapple, strawberry, watermelon | apple, banana, cherry, coconut, grape, lemon |
+| Fruit (10) | pineapple, strawberry, watermelon | apple, banana, cherry, coconut, grape, lemon, orange |
 | Veg (10) | cabbage, carrot, cucumber, garlic, leek, onion, pumpkin, radish, turnip | potato |
 | Cloth (10) | belt, boot, cloak, dress, glove, hat, mitten, robe, scarf, tunic | — |
 | Tool (10) | awl, axe, chisel, file, handsaw, needle_thread, pliers, scissors, shovel | hammer |
@@ -92,7 +92,21 @@ coin, coins_pile, coin_pouch, chest.
 ## Status
 
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
-- Phase 1: in progress. Done: apple, banana, cherry, potato, hammer, coconut, grape, lemon. Next: orange, with prop_kit.py.
+- Phase 1: in progress. Done: apple, banana, cherry, potato, hammer, coconut, grape, lemon, orange. Next: pineapple, with prop_kit.py.
 - Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.
+
+## QA notes: redo these before the next phase
+
+A reviewer looks at the finished props and writes here. Fix the recipe, make
+the prop again, then delete its line.
+
+- fruit_grape: three balls on sticks look like cherries. Make one hanging
+  bunch: rings of touching grapes (6, 5, 4, 2, 1), wide at the top and pointed
+  at the bottom, a short stem and one leaf.
+- fruit_lemon: it is an egg. Lay it on its side and add a small pointed nub at
+  both ends (lathe profile, then turn it).
+- fruit_coconut: add three dark round eyes close together near one end.
+- General: a plain ball is never enough. Give each item the one or two features
+  that make it recognisable.
