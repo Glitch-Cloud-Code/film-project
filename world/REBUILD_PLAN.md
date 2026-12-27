@@ -153,8 +153,9 @@ QA 19:40: section 6 accepted, with two faults that came from the tools and are
 fixed: barrels, sacks and crates were as tall as a person (`props.py` now uses
 real sizes, all placed props are corrected), and the innkeeper stood on the
 tavern ROOF (`character.py` no longer picks a roof).
-- [ ] innkeeper_tom stands in the doorway now: put them one step outside the
-      tavern door, looking at the road, not in the way of walker2
+- [x] innkeeper_tom — 2026-12-27: re-added with the same seed one step
+      outside the tavern door, on the wall side by the front crate, facing
+      down the lane; the lane stays open for walker2
 - [ ] everyone who only stands gets something to do, with `script ... --loop`:
       the smith faces the anvil and hammers, sellers talk, wave and beckon,
       guards look and salute, the hobo sits on the ground or drinks, the farmer
