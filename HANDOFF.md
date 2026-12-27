@@ -149,7 +149,9 @@ solver. Post is the user's job.
   edge to a pond south of house3 with a bridge at the ford (2026-12-27);
   the old stream and the old road strips (spur5-spur9) are removed from
   the scene and from world_things.json. The village now also carries 18
-  door paths and eight forests (2026-12-27); the old ball trees are gone.
+  door paths, eight forests and `west_wood` — a dense oak/pine wood in the
+  north-west with `west_wood_path` winding from the lane's west end into a
+  clearing notch in it (2026-12-27); the old ball trees are gone.
 - Current village scene: world/village/village_layout.blend — the
   expanded layout from world/VILLAGE_PLAN.md (winding lane, house
   clusters, tavern, church and market green, fields, fences, woods).

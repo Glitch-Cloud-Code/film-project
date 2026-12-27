@@ -170,9 +170,12 @@ tavern ROOF (`character.py` no longer picks a roof).
       the wall; nothing sits on a path
 
 ### 8. Woods (`LANDSCAPE.md`)
-- [ ] `west_wood`: a dense wood in the free north-west (x -76 to -30, y 12 to 32),
+- [x] `west_wood`: a dense wood in the free north-west (x -76 to -30, y 12 to 32),
       oak and pine mixed, bushes, rocks. Keep 3 m from the creek and the houses.
-      A winding path from the west end of the road to a clearing in it
+      A winding path from the west end of the road to a clearing in it —
+      2026-12-27: oak+pine at density 12 with bushes and rocks; the south edge
+      carries a 10x6 m notch as the clearing; `west_wood_path` winds from the
+      lane's west end past house0 into the notch
 - [ ] `deep_wood`: a dark pine wood in the south (x -60 to 30, y -50 to -62),
       joined to `south_wood`, with a path from the coop2 or granary3 path
 - [ ] a dungeon entrance in the clearing of `west_wood`: `kits/dungeon_gate.json`,
