@@ -47,7 +47,7 @@ commit `kits/tavern.json` and `TAVERN_PLAN.md`, then go to the next step.
       `archway` between hall and kitchen).
 - [x] 9. Loft: stairs or ladder (`hatch`), partitions that make 2 guest rooms
       and a corridor, a bed, a chest and a candle in each room.
-- [ ] 10. Kitchen: fireplace, table, shelf, sacks, pot, a lantern.
+- [x] 10. Kitchen: fireplace, table, shelf, sacks, pot, a lantern.
 
 ## Last check
 

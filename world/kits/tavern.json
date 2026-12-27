@@ -79,6 +79,13 @@
     {"part": "candle", "id": "loft_candle_a", "on": "loft_chest_a.top", "at": [0, 0]},
     {"part": "prop", "id": "loft_bed_b", "model": "bed", "against": "loft.right", "at": "25%"},
     {"part": "chest", "id": "loft_chest_b", "against": "loft.front", "at": "90%"},
-    {"part": "candle", "id": "loft_candle_b", "on": "loft_chest_b.top", "at": [0, 0]}
+    {"part": "candle", "id": "loft_candle_b", "on": "loft_chest_b.top", "at": [0, 0]},
+    {"part": "fireplace", "id": "kitchen_fire", "against": "kitchen.right", "at": "50%", "size": [1.4, 0.55], "lit": true},
+    {"part": "table", "id": "kitchen_table", "on": "kitchen.floor", "at": [0, -0.9], "size": [1.1, 0.7]},
+    {"part": "shelf", "id": "kitchen_shelf", "against": "kitchen.back", "at": "25%", "z": 1.4, "items": "plates"},
+    {"part": "prop", "id": "kitchen_sack_a", "model": "sack", "on": "kitchen.floor", "at": [1.15, 1.2]},
+    {"part": "prop", "id": "kitchen_sack_b", "model": "sack", "on": "kitchen.floor", "at": [0.5, 1.6]},
+    {"part": "prop", "id": "kitchen_pot", "model": "pot", "on": "kitchen.floor", "at": [1.15, -1.15]},
+    {"part": "lantern", "id": "kitchen_lantern", "on": "kitchen.ceiling", "at": [0, 0.9], "drop": 1.2}
   ]
 }
