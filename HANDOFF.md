@@ -140,10 +140,10 @@ solver. Post is the user's job.
   (village_layout.blend).
 - Faces: char_geo.py now makes the face the user chose (concept E2: flat
   front, square dot eyes, quiet mouth; goblins and the boss in the same
-  style). Characters already in the .blend still have the OLD faces: with
-  the file open in Blender run `python character.py refresh` in world/
-  (not used on the full village yet), look at the result, and save only
-  after the user agrees.
+  style). All 27 people, goblins and the boss were made again with it in
+  the live session (2026-12-27) and checked; this is NOT saved yet, the
+  user decides. Copy of the file just before:
+  world/village/village_before_faces_backup.blend.
 - Open:
   The scene ends at frame 250 but the walker loops run to about frame 2300.
   The gate and the crypt are not linked (separate scenes). wpn_breastplate

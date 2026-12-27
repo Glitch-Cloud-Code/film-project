@@ -36,7 +36,7 @@ def char_mesh(name, V, F, C):
 class Walker:
     """Finds a way on the real surfaces of the scene: ground, roads, bridges, floors, stairs."""
     def __init__(self, sc, radius, height, roads=(), area=None):
-        self.sc = sc; self.dep = sc.view_layers[0].depsgraph; sc.view_layers[0].update(); self.dep.update(); self.r = radius * .9 + .04; self.h = height; self.step = max(.32, .2 * height); self.g = min(.5, max(.25, radius * .8)); self.memo = {}; self.roads = set(roads); self.block = {}; self.water = {}; self.avoid = []
+        self.sc = sc; sc.view_layers[0].update(); self.dep = sc.view_layers[0].depsgraph; self.dep.update(); self.r = radius * .9 + .04; self.h = height; self.step = max(.32, .2 * height); self.g = min(.5, max(.25, radius * .8)); self.memo = {}; self.roads = set(roads); self.block = {}; self.water = {}; self.avoid = []
         if area:
             self.load(area)
 

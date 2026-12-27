@@ -4,7 +4,7 @@ def prop_all(sc): return [o for o in sc.objects if "prop_model" in o]
 
 def prop_rest(sc, x, y, top, skip):
     """The highest surface below `top` above the ground at x, y. So things lie on tables, not on roofs."""
-    dep = sc.view_layers[0].depsgraph; te = sc.objects.get("terrain"); g = None
+    sc.view_layers[0].update(); dep = sc.view_layers[0].depsgraph; te = sc.objects.get("terrain"); g = None
     if te is not None and "dungeon" not in sc:
         m = te.matrix_world.inverted(); ok, p, _n, _i = te.ray_cast(m @ Vector((x, y, 200)), (m.to_3x3() @ Vector((0, 0, -1))).normalized()); g = (te.matrix_world @ p).z if ok else None
     elif "dungeon" in sc:

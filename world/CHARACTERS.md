@@ -56,6 +56,9 @@ there is no face and no beard.
 `show NAME`, `list`, `remove NAME ...`, `refresh` (builds the characters again
 after the ground, the frame rate or the shape code in `char_geo.py` changed).
 
+`undo` builds a character again from its old recipe with the code of now. It does
+not bring back a shape from before a change in `char_geo.py`.
+
 ## When it says STOP
 
 Nothing was changed. The message says what to do. "There is no way" names the
