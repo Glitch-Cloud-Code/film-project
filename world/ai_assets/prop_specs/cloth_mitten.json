@@ -1,0 +1,7 @@
+{"about": "wool mitten lying flat with thumb lobe and cream cuff",
+ "parts": [
+  {"id": "palm", "shape": "box", "size": [0.045, 0.06, 0.024], "at": [0, 0, 0.012], "color": "#b03030"},
+  {"id": "tip", "shape": "ball", "size": [0.045, 0.045, 0.024], "at": [0, 0.045, 0.012], "sides": 6, "rings": 4, "color": "#b03030"},
+  {"id": "thumb", "shape": "ball", "size": [0.02, 0.03, 0.02], "at": [0.028, -0.005, 0.01], "sides": 5, "rings": 3, "turn": [0, 0, -35], "color": "#b03030"},
+  {"id": "cuff", "shape": "box", "size": [0.052, 0.03, 0.03], "at": [0, -0.045, 0.015], "color": "#e8e0d0"}
+ ]}
