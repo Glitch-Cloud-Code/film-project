@@ -59,6 +59,8 @@ the bridge.
 - `dungeon.py` (with `dungeon_geo.py` and `dungeon_bl.py`) makes
   dungeons as their own scenes from the plans in `kits/dungeons/`; see
   `DUNGEON.md`.
+- `lighting.py` + `lighting_bl.py` — sun, moon, sky, window glow and street
+  lamps, all driven by one hour. Guide: `LIGHTING.md`.
 
 ## QA
 

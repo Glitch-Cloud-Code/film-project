@@ -24,6 +24,8 @@ trust. These rules are mandatory for every session and every commit.
 | world/PROPS.md | How to place finished props with props.py | props.py commands change |
 | world/REBUILD_PLAN.md | Work list for replacing the placeholders in the village | an item is done or added |
 | world/CHARACTERS.md | How to make, place and animate people, animals and monsters with character.py | character.py commands, presets, items or actions change |
+| world/LIGHTING.md | How to switch day and night and place street lamps with lighting.py | lighting.py commands or the hour rules change |
+| world/TAVERN_PLAN.md | Work list for the new tavern (kits/tavern.json) | a step is done |
 | world/DUNGEON.md | How to make dungeons with dungeon.py | dungeon.py commands, themes or rooms change |
 | world/TOOLKIT_PLAN.md | Work items and decisions for the character and dungeon tools | a tool item is added or done |
 | world/LANDSCAPE.md | How to make water, roads and forests with landscape.py | landscape.py commands change |
