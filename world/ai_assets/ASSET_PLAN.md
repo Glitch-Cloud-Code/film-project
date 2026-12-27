@@ -14,7 +14,11 @@ default). Match those, do not go higher.
 
 1. Reference: one object, whole, on a plain background, saved as
    `refs/NAME.png`. Started work already has refs; new items get refs
-   fetched from the web (OSRS wiki item art is the style source).
+   fetched from the web (OSRS wiki item art is the style source). If a
+   mesh comes out with detached islands or the wrong object count, the
+   reference is usually the cause — a photo of several fruits made the
+   banana bunch fragment; a single-object OSRS wiki `NAME_detail.png`
+   render fixed it.
 2. Mesh: `python tripio.py run NAME` (see TRIPIO.md). Small props
    `--faces 3000`; furniture, weapons and armor use the default.
    Expect 1 to 5 minutes per image.
@@ -31,7 +35,7 @@ family so colours stay consistent.
 
 | Family | Props to paint | Done |
 | --- | --- | --- |
-| Fruit (10) | banana, cherry, coconut, grape, lemon, orange, pineapple, strawberry, watermelon | apple |
+| Fruit (10) | cherry, coconut, grape, lemon, orange, pineapple, strawberry, watermelon | apple, banana |
 | Veg (10) | cabbage, carrot, cucumber, garlic, leek, onion, pumpkin, radish, turnip | potato |
 | Cloth (10) | belt, boot, cloak, dress, glove, hat, mitten, robe, scarf, tunic | — |
 | Tool (10) | awl, axe, chisel, file, hammer, handsaw, needle_thread, pliers, scissors, shovel | — |
@@ -68,7 +72,7 @@ coin, coins_pile, coin_pouch, chest.
 
 ## Status
 
-- Phase 1: in progress. Done: apple. Next: banana.
+- Phase 1: in progress. Done: apple, banana. Next: cherry.
 - Phases 2–5: not started.
 
 Update the status lines as items land. One item per commit.
