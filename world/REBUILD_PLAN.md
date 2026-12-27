@@ -44,30 +44,30 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       alcove (`kits/house11.json`); replaced its placeholder in place
 
 ### 2. Smithy and church
-- [x] smithy — 2026-12-27: open-front shed already had the stone forge with
+- [x] smithy ï¿½ 2026-12-27: open-front shed already had the stone forge with
       fire, anvil and water quench; seated it on the ground (it floated
       0.86 m), added a tool rack (`kits/smithy_rack.json`) on the east wall
       and placed tool_hammer and tool_axe on its shelf, sword and shield
       on the floor
-- [x] church — 2026-12-27: the example chapel copied to `kits/church.json`
+- [x] church ï¿½ 2026-12-27: the example chapel copied to `kits/church.json`
       replaces the floating placeholder box: stone nave with pews and
       altar, tower with spire and pointed door facing the village, rose
       window, stained glass, buttresses, crosses
 
 ### 3. Other houses
-- [x] house0 — 2026-12-27: stone cottage with a slate roof and a brick
+- [x] house0 ï¿½ 2026-12-27: stone cottage with a slate roof and a brick
       chimney over the right hearth (`kits/house0.json`); replaced its
       placeholder in place
-- [x] house1 — 2026-12-27: plank cottage with a shingle roof and a
+- [x] house1 ï¿½ 2026-12-27: plank cottage with a shingle roof and a
       light-stone chimney over the left hearth (`kits/house1.json`);
       replaced its placeholder in place
-- [x] house2 — 2026-12-27: plaster cottage with a thatch roof and a brick
+- [x] house2 ï¿½ 2026-12-27: plaster cottage with a thatch roof and a brick
       chimney over the right hearth (`kits/house2.json`); replaced its
       placeholder in place
-- [x] house3 — 2026-12-27: birch-log cottage with a shingle roof and a
+- [x] house3 ï¿½ 2026-12-27: birch-log cottage with a shingle roof and a
       brick chimney over the left hearth (`kits/house3.json`); replaced
       its placeholder in place
-- [x] house4 — 2026-12-27: plank cottage with a slate roof and a brick
+- [x] house4 ï¿½ 2026-12-27: plank cottage with a slate roof and a brick
       chimney over the left hearth (`kits/house4.json`); replaced its
       placeholder in place
 - [x] house12 â€” 2026-12-27: grey stone cottage with a thatch roof,
@@ -81,13 +81,21 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       brick chimney over the right hearth (`kits/house14.json`); the
       placeholder plot touched the field fence, so it sits 4.5 m north-
       west of it on free ground
-- [x] house15 — 2026-12-27: birch-log cottage with a thatch roof and a
+- [x] house15 ï¿½ 2026-12-27: birch-log cottage with a thatch roof and a
       light-stone chimney over the right hearth (`kits/house15.json`);
       replaced its placeholder in place
 
 ### 4. Farm buildings
-- [ ] granary3 and granary6: wood, on short stone feet, ladder, sacks
-- [ ] coop0, coop2, coop5: small wooden hen houses with a ramp
+- [x] granary3 and granary6 â€” 2026-12-27: `kits/granary3.json` (copied to
+      granary6) replaces both placeholders: plank body on a short stone
+      base, shingle roof, door with steps, ladder at the back, three sacks
+      inside; granary3 moved 4.2 m SW off house5, granary6 2.9 m NW off
+      gtree3
+- [x] coop0, coop2, coop5 â€” 2026-12-27: `kits/coop0.json` (copied to coop2,
+      coop5) replaces the three placeholders: plank hut on a stone skid,
+      plank roof, door with plank ramp, three-sided post-and-rail yard;
+      coop0 moved 16.5 m W off house6 and the road, coop5 11.6 m E off the
+      field fences
 
 ### 5. Water, roads, trees (`landscape.py map` first)
 - [ ] the old blue stream (`old_stream`) becomes a real creek with a bridge or
