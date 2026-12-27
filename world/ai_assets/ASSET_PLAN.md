@@ -96,8 +96,9 @@ coin, coins_pile, coin_pouch, chest.
 - Phase 2: DONE — stool, table, shelf, wardrobe, chair, rug, cauldron, kettle, frying_pan, plate, bowl, broom, bucket (13), all with prop_kit.py.
 - Phase 3: DONE — wheat_stalk, wheat_sheaf, herb_plant, bush, fern, wildflowers, reeds, herb_bundle (8), all with prop_kit.py.
 - Phase 4: DONE — sword, shield_kite (earlier) plus battleaxe, mace, spear, helm_med, breastplate, bow, arrows, staff (8), all with prop_kit.py.
-  Next: Phase 5 gold (coin, coin_pouch, chest; coins_pile already done) with prop_kit.py.
-- Phases 3–5: sword, shield_kite, coins_pile are done. The rest is open.
+- Phase 5: DONE — coins_pile (earlier) plus gold_coin, gold_coin_pouch, gold_chest (3), all with prop_kit.py.
+
+**FULL PLAN COMPLETE.** 92 textured GLBs in textured/. Update the status lines as items land. One item per commit.
 
 Update the status lines as items land. One item per commit.
 
