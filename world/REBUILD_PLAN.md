@@ -61,7 +61,10 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
 - [x] house13 — 2026-12-27: half-timbered plaster cottage with a
       shingle roof and a brick chimney on the back over the back hearth
       (`kits/house13.json`); replaced its placeholder in place
-- [ ] house14
+- [x] house14 — 2026-12-27: plank-walled cottage with a slate roof and a
+      brick chimney over the right hearth (`kits/house14.json`); the
+      placeholder plot touched the field fence, so it sits 4.5 m north-
+      west of it on free ground
 - [ ] house15
 
 ### 4. Farm buildings

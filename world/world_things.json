@@ -825,16 +825,40 @@
   "house14": {
    "kind": "building",
    "body": [
-    "house14_chimney",
-    "house14_door",
     "house14_roof",
-    "house14_walls",
-    "house14_win+2",
-    "house14_win-2"
+    "house14_door",
+    "house14_front_window",
+    "house14_right_window",
+    "house14_back_window",
+    "house14_chimney",
+    "house14_fireplace",
+    "house14_hall_rug",
+    "house14_table",
+    "house14_table_candle",
+    "house14_chest",
+    "house14_shelf",
+    "house14_cupboard",
+    "house14_stool",
+    "house14_hall_lantern",
+    "house14_hall",
+    "house14_chair_a",
+    "house14_chair_b",
+    "house14_tankard",
+    "house14_crate",
+    "house14_pot",
+    "house14_light_1",
+    "house14_light_2",
+    "house14_light_3"
    ],
    "front": [
-    "house14_walls",
+    "house14_roof",
     -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house14_foundation",
+   "below": [
+    "house14_steps"
    ]
   },
   "house15": {
