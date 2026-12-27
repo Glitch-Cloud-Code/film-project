@@ -10,3 +10,7 @@ engine_cycle_test_err.txt
 # Safety net: the studio key lives in X:\tools\studio_api_key.txt, outside
 # the repo. This entry only catches it if someone recreates it here.
 studio_api_key.txt
+
+# tripio.py run state and logs
+.tripio/
+*.part.glb

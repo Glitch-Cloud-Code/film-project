@@ -1,18 +1,15 @@
 """Run TripoSG image-to-3D for a list of jobs in ONE process.
 
-The old cycle invoked `python -m scripts.inference_triposg` once per image, so
-every image re-downloaded/checked the weights and reloaded the whole TripoSG
-pipeline (DiT + VAE) onto the one GPU. That repeated load is what churned and
-exhausted VRAM. This runner loads the pipeline and the RMBG background remover
-exactly once, then generates every mesh in the job list.
+tripio.py starts this; run that instead (guide: TRIPIO.md). The pipeline and
+the background remover load once, then every image in the job list is made.
 
 Job list is JSON: [{"name": ..., "image": ..., "output": ..., "faces": 20000,
-"seed": 42, "steps": 50, "guidance": 7.0}, ...]. Per-job keys override the
-defaults on the command line.
+"seed": 42, "steps": 50, "guidance": 7.0}, ...].
 
-Usage:
-    python tripio_batch.py --jobs jobs.json [--repo X:\tools\triposg]
-Writes a result JSON next to the job list and exits 0 if every job succeeded.
+Each step is appended to the events file as one JSON line: ready, start, done.
+A mesh is written beside its target and moved into place only when it is
+usable, so a failed image never damages an existing file. With --parent the
+process ends when that one does, so it cannot keep the GPU on its own.
 """
 from __future__ import annotations
 
@@ -20,6 +17,7 @@ import argparse
 import json
 import os
 import sys
+import threading
 import time
 import traceback
 
@@ -69,63 +67,97 @@ def simplify(mesh, n_faces):
     return trimesh.Trimesh(vertices=out.vertex_matrix(), faces=out.face_matrix())
 
 
+def make_mesh(job, torch, pipe, rmbg, prepare_image) -> int:
+    """One image -> one GLB at job["output"]. Returns the face count; raises when the mesh is unusable."""
+    import numpy as np
+    import trimesh
+    img = prepare_image(job["image"], bg_color=np.array([1.0, 1.0, 1.0]), rmbg_net=rmbg)
+    outputs = pipe(
+        image=img,
+        generator=torch.Generator(device=pipe.device).manual_seed(int(job.get("seed", 42))),
+        num_inference_steps=int(job.get("steps", 50)),
+        guidance_scale=float(job.get("guidance", 7.0)),
+    ).samples[0]
+    if outputs[0] is None or len(outputs[0]) == 0:
+        raise ValueError("TripoSG made an empty mesh; try another --seed or a clearer reference image")
+    mesh = trimesh.Trimesh(outputs[0].astype(np.float32), np.ascontiguousarray(outputs[1]))
+    faces = int(job.get("faces", 20000))
+    if faces > 0:
+        mesh = simplify(mesh, faces)
+    if len(mesh.faces) < 50 or not np.isfinite(mesh.vertices).all() or max(mesh.extents) < 1e-3:
+        raise ValueError(f"unusable mesh ({len(mesh.faces)} faces); try another --seed or a clearer reference image")
+    out = os.path.abspath(job["output"])
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    tmp = f"{out}.{os.getpid()}.part.glb"
+    try:
+        mesh.export(tmp)
+        for wait in (0.5, 1, 2, 4, 8, None):      # Blender or a virus scanner may hold the old file for a moment
+            try:
+                os.replace(tmp, out)
+                break
+            except PermissionError:
+                if wait is None:
+                    raise
+                time.sleep(wait)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    return len(mesh.faces)
+
+
+def exit_with_parent(pid: int) -> None:
+    """End this process as soon as process `pid` ends, however it died."""
+    import ctypes
+    k32 = ctypes.WinDLL("kernel32")
+    k32.OpenProcess.restype = ctypes.c_void_p
+    k32.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint32)
+    handle = k32.OpenProcess(0x00100000, False, pid)
+
+    def watch():
+        if handle:
+            k32.WaitForSingleObject(handle, 0xFFFFFFFF)
+        os._exit(9)
+    threading.Thread(target=watch, daemon=True).start()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", required=True, help="path to the job-list JSON")
+    ap.add_argument("--events", required=True, help="JSON-lines file that gets one line per step")
     ap.add_argument("--repo", default=r"X:\tools\triposg")
-    ap.add_argument("--steps", type=int, default=50)
-    ap.add_argument("--guidance", type=float, default=7.0)
-    ap.add_argument("--results", default=None, help="result JSON path (default: <jobs>.result.json)")
+    ap.add_argument("--parent", type=int, default=0, help="exit when this process id ends")
     args = ap.parse_args()
+    if args.parent:
+        exit_with_parent(args.parent)
+    events = os.path.abspath(args.events)
 
-    jobs_path = os.path.abspath(args.jobs)
-    results_path = args.results or (jobs_path + ".result.json")
-    with open(jobs_path, "r", encoding="utf-8-sig") as f:  # tolerate a BOM from PowerShell
+    def tell(event, **fields):
+        with open(events, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"event": event, **fields}) + "\n")
+
+    with open(args.jobs, "r", encoding="utf-8-sig") as f:
         jobs = json.load(f)
-    if isinstance(jobs, dict):  # a single job, not a list
-        jobs = [jobs]
-
     torch, pipe, rmbg, prepare_image, device = load_pipeline(args.repo)
+    if device != "cuda":
+        raise SystemExit("CUDA is not available; on the CPU one image would take hours")
+    tell("ready")
 
-    results = []
     ok = True
     for i, job in enumerate(jobs):
-        name = job.get("name") or os.path.splitext(os.path.basename(job["image"]))[0]
-        out = job["output"]
-        entry = {"name": name, "image": job["image"], "output": out, "ok": False}
-        t0 = time.time()
+        name, t0 = job["name"], time.time()
+        tell("start", name=name)
         try:
-            import numpy as np
-            img = prepare_image(job["image"], bg_color=np.array([1.0, 1.0, 1.0]), rmbg_net=rmbg)
-            outputs = pipe(
-                image=img,
-                generator=torch.Generator(device=pipe.device).manual_seed(int(job.get("seed", 42))),
-                num_inference_steps=int(job.get("steps", args.steps)),
-                guidance_scale=float(job.get("guidance", args.guidance)),
-            ).samples[0]
-            import trimesh
-            mesh = trimesh.Trimesh(outputs[0].astype(np.float32), np.ascontiguousarray(outputs[1]))
-            faces = int(job.get("faces", 20000))
-            if faces > 0:
-                mesh = simplify(mesh, faces)
-            os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-            mesh.export(out)
-            entry.update(ok=True, seconds=round(time.time() - t0, 1))
-            print(f"[{i+1}/{len(jobs)}] OK  {name} -> {out} ({entry['seconds']}s)", flush=True)
+            faces = make_mesh(job, torch, pipe, rmbg, prepare_image)
+            tell("done", name=name, ok=True, faces=faces, seconds=round(time.time() - t0, 1))
+            print(f"[{i+1}/{len(jobs)}] OK  {name}", flush=True)
         except Exception as e:  # keep going; one bad image must not kill the batch
-            entry["error"] = f"{type(e).__name__}: {e}"
-            entry["seconds"] = round(time.time() - t0, 1)
             ok = False
-            print(f"[{i+1}/{len(jobs)}] FAIL {name}: {entry['error']}", flush=True)
             traceback.print_exc()
+            tell("done", name=name, ok=False, error=f"{type(e).__name__}: {e}"[:400],
+                 seconds=round(time.time() - t0, 1))
+            print(f"[{i+1}/{len(jobs)}] FAIL {name}", flush=True)
         finally:
-            if device == "cuda":
-                torch.cuda.empty_cache()
-        results.append(entry)
-
-    with open(results_path, "w", encoding="utf-8") as f:
-        json.dump({"all_ok": ok, "results": results}, f, indent=2)
-    print(f"batch {'OK' if ok else 'FAILED'}; results -> {results_path}", flush=True)
+            torch.cuda.empty_cache()
     return 0 if ok else 1
 
 

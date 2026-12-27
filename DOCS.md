@@ -16,6 +16,7 @@ trust. These rules are mandatory for every session and every commit.
 | world/VILLAGE_PLAN.md | Village layout plan and zone table | layout decisions change |
 | greensolve/README.md | Solver details | solver changes |
 | world/ai_assets/CREASE_TEX.md | How to texture props with crease_tex.py | crease_tex.py commands or spec keys change |
+| world/ai_assets/TRIPIO.md | How to make prop meshes with tripio.py next to Basalt | tripio.py commands, exit codes or limits change |
 | world/WORLD_MOVE.md | How to move buildings and props with world_move.py | world_move.py commands or world_things.json format change |
 | world/BUILD_KIT.md | How to model and furnish buildings and structures with build_kit.py | build_kit.py commands, parts or keys change |
 | world/LANDSCAPE.md | How to make water, roads and forests with landscape.py | landscape.py commands change |

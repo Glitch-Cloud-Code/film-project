@@ -114,8 +114,11 @@ solver. Post is the user's job.
   on new issues; known-good exceptions live in qa/ignore.json. QA reads
   the saved scene; it never edits scenes.
 - Asset library: world/ai_assets/ holds 60 generated props (gen_*.glb)
-  and their reference images (refs/), used by the cottages. The
-  generation pipeline scripts are legacy. Intermediate texture output
+  and their reference images (refs/), used by the cottages. Make
+  new ones with world/ai_assets/tripio.py (world/ai_assets/TRIPIO.md):
+  it borrows the GPU from Basalt and gives it back. Its failure tests
+  pass; a real run next to Basalt is still to be done. The PolyStrata
+  cycle scripts beside it are legacy. Intermediate texture output
   (textured/, textures/) is gitignored.
 - Prop texturing: use world/ai_assets/crease_tex.py (guide: CREASE_TEX.md
   beside it). It splits a prop into numbered patches along its creases; a
