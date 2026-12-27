@@ -35,7 +35,7 @@ family so colours stay consistent.
 
 | Family | Props to paint | Done |
 | --- | --- | --- |
-| Fruit (10) | cherry, coconut, grape, lemon, orange, pineapple, strawberry, watermelon | apple, banana |
+| Fruit (10) | coconut, grape, lemon, orange, pineapple, strawberry, watermelon | apple, banana, cherry |
 | Veg (10) | cabbage, carrot, cucumber, garlic, leek, onion, pumpkin, radish, turnip | potato |
 | Cloth (10) | belt, boot, cloak, dress, glove, hat, mitten, robe, scarf, tunic | — |
 | Tool (10) | awl, axe, chisel, file, hammer, handsaw, needle_thread, pliers, scissors, shovel | — |
@@ -72,7 +72,7 @@ coin, coins_pile, coin_pouch, chest.
 
 ## Status
 
-- Phase 1: in progress. Done: apple, banana. Next: cherry.
+- Phase 1: in progress. Done: apple, banana, cherry. Next: coconut.
 - Phases 2–5: not started.
 
 Update the status lines as items land. One item per commit.
