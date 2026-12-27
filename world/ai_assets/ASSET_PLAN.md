@@ -69,7 +69,7 @@ before the spec workflow; their specs are not in the repo. Re-run
 ## Phase 2 — house furnishing (make + paint, 12)
 
 table, stool, shelf (wall-mounted), wardrobe, rug, cauldron, kettle,
-frying_pan, plate, bowl, broom, bucket.
+frying_pan, plate, bowl, broom, bucket. Chair added 2026-12-27 (furn_chair).
 
 Optional later: candlestick, mirror, clock, oven.
 
@@ -93,7 +93,7 @@ coin, coins_pile, coin_pouch, chest.
 
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
 - Phase 1: DONE — fruit (10), veg (10), cloth (10), tool (10), bullseye_lantern, all with prop_kit.py.
-  Next: Phase 2 house furnishing (table, stool, shelf, wardrobe, rug, cauldron, kettle, frying_pan,
+  Next: the new QA notes at the end of this file, then Phase 2 house furnishing (table, stool, shelf, wardrobe, rug, cauldron, kettle, frying_pan,
   plate, bowl, broom, bucket), with prop_kit.py.
 - Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
 
@@ -104,5 +104,21 @@ Update the status lines as items land. One item per commit.
 A reviewer looks at the finished props and writes here. Fix the recipe, make
 the prop again, then delete its line.
 
+- tool_axe: the head looks like a broken shovel. Handle upright, head near the
+  TOP, on one side: an "outline" with a narrow neck at the handle and a wide,
+  curved cutting edge (about [0,.0],[.05,.02],[.13,.07],[.15,-.02],[.13,-.10],
+  [.05,-.04] around the neck). Lighter thin strip along the edge.
+- cloth_glove, cloth_mitten: lying boxes. Make them stand on the cuff, fingers
+  up: a wide cuff (lathe with "scale": [1, .6]), a flat palm (box with "top"),
+  for the glove four short bars as fingers, for the mitten one flat ball, and a
+  thumb as a bar that leans to the side.
+- cloth_scarf: not recognisable. Fold it: a flat ring (lathe, wide and low, two
+  layers) and two long flat ends (outline) that hang down in front, with 3
+  darker stripes and small fringe boxes at the ends.
+- cloth_tunic: the sleeves are cubes. Use short bars that point down and out
+  from the shoulders ("mirror": "x"), add a dark neck opening and a belt.
+- tool_pliers: two crossed planks. Short curved jaws at the top (outline,
+  mirrored), a round pivot, two long handles (tube, bent outwards) with a
+  darker grip colour.
 - General: a plain ball is never enough. Give each item the one or two features
   that make it recognisable.

@@ -1,0 +1,5 @@
+{"about": "woven rug: deep red base with a gold inner field",
+ "parts": [
+  {"id": "base", "shape": "box", "size": [0.6, 0.4, 0.015], "at": [0, 0, 0.0], "color": "#8a2a22"},
+  {"id": "field", "shape": "box", "size": [0.44, 0.26, 0.008], "at": [0, 0, 0.015], "color": "#c9a227"}
+ ]}
