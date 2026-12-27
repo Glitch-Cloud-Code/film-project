@@ -20,6 +20,7 @@ greensolve/data/test_footage/run_*/corridorkey_out/
 *.exr
 greensolve.egg-info/
 world/out/qa/
+world/village/qa/
 # - undo records and pictures of world_move.py
 world/.world_undo/
 # - pytest cache
