@@ -1755,29 +1755,6 @@
     "tree9_canopy"
    ]
   },
-  "old_stream": {
-   "kind": "fixed",
-   "loose": true,
-   "body": [
-    "ford0",
-    "ford1",
-    "ford2",
-    "stream0",
-    "stream1",
-    "stream10",
-    "stream11",
-    "stream12",
-    "stream13",
-    "stream2",
-    "stream3",
-    "stream4",
-    "stream5",
-    "stream6",
-    "stream7",
-    "stream8",
-    "stream9"
-   ]
-  },
   "spur5": {
    "kind": "fixed",
    "loose": true,

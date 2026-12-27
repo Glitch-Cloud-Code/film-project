@@ -44,30 +44,30 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       alcove (`kits/house11.json`); replaced its placeholder in place
 
 ### 2. Smithy and church
-- [x] smithy � 2026-12-27: open-front shed already had the stone forge with
+- [x] smithy — 2026-12-27: open-front shed already had the stone forge with
       fire, anvil and water quench; seated it on the ground (it floated
       0.86 m), added a tool rack (`kits/smithy_rack.json`) on the east wall
       and placed tool_hammer and tool_axe on its shelf, sword and shield
       on the floor
-- [x] church � 2026-12-27: the example chapel copied to `kits/church.json`
+- [x] church — 2026-12-27: the example chapel copied to `kits/church.json`
       replaces the floating placeholder box: stone nave with pews and
       altar, tower with spire and pointed door facing the village, rose
       window, stained glass, buttresses, crosses
 
 ### 3. Other houses
-- [x] house0 � 2026-12-27: stone cottage with a slate roof and a brick
+- [x] house0 — 2026-12-27: stone cottage with a slate roof and a brick
       chimney over the right hearth (`kits/house0.json`); replaced its
       placeholder in place
-- [x] house1 � 2026-12-27: plank cottage with a shingle roof and a
+- [x] house1 — 2026-12-27: plank cottage with a shingle roof and a
       light-stone chimney over the left hearth (`kits/house1.json`);
       replaced its placeholder in place
-- [x] house2 � 2026-12-27: plaster cottage with a thatch roof and a brick
+- [x] house2 — 2026-12-27: plaster cottage with a thatch roof and a brick
       chimney over the right hearth (`kits/house2.json`); replaced its
       placeholder in place
-- [x] house3 � 2026-12-27: birch-log cottage with a shingle roof and a
+- [x] house3 — 2026-12-27: birch-log cottage with a shingle roof and a
       brick chimney over the left hearth (`kits/house3.json`); replaced
       its placeholder in place
-- [x] house4 � 2026-12-27: plank cottage with a slate roof and a brick
+- [x] house4 — 2026-12-27: plank cottage with a slate roof and a brick
       chimney over the left hearth (`kits/house4.json`); replaced its
       placeholder in place
 - [x] house12 — 2026-12-27: grey stone cottage with a thatch roof,
@@ -81,7 +81,7 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       brick chimney over the right hearth (`kits/house14.json`); the
       placeholder plot touched the field fence, so it sits 4.5 m north-
       west of it on free ground
-- [x] house15 � 2026-12-27: birch-log cottage with a thatch roof and a
+- [x] house15 — 2026-12-27: birch-log cottage with a thatch roof and a
       light-stone chimney over the right hearth (`kits/house15.json`);
       replaced its placeholder in place
 
@@ -98,10 +98,24 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       field fences
 
 ### 5. Water, roads, trees (`landscape.py map` first)
-- [ ] the old blue stream (`old_stream`) becomes a real creek with a bridge or
-      ford at the road
-- [ ] a path from the road to every door that has none
-- [ ] the ball trees (tree0 to tree59, gtree0 to gtree5) become landscape trees
+- [x] the old blue stream — 2026-12-27: `landscape.py creek west_creek`
+      follows the old bed from the north edge through the village to a small
+      pond south of house3, with a wooden bridge where the road crosses;
+      the `old_stream` placeholder (17 objects) is removed. `spur5`, an old
+      road sliver under the road bend at the ford, is left in place for now
+- [ ] QA 18:15: the buildings and the creek are accepted, good work. One fault:
+      the old road strips `spur5` to `spur9` are placeholders too. `spur5` lies
+      IN the creek south of the bridge. Remove all of them (`landscape.py
+      remove NAME`, look at the map after each); the new paths replace them
+- [ ] a path from the road to every door that has none (`landscape.py path`).
+      Lead each path to the door side, not through a building, coop yard or
+      the creek. The two hay bales and the fields stay as they are
+- [ ] the ball trees (tree0 to tree59, gtree0 to gtree5) become landscape trees:
+      a few `forest` features of mixed kinds. A loose wood along the south edge
+      (y -34 to -48), a small wood in the south-east corner behind the fields,
+      single trees or groups of 2 to 4 between the houses. Keep them inside the
+      ground (x -78 to 70, y -63 to 33): some old trees float beyond the edge.
+      Remove the old ball trees only after the new trees stand
 
 ### 6. Life
 - [ ] goods on the market stalls (`PROPS.md`): fruit on one, vegetables on one,
