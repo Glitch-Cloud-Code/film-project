@@ -1,4 +1,5 @@
 # Runs inside Blender after world_move_bl.py. Sent there by lighting.py; do not run it directly.
+import time
 CTRL = "day_night"; COL = "Lighting"; WORLD = "day_night_sky"
 # What the hour does. t is `time` on the control object, 0 to 24.
 RULES = {"day": "smoothstep(5.5,7.5,t)*(1-smoothstep(18,20,t))",
@@ -99,9 +100,11 @@ def li_glass():
             nt.links.new(t.outputs["Color"], b.inputs["Emission Color"])
         else:
             h = nt.nodes.new("ShaderNodeHueSaturation"); h.name = "dn_grey"; h.inputs["Saturation"].default_value = 0; h.inputs["Value"].default_value = 2.2; x = nt.nodes.new("ShaderNodeMix"); x.name = "dn_warm"; x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[0].default_value = 1; I = [i for i in x.inputs if i.type == "RGBA"]; I[1].default_value = (1, .34, .05, 1)
-            nt.links.new(t.outputs["Color"], h.inputs["Color"]); nt.links.new(h.outputs[0], I[0]); nt.links.new(next(o for o in x.outputs if o.type == "RGBA"), b.inputs["Emission Color"])
+            nt.links.new(t.outputs["Color"], h.inputs["Color"]); nt.links.new(h.outputs[0], I[0]); u = nt.nodes.new("ShaderNodeMix"); u.name = "dn_hue"; u.data_type = "RGBA"; J = [i for i in u.inputs if i.type == "RGBA"]; nt.links.new(t.outputs["Color"], J[0]); nt.links.new(next(o for o in x.outputs if o.type == "RGBA"), J[1]); li_drive(u.inputs[0], "default_value", "n", n="lamps"); nt.links.new(next(o for o in u.outputs if o.type == "RGBA"), b.inputs["Emission Color"])
+        out = next(x for x in nt.nodes if x.type == "OUTPUT_MATERIAL"); y = nt.nodes.new("ShaderNodeMixShader"); y.name = "dn_through"; z = nt.nodes.new("ShaderNodeBsdfTransparent"); z.name = "dn_clear"; z.inputs[0].default_value = (.85, .85, .85, 1); s = nt.nodes.new("ShaderNodeLightPath"); s.name = "dn_path"      # light goes through the glass
+        nt.links.new(s.outputs["Is Shadow Ray"], y.inputs[0]); nt.links.new(b.outputs[0], y.inputs[1]); nt.links.new(z.outputs[0], y.inputs[2]); nt.links.new(y.outputs[0], out.inputs["Surface"]); m.use_transparent_shadow = True
         r = nt.nodes.new("ShaderNodeObjectInfo"); r.name = "dn_who"; c = nt.nodes.new("ShaderNodeMath"); c.name = "dn_some"; c.operation = "GREATER_THAN"; c.inputs[1].default_value = -1 if church else .25; k = nt.nodes.new("ShaderNodeMath"); k.name = "dn_on"; k.operation = "MULTIPLY"
-        nt.links.new(r.outputs["Random"], c.inputs[0]); nt.links.new(c.outputs[0], k.inputs[0]); nt.links.new(k.outputs[0], b.inputs["Emission Strength"]); li_drive(k.inputs[1], "default_value", "%s*n" % (1.0 if church else 1.1), n="lamps")
+        nt.links.new(r.outputs["Random"], c.inputs[0]); nt.links.new(c.outputs[0], k.inputs[0]); a = nt.nodes.new("ShaderNodeMath"); a.name = "dn_sky"; a.operation = "ADD"; nt.links.new(k.outputs[0], a.inputs[0]); li_drive(a.inputs[1], "default_value", "0.5*d*(1-n)", d="day", n="lamps"); nt.links.new(a.outputs[0], b.inputs["Emission Strength"]); li_drive(k.inputs[1], "default_value", "%s*n" % (1.0 if church else 1.1), n="lamps")
     return num
 
 
@@ -115,6 +118,7 @@ def li_outside(sc):
 
 
 def li_apply(sc):
+    sc.eevee.gi_irradiance_pool_size = "64"
     return "%d kinds of window glass and %d outside lights follow the hour." % (li_glass(), li_outside(sc))
 
 
@@ -233,14 +237,17 @@ def licmd_remove(q):
     sc = li_scene(q); c = li_ctrl(sc); old = bpy.data.worlds.get(c.get("old_world", ""))
     for m in bpy.data.materials:
         if m.name.startswith("kit_glass_") and m.node_tree and any(x.name.startswith("dn_") for x in m.node_tree.nodes):
-            [f and m.node_tree.animation_data.drivers.remove(f) for f in list(m.node_tree.animation_data.drivers if m.node_tree.animation_data else ())]; [m.node_tree.nodes.remove(x) for x in list(m.node_tree.nodes) if x.name.startswith("dn_")]; b = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED"); b.inputs["Emission Strength"].default_value = 0
+            [f and m.node_tree.animation_data.drivers.remove(f) for f in list(m.node_tree.animation_data.drivers if m.node_tree.animation_data else ())]; [m.node_tree.nodes.remove(x) for x in list(m.node_tree.nodes) if x.name.startswith("dn_")]; b = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED"); b.inputs["Emission Strength"].default_value = 0; m.node_tree.links.new(b.outputs[0], next(x for x in m.node_tree.nodes if x.type == "OUTPUT_MATERIAL").inputs["Surface"])
     for o in sc.objects:
         if o.type == "LIGHT" and "power" in o and COL not in [x.name for x in o.users_collection]:
             o.data.driver_remove("energy"); o.data.energy = o["power"]; del o["power"]
     sc.world = old; col = bpy.data.collections[COL]
     for o in list(col.objects):
         d = o.data if o.type == "LIGHT" else None; bpy.data.objects.remove(o); d and bpy.data.lights.remove(d)
-    bpy.data.collections.remove(col); w = bpy.data.worlds.get(WORLD); w and bpy.data.worlds.remove(w); return dict(lines=["The day and night lighting is gone. Street lamps too."])
+    bpy.data.collections.remove(col); w = bpy.data.worlds.get(WORLD); w and bpy.data.worlds.remove(w); col = bpy.data.collections.get("Room_Light")
+    for o in list(col.objects) if col else ():
+        d, k = o.data, o.type; bpy.data.objects.remove(o); (bpy.data.lights if k == "LIGHT" else bpy.data.lightprobes).remove(d)
+    col and bpy.data.collections.remove(col); return dict(lines=["The day and night lighting is gone. Street lamps too."])
 
 
 def li_street(sc, terrain, at, far=15):
@@ -281,6 +288,81 @@ def licmd_shot(q):
             c.animation_data.action = act
         c.update_tag(); bpy.context.view_layer.update()
     return dict(lines=[])
+
+
+def li_panes(sc):
+    """Every window pane of the kit buildings: object, middle, size, direction out of the glass."""
+    out = []
+    for o in sc.objects:
+        if o.type != "MESH" or not any(m and m.name.startswith("kit_glass_") for m in o.data.materials):
+            continue
+        me = o.data; G = {i for i, m in enumerate(me.materials) if m and m.name.startswith("kit_glass_")}; up = list(range(len(me.vertices)))
+
+        def root(i):
+            while up[i] != i:
+                up[i] = up[up[i]]; i = up[i]
+            return i
+        F = [p for p in me.polygons if p.material_index in G]
+        for p in F:
+            for v in p.vertices[1:]:
+                up[root(v)] = root(p.vertices[0])
+        B = {}
+        for p in F:
+            B.setdefault(root(p.vertices[0]), []).append(p)
+        for ps in B.values():
+            big = max(ps, key=lambda p: p.area); n = (o.matrix_world.to_3x3() @ big.normal).normalized(); V = [o.matrix_world @ me.vertices[v].co for p in ps for v in p.vertices]; side = Vector((0, 0, 1)).cross(n)
+            if side.length < .5:
+                continue
+            side.normalize(); S = [v.dot(side) for v in V]; Z = [v.z for v in V]; c = sum(V, Vector()) / len(V); c += side * ((max(S) + min(S)) / 2 - c.dot(side)); c.z = (max(Z) + min(Z)) / 2; out.append((o, c, max(S) - min(S), max(Z) - min(Z), n))
+    return out
+
+
+def li_rooms(sc, rooms):
+    """Rooms without sky light. rooms: building -> names of its room objects. Daylight comes in at the panes."""
+    col = bpy.data.collections.get("Room_Light") or bpy.data.collections.new("Room_Light")
+    if col.name not in sc.collection.children:
+        sc.collection.children.link(col)
+    for o in [o for o in col.objects if o.get("house") in rooms]:
+        d, t = o.data, o.type; bpy.data.objects.remove(o); (bpy.data.lights if t == "LIGHT" else bpy.data.lightprobes).remove(d)
+    boxes = []; probes = []
+    for h, R in rooms.items():
+        for n in R:
+            o = sc.objects.get(n)
+            if o is None:
+                continue
+            B = [Vector(v) for v in o.bound_box]; lo = Vector([min(v[i] for v in B) for i in range(3)]); hi = Vector([max(v[i] for v in B) for i in range(3)]); boxes.append((h, o, lo, hi)); e = Vector((.45, .45, .3)); lo, hi = lo - e, hi + e; p = bpy.data.lightprobes.new("room_" + n, "VOLUME"); x = bpy.data.objects.new("room_" + n, p); col.objects.link(x); x["house"] = h; s = (hi - lo) / 2; x.matrix_world = o.matrix_world @ Matrix.Translation((hi + lo) / 2) @ Matrix.Diagonal((*s, 1)); p.resolution_x, p.resolution_y, p.resolution_z = [max(4, min(24, int(round(2 * v / .45)))) for v in s]
+            p.capture_world = False; p.capture_indirect = False; p.capture_emission = False; p.bake_samples = 256; p.influence_distance = .05; x.hide_select = True; probes.append(x)
+    k = 0; had = []
+    for o, c, w, hh, n in li_panes(sc):
+        for h, r, lo, hi in boxes:
+            if not o.name.startswith(h + "_"):
+                continue
+            inv = r.matrix_world.inverted(); a = [inv @ (c + n * d) for d in (.35, -.35)]; ins = [all(lo[i] + .05 < q[i] < hi[i] - .05 for i in range(3)) for q in a]
+            if ins[0] == ins[1] or any((c - x).length < .3 for x in had):
+                continue
+            had.append(c)
+            d = n if ins[0] else -n; k += 1; L = bpy.data.lights.new("daylight_%s_%d" % (h, k), "AREA"); L.shape = "RECTANGLE"; L.size, L.size_y = w, hh; x = bpy.data.objects.new(L.name, L); col.objects.link(x); x["house"] = h; x.hide_select = True; x.location = c + d * .10; x.rotation_mode = "QUATERNION"; x.rotation_quaternion = d.to_track_quat("-Z", "Y"); L.use_shadow = True; L.spread = 2.5; p = 34 * w * hh; li_drive(L, "energy", "%.1f*(d+0.03)" % p, d="day")
+            for i, e in enumerate(("0.62+0.38*min(1,g)", "0.80-0.22*min(1,g)", "1-0.65*min(1,g)")):
+                li_drive(L, "color", e, i, g="gold")
+            break
+    for o in sc.objects:                                         # lamps in the house: low by day
+        h = next((h for h in rooms if o.name.startswith(h + "_light_")), None)
+        if h and o.type == "LIGHT" and "outlamp" not in o:
+            e = o.get("power", o.data.energy); o["power"] = e; li_drive(o.data, "energy", "%g*(0.12+0.5*n)" % e, n="lamps")
+    return probes, k
+
+
+def li_bake(sc, probes):
+    for x in probes:
+        with bpy.context.temp_override(scene=sc, view_layer=sc.view_layers[0], object=x, active_object=x, selected_objects=[x]):
+            bpy.ops.object.lightprobe_cache_bake(subset="ACTIVE")
+
+
+def licmd_rooms(q):
+    sc = li_scene(q); li_ctrl(sc); t = time.time(); P, k = li_rooms(sc, q["rooms"]); bpy.context.view_layer.update(); keep = [(x, x.hide_select) for x in P]; act = bpy.context.view_layer.objects.active
+    for x in P:
+        x.hide_select = False; bpy.context.view_layer.objects.active = x; li_bake(sc, [x]); x.hide_select = True
+    bpy.context.view_layer.objects.active = act; return dict(lines=["%d rooms are dark now, %d windows let the day in (%.0f s)." % (len(P), k, time.time() - t)])
 
 
 def li_main(q):
