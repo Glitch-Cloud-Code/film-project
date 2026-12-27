@@ -1,0 +1,7 @@
+{"about": "smith's hammer, lying flat is up to the scene",
+ "parts": [
+  {"id": "handle", "shape": "tube", "path": [[0, 0, 0], [0, 0, 0.14], [0, 0, 0.3]], "r": [0.017, 0.013, 0.014], "sides": 6, "color": "#8a5c2e"},
+  {"id": "head", "shape": "box", "size": [0.11, 0.042, 0.042], "at": [0, 0, 0.262], "color": "#6d7078", "metal": 0.5},
+  {"id": "face", "shape": "box", "size": [0.022, 0.052, 0.052], "at": [0.062, 0, 0.257], "color": "#8b8f98", "metal": 0.5},
+  {"id": "peen", "shape": "outline", "points": [[-0.054, 0.264], [-0.054, 0.302], [-0.098, 0.288], [-0.098, 0.278]], "thick": 0.04, "color": "#8b8f98", "metal": 0.5}
+ ]}

@@ -1,0 +1,7 @@
+{"about": "heap of gold coins",
+ "parts": [
+  {"id": "heap", "shape": "lathe", "profile": [[0.13, 0], [0.1, 0.03], [0.05, 0.058], [0, 0.068]], "sides": 9, "color": "#c99518", "metal": 0.4},
+  {"id": "edge coins", "shape": "lathe", "profile": [[0.022, 0], [0.022, 0.006]], "sides": 8, "color": "#f0c02c", "metal": 0.4, "copies": {"list": [[0.13, 0.02, 0, 0], [-0.12, 0.06, 0, 0], [0.03, -0.14, 0, 0], [-0.07, -0.12, 0, 0], [0.09, 0.12, 0, 0], [0.17, -0.05, 0, 0]]}},
+  {"id": "coins on the slope", "shape": "lathe", "profile": [[0.022, 0], [0.022, 0.006]], "sides": 8, "at": [0.0, 0, 0.03], "turn": [0, 32, 0], "color": "#f0c02c", "metal": 0.4, "copies": {"ring": 7, "r": 0.092}},
+  {"id": "coins near the top", "shape": "lathe", "profile": [[0.022, 0], [0.022, 0.006]], "sides": 8, "at": [0, 0, 0.056], "turn": [0, 22, 0], "color": "#ffd848", "metal": 0.4, "copies": {"ring": 4, "r": 0.045, "start": 20}}
+ ]}

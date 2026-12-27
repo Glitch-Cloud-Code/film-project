@@ -51,6 +51,7 @@ port 9876) against the live session — see AGENTS.md.
 
 See `greensolve/README.md` for solver details.
 See `world/ai_assets/ASSET_PLAN.md` for the prop production plan,
+`world/ai_assets/PROP_KIT.md` for making small props from recipes (first choice),
 `world/ai_assets/TRIPIO.md` for making new prop meshes,
 `world/ai_assets/CREASE_TEX.md` for texturing props,
 `world/WORLD_MOVE.md` for moving buildings and props,

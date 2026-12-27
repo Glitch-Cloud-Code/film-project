@@ -100,6 +100,8 @@ solver. Post is the user's job.
   (world/DUNGEON.md). Both are tested on a copy of the village only;
   village_layout.blend has no characters and no dungeon yet.
   Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
+- Make small props with world/ai_assets/prop_kit.py (PROP_KIT.md) from
+  recipes in prop_specs/; tripio and crease_tex are the fallback.
 - Make creeks, rivers, roads, paths and forests with world/landscape.py
   (world/LANDSCAPE.md). Tested on a copy only; the village has no
   landscape.py features yet. The old blue stream pieces are listed as

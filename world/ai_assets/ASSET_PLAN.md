@@ -10,7 +10,26 @@ or grain. Existing budget: small props about 500 tris
 (`--faces 3000`), furniture-scale props about 3300 tris (tripio
 default). Match those, do not go higher.
 
-## Pipeline per item
+## START HERE: use prop_kit.py (new, 2026-12-27)
+
+`prop_kit.py` makes a finished, coloured prop from a short recipe in
+2 seconds, without tripio, GPU or painting. **Read `PROP_KIT.md` first and
+use it for every remaining item in all phases**, also for the Phase 1 items
+that have a mesh already: most of their reference photos show heaps, halves
+or several objects, so their meshes are bad. Do not paint those meshes.
+
+Per item: write `prop_specs/NAME.json`, `python prop_kit.py make NAME`, open
+the picture, improve the recipe until the checklist is all yes, commit the
+recipe with the status line below. Use the names in the tables of this plan.
+Commit after each family of up to 5 items; one commit per item is not needed.
+
+Made this way already, as examples: fruit_apple, veg_potato, tool_hammer,
+sword, shield_kite, coins_pile. Do not make these again.
+
+The pipeline below is only for a shape that prop_kit cannot do after three
+tries.
+
+## Old pipeline per item (tripio and paint)
 
 1. Reference: one object, whole, on a plain background, saved as
    `refs/NAME.png`. Started work already has refs; new items get refs
@@ -72,7 +91,8 @@ coin, coins_pile, coin_pouch, chest.
 
 ## Status
 
-- Phase 1: in progress. Done: apple, banana, cherry. Next: coconut.
-- Phases 2–5: not started.
+- Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
+- Phase 1: in progress. Done: apple, banana, cherry, potato, hammer. Next: coconut, with prop_kit.py.
+- Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.
