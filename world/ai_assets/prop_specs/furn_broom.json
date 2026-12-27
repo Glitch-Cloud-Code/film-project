@@ -1,0 +1,5 @@
+{"about": "broom: tapered straw block on the ground with a long leaning handle",
+ "parts": [
+  {"id": "straw", "shape": "bar", "from": [0, 0, 0.16], "to": [0, 0, 0.0], "w": 0.05, "w2": 0.13, "sides": 4, "color": "#b8963f"},
+  {"id": "handle", "shape": "bar", "from": [0, 0, 0.12], "to": [0.09, 0, 0.85], "w": 0.02, "sides": 4, "color": "#8a6230"}
+ ]}
