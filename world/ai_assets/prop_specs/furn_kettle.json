@@ -1,0 +1,12 @@
+{"about": "iron kettle: squat body, domed lid with brass knob, side spout, arched handle",
+ "parts": [
+  {"id": "body", "shape": "lathe", "at": [0, 0, 0.0], "sides": 10, "color": "#3a3a3a",
+   "profile": [[0.0, 0.0], [0.11, 0.0], [0.13, 0.04], [0.12, 0.1], [0.06, 0.125], [0.05, 0.13], [0.0, 0.13]]},
+  {"id": "lid", "shape": "lathe", "at": [0, 0, 0.13], "sides": 10, "color": "#4a4a4a",
+   "profile": [[0.0, 0.0], [0.06, 0.0], [0.05, 0.02], [0.02, 0.035], [0.0, 0.04]]},
+  {"id": "knob", "shape": "ball", "size": [0.025, 0.025, 0.025], "at": [0, 0, 0.17], "sides": 6, "rings": 4, "color": "#c9a227"},
+  {"id": "spout", "shape": "tube", "r": 0.015, "sides": 6, "color": "#3a3a3a",
+   "path": [[0.09, 0, 0.05], [0.13, 0, 0.08], [0.15, 0, 0.12]]},
+  {"id": "handle", "shape": "tube", "r": 0.008, "sides": 5, "color": "#2a2a2a",
+   "path": [[-0.07, 0, 0.12], [-0.06, 0, 0.18], [0.0, 0, 0.21], [0.06, 0, 0.18], [0.07, 0, 0.12]]}
+ ]}
