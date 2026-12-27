@@ -1,0 +1,8 @@
+{"about": "pliers: two crossed steel arms with pivot, standing point-down",
+ "parts": [
+  {"id": "handleL", "shape": "box", "size": [0.012, 0.012, 0.09], "at": [-0.016, 0, 0.0], "turn": [0, 10, 0], "color": "#8a8a8a"},
+  {"id": "handleR", "shape": "box", "size": [0.012, 0.012, 0.09], "at": [0.016, 0, 0.0], "turn": [0, -10, 0], "color": "#8a8a8a"},
+  {"id": "pivot", "shape": "ball", "size": [0.022, 0.014, 0.022], "at": [0, 0, 0.082], "sides": 6, "rings": 4, "color": "#6a6a6a"},
+  {"id": "jawL", "shape": "box", "size": [0.009, 0.01, 0.06], "at": [-0.007, 0, 0.09], "turn": [0, -7, 0], "color": "#9a9a9a"},
+  {"id": "jawR", "shape": "box", "size": [0.009, 0.01, 0.06], "at": [0.007, 0, 0.09], "turn": [0, 7, 0], "color": "#9a9a9a"}
+ ]}
