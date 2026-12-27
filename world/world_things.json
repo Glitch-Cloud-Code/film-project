@@ -1,9 +1,6 @@
 {
  "terrain": "terrain",
- "roads": [
-  "road_ribbon",
-  "road_ribbon_01"
- ],
+ "roads": [],
  "foundation_material": "stone",
  "along_ground": [
   "fence_post",
@@ -1508,45 +1505,6 @@
    "floor_above": 0.15,
    "kit": true,
    "foundation": "dungeon_gate_foundation"
-  }
- },
- "old_roads": {
-  "road_ribbon": {
-   "path": [
-    [
-     -58,
-     -8
-    ],
-    [
-     -40,
-     -14
-    ],
-    [
-     -22,
-     -6
-    ],
-    [
-     -4,
-     -13
-    ],
-    [
-     14,
-     -5
-    ],
-    [
-     32,
-     -12
-    ],
-    [
-     50,
-     -6
-    ],
-    [
-     62,
-     -10
-    ]
-   ],
-   "width": 3.2
   }
  }
 }
