@@ -119,8 +119,9 @@ solver. Post is the user's job.
   placeholders
   in place in the live session, and like house6 they are unsaved like
   everything after the 2026-12-27 save. The road spur now ends at house9's
-  front steps. The path spur5 still
-  leads to house5's old place. The church and the market are planned next.
+  front steps. The old road strips (spur5-spur9) were removed
+  2026-12-27. Paths to doors and the forests that replace the ball trees
+  are the open REBUILD_PLAN items.
 - Make, place and animate characters with world/character.py
   (world/CHARACTERS.md) and dungeons with world/dungeon.py
   (world/DUNGEON.md). Both are tested on a copy of the village only;
@@ -133,9 +134,10 @@ solver. Post is the user's job.
   wpn_breastplate and furn_wardrobe recipes were fixed 2026-12-27:
   breastplate is a flat chest plate, wardrobe doors sit on the front.
 - Make creeks, rivers, roads, paths and forests with world/landscape.py
-  (world/LANDSCAPE.md). Tested on a copy only; the village has no
-  landscape.py features yet. The old blue stream pieces are listed as
-  old_stream in world_things.json.
+  (world/LANDSCAPE.md). In the village west_creek runs from the north
+  edge to a pond south of house3 with a bridge at the ford (2026-12-27);
+  the old stream and the old road strips (spur5-spur9) are removed from
+  the scene and from world_things.json.
 - Current village scene: world/village/village_layout.blend — the
   expanded layout from world/VILLAGE_PLAN.md (winding lane, house
   clusters, tavern, church and market green, fields, fences, woods).

@@ -103,10 +103,11 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       pond south of house3, with a wooden bridge where the road crosses;
       the `old_stream` placeholder (17 objects) is removed. `spur5`, an old
       road sliver under the road bend at the ford, is left in place for now
-- [ ] QA 18:15: the buildings and the creek are accepted, good work. One fault:
-      the old road strips `spur5` to `spur9` are placeholders too. `spur5` lies
-      IN the creek south of the bridge. Remove all of them (`landscape.py
-      remove NAME`, look at the map after each); the new paths replace them
+- [x] QA 18:15 — 2026-12-27: the old road strips are gone. `spur5`, `spur7`,
+      `spur8`, `spur9` were loose placeholder objects, not landscape
+      features, so `build_kit.py remove NAME` removed them (map checked
+      after each); `spur6` had no object left and its stale entry was
+      dropped from `world_things.json`
 - [ ] a path from the road to every door that has none (`landscape.py path`).
       Lead each path to the door side, not through a building, coop yard or
       the creek. The two hay bales and the fields stay as they are

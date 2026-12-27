@@ -1755,41 +1755,6 @@
     "tree9_canopy"
    ]
   },
-  "spur5": {
-   "kind": "fixed",
-   "loose": true,
-   "body": [
-    "spur5"
-   ]
-  },
-  "spur6": {
-   "kind": "fixed",
-   "loose": true,
-   "body": [
-    "spur6"
-   ]
-  },
-  "spur7": {
-   "kind": "fixed",
-   "loose": true,
-   "body": [
-    "spur7"
-   ]
-  },
-  "spur8": {
-   "kind": "fixed",
-   "loose": true,
-   "body": [
-    "spur8"
-   ]
-  },
-  "spur9": {
-   "kind": "fixed",
-   "loose": true,
-   "body": [
-    "spur9"
-   ]
-  },
   "house6": {
    "kind": "building",
    "body": [
