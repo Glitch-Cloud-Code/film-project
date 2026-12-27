@@ -140,9 +140,13 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       add-views; two buckets that landed inside house10's footprint and two
       on house13's lane were moved onto open grass; house12's broom moved
       off the door steps. Snapshot `yard_props_done`
-- [ ] people (`CHARACTERS.md`): innkeeper at the tavern, smith at the smithy,
+- [x] people (`CHARACTERS.md`): innkeeper at the tavern, smith at the smithy,
       three sellers behind stalls, two guards at the road, a hobo, a farmer in the
       field, four villagers who walk between houses with `--loop`.
+      — 2026-12-27: 13 characters; hobo first landed on the church roof and was
+      moved to the church-door grass; sellers turned to face the customers; the
+      four walkers loop west/middle/east house groups, routes checked from above.
+      Snapshot `people_done`
 
 ## Problems
 

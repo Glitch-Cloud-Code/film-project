@@ -124,11 +124,14 @@ solver. Post is the user's job.
   that had none (five doors already sat at the lane edge) and eight `forest`
   features (`south_wood`, `farm_wood`, `grove0`-`grove5`) replaced the 66
   ball trees, which were removed after the new trees stood. REBUILD_PLAN
-  section 5 is done; section 6 (life) is the open work.
+  section 6 (life) is done 2026-12-27: market_path, stall goods, door-yard
+  props at all 15 houses and 13 characters; all of it unsaved in the live
+  session. The plan file is now fully checked off.
 - Make, place and animate characters with world/character.py
   (world/CHARACTERS.md) and dungeons with world/dungeon.py
   (world/DUNGEON.md). Both are tested on a copy of the village only;
-  village_layout.blend has no characters and no dungeon yet.
+  the live village session now carries the 13 REBUILD_PLAN characters
+  (unsaved); there is no dungeon yet.
   Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
 - Place props with world/props.py (world/PROPS.md). The work list for
   replacing the grey-box village is world/REBUILD_PLAN.md.
