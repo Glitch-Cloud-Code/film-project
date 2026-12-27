@@ -40,7 +40,7 @@ commit `kits/tavern.json` and `TAVERN_PLAN.md`, then go to the next step.
 
 ## Inside
 
-- [ ] 8. Hall: a long bar counter with a shelf with jars on the wall behind it
+- [x] 8. Hall: a long bar counter with a shelf with jars on the wall behind it
       and barrels, big fireplace, 3 tables with stools or benches, tankards and
       candles on the tables, rug, ceiling beams, 2 lanterns. There must be a free
       way from the door to the bar, to the stairs and to the kitchen (use an
