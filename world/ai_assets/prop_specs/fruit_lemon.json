@@ -1,0 +1,4 @@
+{"about": "whole lemon",
+ "parts": [
+  {"id": "skin", "shape": "ball", "size": [0.055, 0.055, 0.07], "at": [0, 0, 0.034], "sides": 8, "rings": 6, "color": "#e0d41c"}
+ ]}
