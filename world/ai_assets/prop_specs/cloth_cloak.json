@@ -1,0 +1,5 @@
+{"about": "hanging cape with gold clasp",
+ "parts": [
+  {"id": "cape", "shape": "lathe", "profile": [[0.04, 0.17], [0.05, 0.15], [0.09, 0.06], [0.115, 0.0]], "sides": 8, "color": "#8a1f2a"},
+  {"id": "clasp", "shape": "box", "size": [0.05, 0.03, 0.022], "at": [0, 0, 0.163], "color": "#c9a227", "metal": 0.5}
+ ]}
