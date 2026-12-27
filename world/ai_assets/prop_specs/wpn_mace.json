@@ -1,0 +1,12 @@
+{"about": "war mace: steel shaft with a spiked ball head",
+ "parts": [
+  {"id": "shaft", "shape": "tube", "r": 0.013, "sides": 6, "color": "#8a6230",
+   "path": [[0, 0, 0.0], [0, 0, 0.22], [0, 0, 0.42]]},
+  {"id": "head", "shape": "ball", "size": [0.1, 0.1, 0.1], "at": [0, 0, 0.46], "sides": 8, "rings": 5, "color": "#8a8f96"},
+  {"id": "spikeT", "shape": "bar", "from": [0, 0, 0.46], "to": [0, 0, 0.55], "w": 0.024, "w2": 0.006, "sides": 4, "color": "#8a8f96"},
+  {"id": "spikeX1", "shape": "bar", "from": [0, 0, 0.46], "to": [0.08, 0, 0.46], "w": 0.024, "w2": 0.006, "sides": 4, "color": "#8a8f96"},
+  {"id": "spikeX2", "shape": "bar", "from": [0, 0, 0.46], "to": [-0.08, 0, 0.46], "w": 0.024, "w2": 0.006, "sides": 4, "color": "#8a8f96"},
+  {"id": "spikeY1", "shape": "bar", "from": [0, 0, 0.46], "to": [0, 0.08, 0.46], "w": 0.024, "w2": 0.006, "sides": 4, "color": "#8a8f96"},
+  {"id": "spikeY2", "shape": "bar", "from": [0, 0, 0.46], "to": [0, -0.08, 0.46], "w": 0.024, "w2": 0.006, "sides": 4, "color": "#8a8f96"},
+  {"id": "pommel", "shape": "ball", "size": [0.035, 0.035, 0.035], "at": [0, 0, 0.01], "sides": 6, "rings": 4, "color": "#6a6f75"}
+ ]}
