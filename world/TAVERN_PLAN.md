@@ -17,10 +17,10 @@ commit `kits/tavern.json` and `TAVERN_PLAN.md`, then go to the next step.
 
 ## Outside
 
-- [ ] 1. Main house: ground floor `hall` about 9 x 6.5 m, stone (`stone`), 2.8 m
+- [x] 1. Main house: ground floor `hall` about 9 x 6.5 m, stone (`stone`), 2.8 m
       high. Upper floor `loft` above it, plaster, with a jetty of 0.4 and
       timber on all walls. Steep roof (pitch 48 to 52), `shingles`, ridge x.
-- [ ] 2. Side wing `kitchen` against `hall.right`, about 3.5 x 4.5 m, one
+- [x] 2. Side wing `kitchen` against `hall.right`, about 3.5 x 4.5 m, one
       floor, planks or stone, its own lower roof. All together at most 13 m wide
       and 7.5 m deep.
 - [ ] 3. Front: a wide door near the middle with a porch. Two or three big

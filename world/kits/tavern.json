@@ -1,0 +1,12 @@
+{
+  "note": "New tavern, OSRS style: warm, crooked, full of life. Draft in progress, step by step per TAVERN_PLAN.md.",
+  "kind": "building",
+  "parts": [
+    {"part": "room", "id": "hall", "size": [9, 6.5], "height": 2.8, "wall": "stone", "base": "stone", "base_height": 0.5},
+    {"part": "room", "id": "loft", "above": "hall", "jetty": 0.4, "height": 2.2, "wall": "plaster"},
+    {"part": "timber", "id": "loft_timber", "on": "loft", "spacing": 1.3},
+    {"part": "gable_roof", "id": "roof", "on": "loft", "ridge": "x", "pitch": 50, "overhang": 0.45, "material": "shingles"},
+    {"part": "room", "id": "kitchen", "attach": "hall.right", "size": [3.5, 4.5], "height": 2.3, "wall": "planks", "base": "stone", "base_height": 0.4},
+    {"part": "gable_roof", "id": "kitchen_roof", "on": "kitchen", "ridge": "x", "pitch": 40, "overhang": 0.35, "material": "shingles"}
+  ]
+}
