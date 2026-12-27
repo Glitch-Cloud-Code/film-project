@@ -93,9 +93,9 @@ coin, coins_pile, coin_pouch, chest.
 
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
 - Phase 1: DONE — fruit (10), veg (10), cloth (10), tool (10), bullseye_lantern, all with prop_kit.py.
-  Next: the new QA notes at the end of this file, then Phase 2 house furnishing (table, stool, shelf, wardrobe, rug, cauldron, kettle, frying_pan,
-  plate, bowl, broom, bucket), with prop_kit.py.
-- Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
+- Phase 2: DONE — stool, table, shelf, wardrobe, chair, rug, cauldron, kettle, frying_pan, plate, bowl, broom, bucket (13), all with prop_kit.py.
+  Next: Phase 3 crops and foliage (wheat_stalk, wheat_sheaf, herb_plant, bush, fern, wildflowers, reeds, herb_bundle) with prop_kit.py.
+- Phases 3–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.
 
