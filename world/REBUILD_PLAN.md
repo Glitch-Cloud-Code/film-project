@@ -121,10 +121,13 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       only after the new trees stood; the ground edges are now clean
 
 ### 6. Life
-- [ ] QA 18:55: section 5 accepted. Two things: the market has no path. Lay one
+- [x] QA 18:55: section 5 accepted. Two things: the market has no path. Lay one
       (`landscape.py path market_path`) from the end of `church_path` or the
       road to the open side of the stalls. And run `python props.py snapshot`
       after EVERY item: the last one was missing (check the file time)
+      — 2026-12-27: `market_path` branches off `church_path` at the church
+      porch, runs round the church's east side and ends on the open south
+      side of the stall row; snapshot run after every item from here on
 - [ ] goods on the market stalls (`PROPS.md`): fruit on one, vegetables on one,
       tools on one, cloth on one. Neat groups, one kind next to the other.
 - [ ] props in yards and at doors: barrels, crates, sacks, broom, bucket,
