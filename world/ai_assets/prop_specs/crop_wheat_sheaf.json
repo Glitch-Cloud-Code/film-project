@@ -1,0 +1,13 @@
+{"about": "wheat sheaf: bound cone of straw with golden heads peeking out the top",
+ "parts": [
+  {"id": "bundle", "shape": "lathe", "at": [0, 0, 0.0], "sides": 10, "scale": [1, 0.8], "color": "#c8a848",
+   "profile": [[0.0, 0.0], [0.09, 0.0], [0.07, 0.15], [0.045, 0.3], [0.03, 0.38], [0.0, 0.4]]},
+  {"id": "tie", "shape": "lathe", "at": [0, 0, 0.0], "sides": 10, "scale": [1, 0.8], "color": "#6a4a26",
+   "profile": [[0.072, 0.16], [0.084, 0.16], [0.084, 0.2], [0.072, 0.2]]},
+  {"id": "headL", "shape": "lathe", "at": [-0.03, 0, 0.36], "turn": [0, -14, 0], "sides": 6, "color": "#d4b03c",
+   "profile": [[0.0, 0.0], [0.016, 0.0], [0.02, 0.03], [0.016, 0.07], [0.0, 0.09]]},
+  {"id": "headC", "shape": "lathe", "at": [0, 0.01, 0.38], "sides": 6, "color": "#d4b03c",
+   "profile": [[0.0, 0.0], [0.016, 0.0], [0.02, 0.03], [0.016, 0.07], [0.0, 0.09]]},
+  {"id": "headR", "shape": "lathe", "at": [0.03, -0.01, 0.36], "turn": [0, 14, 0], "sides": 6, "color": "#d4b03c",
+   "profile": [[0.0, 0.0], [0.016, 0.0], [0.02, 0.03], [0.016, 0.07], [0.0, 0.09]]}
+ ]}
