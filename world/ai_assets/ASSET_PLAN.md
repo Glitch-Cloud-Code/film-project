@@ -56,7 +56,7 @@ family so colours stay consistent.
 | --- | --- | --- |
 | Fruit (10) | — | apple, banana, cherry, coconut, grape, lemon, orange, pineapple, strawberry, watermelon |
 | Veg (10) | — | potato, cabbage, carrot, cucumber, garlic, leek, onion, pumpkin, radish, turnip |
-| Cloth (10) | belt, boot, cloak, dress, glove, hat, mitten, robe, scarf, tunic | — |
+| Cloth (10) | boot, cloak, dress, glove, hat, mitten, robe, scarf, tunic | belt |
 | Tool (10) | awl, axe, chisel, file, handsaw, needle_thread, pliers, scissors, shovel | hammer |
 | Lantern (1) | bullseye_lantern | — |
 
@@ -92,7 +92,8 @@ coin, coins_pile, coin_pouch, chest.
 ## Status
 
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
-- Phase 1: in progress. Fruit done (10/10), veg done (10/10). Next: the QA notes at the end of this file, then cloth, starting with belt, with prop_kit.py.
+- Phase 1: in progress. Fruit done (10/10), veg done (10/10). QA rework in
+  progress (grape done; lemon next). Cloth: belt done.
 - Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.
@@ -102,9 +103,6 @@ Update the status lines as items land. One item per commit.
 A reviewer looks at the finished props and writes here. Fix the recipe, make
 the prop again, then delete its line.
 
-- fruit_grape: three balls on sticks look like cherries. Make one hanging
-  bunch: rings of touching grapes (6, 5, 4, 2, 1), wide at the top and pointed
-  at the bottom, a short stem and one leaf.
 - fruit_lemon: it is an egg. Lay it on its side and add a small pointed nub at
   both ends (lathe profile, then turn it).
 - fruit_coconut: add three dark round eyes close together near one end.

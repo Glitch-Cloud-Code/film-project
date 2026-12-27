@@ -1,12 +1,11 @@
-{"about": "bunch of three purple grapes on a stem with leaves",
+{"about": "hanging grape bunch: rings of touching grapes, stem and leaf",
  "parts": [
-  {"id": "berry_low", "shape": "ball", "size": [0.05, 0.05, 0.05], "at": [0, -0.015, 0.025], "sides": 7, "rings": 5, "color": "#a02589"},
-  {"id": "berry_right", "shape": "ball", "size": [0.05, 0.05, 0.05], "at": [0.042, 0.01, 0.055], "sides": 7, "rings": 5, "color": "#a02589"},
-  {"id": "berry_left", "shape": "ball", "size": [0.05, 0.05, 0.05], "at": [-0.046, 0.005, 0.05], "sides": 7, "rings": 5, "color": "#a02589"},
-  {"id": "stem_main", "shape": "tube", "path": [[0, 0, 0.09], [0, 0, 0.14]], "r": 0.006, "sides": 5, "color": "#6a4a1a"},
-  {"id": "stem_left", "shape": "tube", "path": [[0, 0, 0.09], [-0.046, 0.005, 0.072]], "r": 0.005, "sides": 5, "color": "#6a4a1a"},
-  {"id": "stem_right", "shape": "tube", "path": [[0, 0, 0.09], [0.042, 0.01, 0.078]], "r": 0.005, "sides": 5, "color": "#6a4a1a"},
-  {"id": "stem_low", "shape": "tube", "path": [[0, 0, 0.09], [0, -0.015, 0.048]], "r": 0.005, "sides": 5, "color": "#6a4a1a"},
-  {"id": "leaf_left", "shape": "leaf", "path": [[0, 0, 0.135], [-0.035, 0, 0.145], [-0.07, 0, 0.14]], "w": 0.03, "color": "#1e6e1e"},
-  {"id": "leaf_right", "shape": "leaf", "path": [[0, 0, 0.135], [0.035, 0.005, 0.145], [0.07, 0.01, 0.14]], "w": 0.03, "color": "#1e6e1e"}
+  {"id": "g0", "shape": "ball", "size": [0.042, 0.042, 0.042], "at": [0, 0, 0.100], "sides": 5, "rings": 3, "color": "#a02589"},
+  {"id": "g6", "shape": "ball", "size": [0.036, 0.036, 0.036], "at": [0.036, 0, 0.098], "sides": 5, "rings": 3, "copies": {"ring": 6, "r": 0}, "color": "#a02589"},
+  {"id": "g5", "shape": "ball", "size": [0.036, 0.036, 0.036], "at": [0.0306, 0, 0.072], "sides": 5, "rings": 3, "copies": {"ring": 5, "r": 0}, "color": "#a02589"},
+  {"id": "g4", "shape": "ball", "size": [0.036, 0.036, 0.036], "at": [0.0255, 0, 0.048], "sides": 5, "rings": 3, "copies": {"ring": 4, "r": 0}, "color": "#a02589"},
+  {"id": "g2", "shape": "ball", "size": [0.036, 0.036, 0.036], "at": [0.018, 0, 0.026], "sides": 5, "rings": 3, "copies": {"ring": 2, "r": 0}, "color": "#a02589"},
+  {"id": "g1", "shape": "ball", "size": [0.036, 0.036, 0.036], "at": [0, 0, 0.012], "sides": 5, "rings": 3, "color": "#a02589"},
+  {"id": "stem", "shape": "tube", "path": [[0, 0, 0.100], [0.004, 0, 0.135]], "r": 0.005, "sides": 5, "color": "#6a4a1a"},
+  {"id": "leaf", "shape": "leaf", "path": [[0.004, 0, 0.128], [0.032, 0, 0.136], [0.06, 0, 0.13]], "w": 0.02, "fold": 0.3, "color": "#1e6e1e"}
  ]}
