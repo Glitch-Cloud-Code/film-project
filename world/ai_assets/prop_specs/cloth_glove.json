@@ -1,7 +1,9 @@
-{"about": "leather glove lying flat: palm, fingers, thumb and cuff",
+{"about": "glove: standing on a wide cuff, flat palm up, four short fingers and a leaning thumb",
  "parts": [
-  {"id": "palm", "shape": "box", "size": [0.05, 0.06, 0.024], "at": [0, 0, 0.012], "color": "#7a4a26"},
-  {"id": "fingers", "shape": "box", "size": [0.048, 0.035, 0.02], "at": [0, 0.045, 0.01], "top": [0.85, 0.9], "color": "#7a4a26"},
-  {"id": "thumb", "shape": "box", "size": [0.018, 0.035, 0.02], "at": [0.03, -0.012, 0.01], "turn": [0, 0, -40], "color": "#7a4a26"},
-  {"id": "cuff", "shape": "box", "size": [0.056, 0.032, 0.03], "at": [0, -0.045, 0.015], "color": "#5a3a1a"}
+  {"id": "cuff", "shape": "lathe", "at": [0, 0, 0.0], "sides": 8, "scale": [1, 0.6], "color": "#8a8a92",
+   "profile": [[0.0, 0.0], [0.035, 0.0], [0.035, 0.05], [0.0, 0.05]]},
+  {"id": "palm", "shape": "box", "size": [0.07, 0.022, 0.06], "at": [0, 0, 0.05], "top": [0.85, 0.9], "color": "#8a8a92"},
+  {"id": "fingers", "shape": "bar", "from": [0, 0, 0.1], "to": [0, 0, 0.15], "w": 0.014, "sides": 6, "color": "#8a8a92",
+   "copies": {"list": [[-0.024, 0, 0], [-0.008, 0, 0], [0.008, 0, 0], [0.024, 0, 0]]}},
+  {"id": "thumb", "shape": "bar", "from": [0.03, 0, 0.06], "to": [0.052, 0, 0.09], "w": 0.013, "sides": 6, "color": "#8a8a92"}
  ]}
