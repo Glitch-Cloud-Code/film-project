@@ -789,17 +789,38 @@
   "house13": {
    "kind": "building",
    "body": [
-    "house13_chimney",
-    "house13_door",
+    "house13_timber",
     "house13_roof",
-    "house13_walls",
-    "house13_win+2",
-    "house13_win-2"
+    "house13_door",
+    "house13_front_window",
+    "house13_left_window",
+    "house13_right_window",
+    "house13_back_window",
+    "house13_chimney",
+    "house13_fireplace",
+    "house13_hall_rug",
+    "house13_table",
+    "house13_table_candle",
+    "house13_chest",
+    "house13_bench",
+    "house13_stool",
+    "house13_hall_lantern",
+    "house13_hall",
+    "house13_chair_a",
+    "house13_chair_b",
+    "house13_tankard",
+    "house13_crate",
+    "house13_light_1",
+    "house13_light_2",
+    "house13_light_3"
    ],
    "front": [
-    "house13_walls",
+    "house13_timber",
     -90
-   ]
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house13_foundation"
   },
   "house14": {
    "kind": "building",

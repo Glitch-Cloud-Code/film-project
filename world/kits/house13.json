@@ -1,0 +1,213 @@
+{
+ "note": "Half-timbered plaster cottage with a shingle roof and a brick chimney on the back over the back hearth. One furnished room: chest left, bench under the front window, table and chairs mid-room, barrel front-right, crate front-left, stool by the hearth.",
+ "kind": "building",
+ "parts": [
+  {
+   "part": "room",
+   "id": "hall",
+   "size": [
+    5.0,
+    3.8
+   ],
+   "height": 2.4,
+   "wall": "plaster:#e2dccd",
+   "base": "stone",
+   "base_height": 0.4
+  },
+  {
+   "part": "timber",
+   "id": "timber",
+   "on": "hall"
+  },
+  {
+   "part": "gable_roof",
+   "id": "roof",
+   "on": "hall",
+   "ridge": "x",
+   "pitch": 45,
+   "overhang": 0.45,
+   "material": "shingles"
+  },
+  {
+   "part": "door",
+   "id": "door",
+   "on": "hall.front",
+   "at": "35%",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "part": "window",
+   "id": "front_window",
+   "on": "hall.front",
+   "at": "70%",
+   "sill": 1.0,
+   "size": [
+    0.9,
+    0.9
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "window",
+   "id": "left_window",
+   "on": "hall.left",
+   "at": "60%",
+   "sill": 1.0,
+   "size": [
+    0.8,
+    0.9
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "window",
+   "id": "right_window",
+   "on": "hall.right",
+   "at": "50%",
+   "sill": 1.0,
+   "size": [
+    0.8,
+    0.9
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "window",
+   "id": "back_window",
+   "on": "hall.back",
+   "at": [
+    "60%"
+   ],
+   "sill": 1.0,
+   "size": [
+    0.8,
+    0.9
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "chimney",
+   "id": "chimney",
+   "on": "hall.back",
+   "at": "25%",
+   "size": [
+    0.8,
+    0.65
+   ],
+   "above": 0.8,
+   "material": "brick"
+  },
+  {
+   "part": "fireplace",
+   "id": "fireplace",
+   "against": "hall.back",
+   "at": "25%"
+  },
+  {
+   "part": "rug",
+   "id": "hall_rug",
+   "on": "hall.floor",
+   "at": [
+    -0.3,
+    -0.3
+   ],
+   "size": [
+    1.7,
+    1.2
+   ]
+  },
+  {
+   "part": "table",
+   "id": "table",
+   "on": "hall.floor",
+   "at": [
+    -0.3,
+    -0.3
+   ],
+   "size": [
+    1.3,
+    0.75
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "chair_a",
+   "model": "chair",
+   "on": "hall.floor",
+   "at": [
+    -0.3,
+    0.45
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "chair_b",
+   "model": "chair",
+   "on": "hall.floor",
+   "at": [
+    0.65,
+    -0.3
+   ],
+   "rot": 270
+  },
+  {
+   "part": "candle",
+   "id": "table_candle",
+   "on": "table.top"
+  },
+  {
+   "part": "prop",
+   "id": "tankard",
+   "model": "tankard",
+   "on": "table.top",
+   "at": [
+    0.35,
+    0.1
+   ]
+  },
+  {
+   "part": "chest",
+   "id": "chest",
+   "against": "hall.left",
+   "at": "25%"
+  },
+  {
+   "part": "bench",
+   "id": "bench",
+   "against": "hall.front",
+   "at": "70%"
+  },
+  {
+   "part": "prop",
+   "id": "crate",
+   "model": "crate",
+   "on": "hall.floor",
+   "at": [
+    -1.9,
+    -1.28
+   ]
+  },
+  {
+   "part": "stool",
+   "id": "stool",
+   "on": "hall.floor",
+   "at": [
+    0.4,
+    0.9
+   ]
+  },
+  {
+   "part": "lantern",
+   "id": "hall_lantern",
+   "on": "hall.ceiling",
+   "at": [
+    -0.2,
+    0.1
+   ],
+   "drop": 0.2
+  }
+ ]
+}
