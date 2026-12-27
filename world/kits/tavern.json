@@ -27,6 +27,20 @@
     {"part": "outline", "id": "sign_board", "at": [1.1, -3.85, 1.75], "points": [[-0.45, 0], [0.45, 0], [0.45, 0.7], [-0.45, 0.7]], "thick": 0.06, "material": "planks"},
     {"part": "outline", "id": "sign_mug", "at": [1.08, -3.85, 1.95], "points": [[-0.16, 0], [0.16, 0], [0.16, 0.26], [-0.16, 0.26]], "thick": 0.12, "material": "gold"},
     {"part": "outline", "id": "sign_mug_handle", "at": [1.08, -3.85, 1.95], "points": [[0.16, 0.2], [0.28, 0.2], [0.28, 0.06], [0.16, 0.06], [0.16, 0.1], [0.23, 0.1], [0.23, 0.16], [0.16, 0.16]], "thick": 0.12, "material": "gold"},
-    {"part": "outline", "id": "sign_foam", "at": [1.08, -3.85, 2.21], "points": [[-0.18, 0], [0.18, 0], [0.18, 0.06], [0.1, 0.1], [0.0, 0.06], [-0.1, 0.1], [-0.18, 0.06]], "thick": 0.12, "material": "plaster"}
+    {"part": "outline", "id": "sign_foam", "at": [1.08, -3.85, 2.21], "points": [[-0.18, 0], [0.18, 0], [0.18, 0.06], [0.1, 0.1], [0.0, 0.06], [-0.1, 0.1], [-0.18, 0.06]], "thick": 0.12, "material": "plaster"},
+    {"part": "bar", "id": "outlamp_arm_l", "from": [-2.5, -3.23, 2.45], "to": [-2.5, -3.52, 2.45], "size": [0.05, 0.05], "material": "iron"},
+    {"part": "bar", "id": "outlamp_brace_l", "from": [-2.5, -3.24, 2.24], "to": [-2.5, -3.48, 2.43], "size": [0.035, 0.035], "material": "iron"},
+    {"part": "bar", "id": "outlamp_rod_l", "from": [-2.5, -3.47, 2.45], "to": [-2.5, -3.47, 2.34], "size": [0.02, 0.02], "material": "iron"},
+    {"part": "lathe", "id": "outlamp_cap_l", "at": [-2.5, -3.47, 2.34], "profile": [[0, 0.01], [0.03, 0.01], [0.11, -0.06], [0.11, -0.08], [0, -0.08]], "sides": 8, "material": "iron"},
+    {"part": "lathe", "id": "outlamp_body_l", "at": [-2.5, -3.47, 2.0], "profile": [[0, 0], [0.035, 0], [0.035, 0.12], [0, 0.12]], "sides": 8, "material": "plaster"},
+    {"part": "lathe", "id": "outlamp_flame_l", "at": [-2.5, -3.47, 2.12], "profile": [[0, 0], [0.025, 0.03], [0, 0.09]], "sides": 6, "material": "fire"},
+    {"part": "light", "id": "outlamp_light_l", "at": [-2.5, -3.47, 2.16], "power": 40, "color": "#ffb060"},
+    {"part": "bar", "id": "outlamp_arm_r", "from": [0.55, -3.23, 2.45], "to": [0.55, -3.52, 2.45], "size": [0.05, 0.05], "material": "iron"},
+    {"part": "bar", "id": "outlamp_brace_r", "from": [0.55, -3.24, 2.24], "to": [0.55, -3.48, 2.43], "size": [0.035, 0.035], "material": "iron"},
+    {"part": "bar", "id": "outlamp_rod_r", "from": [0.55, -3.47, 2.45], "to": [0.55, -3.47, 2.34], "size": [0.02, 0.02], "material": "iron"},
+    {"part": "lathe", "id": "outlamp_cap_r", "at": [0.55, -3.47, 2.34], "profile": [[0, 0.01], [0.03, 0.01], [0.11, -0.06], [0.11, -0.08], [0, -0.08]], "sides": 8, "material": "iron"},
+    {"part": "lathe", "id": "outlamp_body_r", "at": [0.55, -3.47, 2.0], "profile": [[0, 0], [0.035, 0], [0.035, 0.12], [0, 0.12]], "sides": 8, "material": "plaster"},
+    {"part": "lathe", "id": "outlamp_flame_r", "at": [0.55, -3.47, 2.12], "profile": [[0, 0], [0.025, 0.03], [0, 0.09]], "sides": 6, "material": "fire"},
+    {"part": "light", "id": "outlamp_light_r", "at": [0.55, -3.47, 2.16], "power": 40, "color": "#ffb060"}
   ]
 }
