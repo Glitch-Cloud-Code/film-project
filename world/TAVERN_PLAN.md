@@ -27,9 +27,9 @@ commit `kits/tavern.json` and `TAVERN_PLAN.md`, then go to the next step.
       windows with diamond pattern, shutters and flowers on the ground floor,
       three smaller ones above. A gable or small window on the left side and the
       back too: no wall may be empty.
-- [ ] 4. One big brick or stone chimney on the kitchen side and a small one on
+- [x] 4. One big brick or stone chimney on the kitchen side and a small one on
       the roof.
-- [ ] 5. Hanging sign beside the door, seen from the road: iron or wood bar out
+- [x] 5. Hanging sign beside the door, seen from the road: iron or wood bar out
       of the wall, two short chains, a board, and on the board a golden beer mug
       with white foam made with `outline`. The mug must be clear on both sides.
 - [ ] 6. Two lit lanterns on the front wall, one on each side of the door, about

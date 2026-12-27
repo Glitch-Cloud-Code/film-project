@@ -11,7 +11,7 @@
     {"part": "door", "id": "door", "on": "hall.front", "at": "40%", "size": [1.25, 2.15], "shape": "arch"},
     {"part": "porch", "id": "porch", "on": "hall.front", "at": "40%", "size": [2.2, 1.3], "height": 2.3},
     {"part": "window", "id": "front_window_a", "on": "hall.front", "at": "15%", "sill": 1.0, "size": [1.1, 1.1], "pattern": "diamond", "shutters": "wood_mid", "flowers": true},
-    {"part": "window", "id": "front_window_b", "on": "hall.front", "at": "72%", "sill": 1.0, "size": [1.1, 1.1], "pattern": "diamond", "shutters": "wood_mid", "flowers": true},
+    {"part": "window", "id": "front_window_b", "on": "hall.front", "at": "85%", "sill": 1.0, "size": [1.1, 1.1], "pattern": "diamond", "shutters": "wood_mid", "flowers": true},
     {"part": "window", "id": "loft_front_windows", "on": "loft.front", "at": ["22%", "50%", "78%"], "sill": 0.6, "size": [0.8, 0.9], "pattern": "cross"},
     {"part": "window", "id": "left_window", "on": "hall.left", "at": "50%", "sill": 1.2, "size": [0.8, 0.9], "pattern": "cross"},
     {"part": "window", "id": "left_gable_window", "on": "loft.left", "at": "50%", "sill": 0.9, "size": [0.7, 0.9], "shape": "arch", "pattern": "cross"},
@@ -19,6 +19,14 @@
     {"part": "window", "id": "loft_back_windows", "on": "loft.back", "at": ["30%", "70%"], "sill": 0.7, "size": [0.8, 0.85], "pattern": "cross"},
     {"part": "window", "id": "right_gable_window", "on": "loft.right", "at": "50%", "sill": 0.9, "size": [0.7, 0.9], "shape": "arch", "pattern": "cross"},
     {"part": "chimney", "id": "kitchen_chimney", "on": "kitchen", "at": ["70%", "50%"], "size": [1.1, 0.95], "above": 0.8, "material": "brick"},
-    {"part": "chimney", "id": "roof_chimney", "on": "loft", "at": ["50%", "80%"], "size": [0.7, 0.7], "above": 0.7, "material": "stone"}
+    {"part": "chimney", "id": "roof_chimney", "on": "loft", "at": ["50%", "80%"], "size": [0.7, 0.7], "above": 0.7, "material": "stone"},
+    {"part": "bar", "id": "sign_arm", "from": [1.1, -3.25, 2.75], "to": [1.1, -4.15, 2.75], "size": [0.07, 0.07], "material": "iron"},
+    {"part": "bar", "id": "sign_cross", "from": [0.65, -3.85, 2.75], "to": [1.55, -3.85, 2.75], "size": [0.06, 0.06], "material": "iron"},
+    {"part": "bar", "id": "sign_chain_l", "from": [0.75, -3.85, 2.75], "to": [0.75, -3.85, 2.45], "size": [0.025, 0.025], "material": "iron"},
+    {"part": "bar", "id": "sign_chain_r", "from": [1.45, -3.85, 2.75], "to": [1.45, -3.85, 2.45], "size": [0.025, 0.025], "material": "iron"},
+    {"part": "outline", "id": "sign_board", "at": [1.1, -3.85, 1.75], "points": [[-0.45, 0], [0.45, 0], [0.45, 0.7], [-0.45, 0.7]], "thick": 0.06, "material": "planks"},
+    {"part": "outline", "id": "sign_mug", "at": [1.08, -3.85, 1.95], "points": [[-0.16, 0], [0.16, 0], [0.16, 0.26], [-0.16, 0.26]], "thick": 0.12, "material": "gold"},
+    {"part": "outline", "id": "sign_mug_handle", "at": [1.08, -3.85, 1.95], "points": [[0.16, 0.2], [0.28, 0.2], [0.28, 0.06], [0.16, 0.06], [0.16, 0.1], [0.23, 0.1], [0.23, 0.16], [0.16, 0.16]], "thick": 0.12, "material": "gold"},
+    {"part": "outline", "id": "sign_foam", "at": [1.08, -3.85, 2.21], "points": [[-0.18, 0], [0.18, 0], [0.18, 0.06], [0.1, 0.1], [0.0, 0.06], [-0.1, 0.1], [-0.18, 0.06]], "thick": 0.12, "material": "plaster"}
   ]
 }
