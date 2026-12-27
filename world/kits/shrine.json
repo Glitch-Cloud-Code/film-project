@@ -1927,7 +1927,7 @@
   },
   {
    "part": "lathe",
-   "id": "flame_l",
+   "id": "outlamp_flame_l",
    "at": [
     -2.35,
     -2.75
@@ -1987,7 +1987,7 @@
   },
   {
    "part": "lathe",
-   "id": "flame_r",
+   "id": "outlamp_flame_r",
    "at": [
     2.35,
     -2.75
@@ -2739,7 +2739,7 @@
   },
   {
    "part": "lathe",
-   "id": "campfire",
+   "id": "outlamp_campfire",
    "at": [
     7.5,
     -2.6

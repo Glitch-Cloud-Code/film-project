@@ -196,7 +196,7 @@ solver. Post is the user's job.
 - GLB export must pass use_active_scene=True. Without it every open scene
   is written into the file and re-imports multiply the scenes in Blender.
 
-### Village look (saved in village_layout.blend 2026-12-28 01:22)
+### Village look (saved in village_layout.blend 2026-12-28 01:53)
 
 - `lighting.py` (world/LIGHTING.md): object `day_night`, property `time`
   0-24, drives sun, moon, sky, window glow, 11 street lamps and the light
@@ -215,10 +215,11 @@ solver. Post is the user's job.
 - New tavern: drafted by Qwen in `kits/tavern.json` from
   world/TAVERN_PLAN.md; the old tavern (collection `Tavern`) still stands
   in the village until the draft is finished and checked.
-
-- **Spawn shrine (draft only, not in the village):** `world/kits/shrine.json`, round steps, spawn circle,
-  rune obelisk, crate shack for the hobo; about 18 x 10 m. Look: `python build_kit.py draft shrine`. Open:
-  the user's OK and a place, then build it, run `lighting.py` / `meadow.py` and move `hobo_pat` there.
+- Spawn shrine: `kits/shrine.json`, collection `Shrine`, at the west end of
+  `road_main` on a levelled terrace (both terrain meshes, `terrain` and
+  `terrain_carved`, were changed the same way). `hobo_pat` lives in the camp
+  beside it; `shrine_path` leads to the steps. Parts called `outlamp_...`
+  make its fires light up only in the evening.
 
 ## Open items
 
