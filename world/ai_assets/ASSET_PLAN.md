@@ -58,7 +58,7 @@ family so colours stay consistent.
 | Veg (10) | — | potato, cabbage, carrot, cucumber, garlic, leek, onion, pumpkin, radish, turnip |
 | Cloth (10) | — | belt, boot, cloak, dress, glove, hat, mitten, robe, scarf, tunic — ALL DONE |
 | Tool (10) | — | awl, axe, chisel, file, handsaw, hammer, needle_thread, pliers, scissors, shovel — ALL DONE |
-| Lantern (1) | bullseye_lantern | — |
+| Lantern (1) | — | bullseye_lantern — DONE |
 
 Already painted — use their specs as palette references: barrel, bed,
 bookcase, chair, crate, oil_lantern, candle_lantern, candle_lantern_lit,
@@ -92,8 +92,9 @@ coin, coins_pile, coin_pouch, chest.
 ## Status
 
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
-- Phase 1: in progress. Fruit done (10/10), veg done (10/10), QA rework done
-  (7/7). CLOTH and TOOL DONE. Next: bullseye_lantern (last Phase 1), with prop_kit.py.
+- Phase 1: DONE — fruit (10), veg (10), cloth (10), tool (10), bullseye_lantern, all with prop_kit.py.
+  Next: Phase 2 house furnishing (table, stool, shelf, wardrobe, rug, cauldron, kettle, frying_pan,
+  plate, bowl, broom, bucket), with prop_kit.py.
 - Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.

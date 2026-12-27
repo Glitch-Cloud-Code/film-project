@@ -1,0 +1,6 @@
+{"about": "bullseye lantern: metal can body, round glass lens on the front, carry handle on top",
+ "parts": [
+  {"id": "body", "shape": "lathe", "profile": [[0.03, 0.0], [0.036, 0.01], [0.038, 0.03], [0.038, 0.1], [0.034, 0.115], [0.012, 0.12]], "sides": 10, "color": "#8a8a8a"},
+  {"id": "lens", "shape": "ball", "size": [0.052, 0.02, 0.052], "at": [0, 0.04, 0.065], "sides": 8, "rings": 4, "color": "#a8c0d8"},
+  {"id": "handle", "shape": "tube", "path": [[-0.02, 0, 0.115], [-0.014, 0, 0.14], [0, 0, 0.148], [0.014, 0, 0.14], [0.02, 0, 0.115]], "r": 0.003, "sides": 5, "color": "#6a6a6a"}
+ ]}
