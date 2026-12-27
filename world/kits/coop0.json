@@ -1,0 +1,22 @@
+{
+ "note": "Chicken coop: small plank hut on a low stone skid, door with a plank ramp up to it, and a three-sided post-and-rail yard in front.",
+ "kind": "building",
+ "parts": [
+  {"part": "room", "id": "hut", "size": [2.2, 1.8], "height": 1.8, "wall": "planks", "base": "stone", "base_height": 0.5, "floor": "planks"},
+  {"part": "gable_roof", "id": "roof", "on": "hut", "ridge": "y", "pitch": 45, "overhang": 0.3, "material": "planks"},
+  {"part": "door", "id": "door", "on": "hut.front", "at": "50%", "size": [0.7, 1.2], "steps": false},
+  {"part": "bar", "id": "ramp", "from": [0, -2.0, 0.02], "to": [0, -0.9, 0.5], "size": [0.5, 0.07], "material": "wood_mid"},
+  {"part": "bar", "id": "post_fl", "from": [-2.0, -2.6, 0.0], "to": [-2.0, -2.6, 0.9], "size": [0.1, 0.1], "material": "wood_dark"},
+  {"part": "bar", "id": "post_fr", "from": [2.0, -2.6, 0.0], "to": [2.0, -2.6, 0.9], "size": [0.1, 0.1], "material": "wood_dark"},
+  {"part": "bar", "id": "post_bl", "from": [-2.0, 0.4, 0.0], "to": [-2.0, 0.4, 0.9], "size": [0.1, 0.1], "material": "wood_dark"},
+  {"part": "bar", "id": "post_br", "from": [2.0, 0.4, 0.0], "to": [2.0, 0.4, 0.9], "size": [0.1, 0.1], "material": "wood_dark"},
+  {"part": "bar", "id": "rail_l_lo", "from": [-2.0, -2.6, 0.35], "to": [-2.0, 0.4, 0.35], "size": [0.07, 0.09], "material": "wood_mid"},
+  {"part": "bar", "id": "rail_l_hi", "from": [-2.0, -2.6, 0.7], "to": [-2.0, 0.4, 0.7], "size": [0.07, 0.09], "material": "wood_mid"},
+  {"part": "bar", "id": "rail_r_lo", "from": [2.0, -2.6, 0.35], "to": [2.0, 0.4, 0.35], "size": [0.07, 0.09], "material": "wood_mid"},
+  {"part": "bar", "id": "rail_r_hi", "from": [2.0, -2.6, 0.7], "to": [2.0, 0.4, 0.7], "size": [0.07, 0.09], "material": "wood_mid"},
+  {"part": "bar", "id": "rail_f_lo", "from": [-2.0, -2.6, 0.35], "to": [-0.5, -2.6, 0.35], "size": [0.09, 0.07], "material": "wood_mid"},
+  {"part": "bar", "id": "rail_f_hi", "from": [-2.0, -2.6, 0.7], "to": [-0.5, -2.6, 0.7], "size": [0.09, 0.07], "material": "wood_mid"},
+  {"part": "bar", "id": "rail_f2_lo", "from": [0.5, -2.6, 0.35], "to": [2.0, -2.6, 0.35], "size": [0.09, 0.07], "material": "wood_mid"},
+  {"part": "bar", "id": "rail_f2_hi", "from": [0.5, -2.6, 0.7], "to": [2.0, -2.6, 0.7], "size": [0.09, 0.07], "material": "wood_mid"}
+ ]
+}

@@ -1054,23 +1054,86 @@
   "coop0": {
    "kind": "building",
    "body": [
-    "coop0",
-    "coop_roof0"
-   ]
+    "coop0_roof",
+    "coop0_door",
+    "coop0_ramp",
+    "coop0_post_fl",
+    "coop0_post_fr",
+    "coop0_post_bl",
+    "coop0_post_br",
+    "coop0_rail_l_lo",
+    "coop0_rail_l_hi",
+    "coop0_rail_r_lo",
+    "coop0_rail_r_hi",
+    "coop0_rail_f_lo",
+    "coop0_rail_f_hi",
+    "coop0_rail_f2_lo",
+    "coop0_rail_f2_hi",
+    "coop0_hut"
+   ],
+   "front": [
+    "coop0_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "coop0_foundation"
   },
   "coop2": {
    "kind": "building",
    "body": [
-    "coop2",
-    "coop_roof2"
-   ]
+    "coop2_roof",
+    "coop2_door",
+    "coop2_ramp",
+    "coop2_post_fl",
+    "coop2_post_fr",
+    "coop2_post_bl",
+    "coop2_post_br",
+    "coop2_rail_l_lo",
+    "coop2_rail_l_hi",
+    "coop2_rail_r_lo",
+    "coop2_rail_r_hi",
+    "coop2_rail_f_lo",
+    "coop2_rail_f_hi",
+    "coop2_rail_f2_lo",
+    "coop2_rail_f2_hi",
+    "coop2_hut"
+   ],
+   "front": [
+    "coop2_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "coop2_foundation"
   },
   "coop5": {
    "kind": "building",
    "body": [
-    "coop5",
-    "coop_roof5"
-   ]
+    "coop5_roof",
+    "coop5_door",
+    "coop5_ramp",
+    "coop5_post_fl",
+    "coop5_post_fr",
+    "coop5_post_bl",
+    "coop5_post_br",
+    "coop5_rail_l_lo",
+    "coop5_rail_l_hi",
+    "coop5_rail_r_lo",
+    "coop5_rail_r_hi",
+    "coop5_rail_f_lo",
+    "coop5_rail_f_hi",
+    "coop5_rail_f2_lo",
+    "coop5_rail_f2_hi",
+    "coop5_hut"
+   ],
+   "front": [
+    "coop5_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "coop5_foundation"
   },
   "granary3": {
    "kind": "building",
