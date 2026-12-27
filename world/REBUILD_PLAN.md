@@ -128,8 +128,11 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       — 2026-12-27: `market_path` branches off `church_path` at the church
       porch, runs round the church's east side and ends on the open south
       side of the stall row; snapshot run after every item from here on
-- [ ] goods on the market stalls (`PROPS.md`): fruit on one, vegetables on one,
+- [x] goods on the market stalls (`PROPS.md`): fruit on one, vegetables on one,
       tools on one, cloth on one. Neat groups, one kind next to the other.
+      — 2026-12-27: stall_1 apples + oranges, stall_2 carrots + cabbages,
+      stall_3 standing hammers + lying axes, stall_4 tunics + robes; two
+      groups per counter, checked in the pictures
 - [ ] props in yards and at doors: barrels, crates, sacks, broom, bucket,
       flowers. Two to four per house, not in the way of the door.
 - [ ] people (`CHARACTERS.md`): innkeeper at the tavern, smith at the smithy,
