@@ -1,6 +1,7 @@
 """Flythrough solve test: the solver on frames along the tavern walk.
 
-The frames come from world/flythrough_solve_render.py: the camera walks
+The frames come from world/flythrough_solve_render.py (removed
+2026-12-27; git history keeps it): the camera walks
 the flythrough path (village path, door, ground floor, stair, hall) while
 tag plates sit on the ground and first-floor walls. This test solves
 those frames against the known path and checks the chain end to end.
@@ -54,7 +55,8 @@ def load_json(name):
 
 def main():
     if not os.path.isdir(FRAMES_DIR):
-        print(f"missing frames: {FRAMES_DIR}; run world/flythrough_solve_render.py first")
+        print(f"missing frames: {FRAMES_DIR}; the render script was "
+              "removed 2026-12-27 (see git history)")
         return 1
     frames = sorted(
         os.path.join(FRAMES_DIR, name)
@@ -62,7 +64,8 @@ def main():
         if name.endswith(".png")
     )
     if not frames:
-        print(f"no frames in {FRAMES_DIR}; run world/flythrough_solve_render.py first")
+        print(f"no frames in {FRAMES_DIR}; the render script was "
+              "removed 2026-12-27 (see git history)")
         return 1
     images = [cv2.imread(path) for path in frames]
     gt = load_json("gt.json")

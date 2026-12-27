@@ -69,12 +69,21 @@ asset archive). Diagnostics moved to tools/; generated scenes and
 renders now land in out/ (village/ stays at the root while a Blender
 session holds it). README updated.
 
+## Legacy cleanup (done 2026-12-27, kept as record)
+Deleted the legacy scene builders (build_*.py), render scripts,
+tools/ diagnostics, scratch probes and the asset generation pipeline
+(pipeline.py, texwork.py, bed_*.py, make_sketches.py, fetch_refs.py,
+the PolyStrata cycle scripts and the old tripio.ps1 batch); git history
+keeps them. Removed 8 duplicate prop glbs — 5 *_detail copies
+byte-identical to their base prop, 2 chair copies, 1 sample — and run
+logs/debug artifacts; the prop library is now 52 gen_*.glb. qa.py lost
+its --rebuild headless path: scenes change only through the MCP bridge.
+osrs_style.py stays as the look reference; tripio.py is the current
+mesh tool (TRIPIO.md). The inventory.json item is closed: the builders
+that could regenerate it are gone, git history holds both.
+
 ## Open items
 
 - Real footage: blocked on user measurements (tag size, set layout,
   rolling-shutter readout). Tooling ready: make_print_sheet.py,
   build_layout.py, solve on set, key_test_footage.py.
-- Legacy scene builders (build_*.py) kept as reference under the
-  MCP-only workflow; retire once the village work no longer needs them.
-- world/village/inventory.json deleted 2026-12-26 as a corrupt build
-  artifact; the legacy builders regenerate what it held if needed.

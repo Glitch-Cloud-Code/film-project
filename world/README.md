@@ -9,9 +9,9 @@ saturated colours, warm daylight.
 Scene work happens through the BlenderMCP bridge (addon, socket port
 9876) against the live Blender session. The .blend files are the source
 of truth; new objects go into named collections. The `build_*.py`
-scripts are legacy records of how the scenes were first assembled —
-read them for history, do not run them to change scenes. The project is
-moving away from Python scene files.
+scene builders, render scripts and the asset generation pipeline were
+removed 2026-12-27; git history keeps them. Scenes change only through
+the bridge.
 
 ## Scenes
 
@@ -23,25 +23,22 @@ moving away from Python scene files.
 - `out/tavern/`, `out/smithy/`, `out/cottage/` — per-building preview
   scenes, renders and check images. `out/flythrough/` holds the tavern
   flythrough render. `out/qa/` holds QA output (gitignored).
-- `*_backup.blend` files are manual snapshots; git history is the
-  backup, so they are gitignored.
+- `*_backup.blend` files are manual snapshots; they are gitignored.
 
-## Style kit and legacy tooling
+## Style kit and current tools
 
 - `osrs_style.py` — palette, material cache, primitive helpers and
   reusable props; every helper forces flat shading. Still the reference
   for the world's look.
-- `build_tavern.py`, `build_smithy.py`, `build_cottage.py`,
-  `build_world.py`, `build_village.py`, `build_village_layout.py` —
-  legacy scene builders, kept as history. `build_village_layout.py`
-  matches the current layout described in `VILLAGE_PLAN.md`.
-- `render_village.py`, `render_night*.py`, `tools/` — legacy render and
-  diagnostic scripts.
-- `ai_assets/` — the generated prop library: 60 `gen_*.glb` props and
-  their reference images in `refs/`, used by the cottages. The
-  generation pipeline scripts are legacy. Intermediate texture output
-  (`textured/`, `textures/`) is gitignored. `crease_tex.py` textures
-  props through the live Blender session; see `ai_assets/CREASE_TEX.md`.
+- The former scene builders (`build_*.py`), render scripts,
+  `tools/` diagnostics and the generation pipeline scripts were
+  removed 2026-12-27; git history keeps them.
+- `ai_assets/` — the generated prop library: 52 `gen_*.glb` props and
+  their reference images in `refs/`, used by the cottages. New meshes
+  come from `ai_assets/tripio.py`; see `ai_assets/TRIPIO.md`.
+  Intermediate texture output (`textured/`, `textures/`) is gitignored.
+  `crease_tex.py` textures props through the live Blender session; see
+  `ai_assets/CREASE_TEX.md`.
 - `world_move.py` (with `world_move_bl.py` and the parts list
   `world_things.json`) moves whole buildings and props in the live
   session, seats them on the ground and can undo; see `WORLD_MOVE.md`.
@@ -55,7 +52,7 @@ moving away from Python scene files.
 
 ## QA
 
-`python world/qa/qa.py [--scene village] [--rebuild]` is the geometry
+`python world/qa/qa.py [--scene village] [--sheet]` is the geometry
 and look check: it runs inside Blender, checks for missing meshes and
 textures, degenerate and non-manifold geometry, floating and sunken
 props, bounding-box clipping between families and coplanar z-fighting,
@@ -87,15 +84,16 @@ British usage, the level above ground.
 - The smithy is an open-front shed west of the tavern: forge with a
   recessed fire pit, anvil, quench barrel.
 
-## Marker and flythrough tooling (legacy)
+## Marker and flythrough tooling (retired)
 
-`tools/marker_test_render.py` renders the scene with AprilTag plates
-and an orbiting camera; `greensolve/tests/scenario_world_solve.py` and
-`scenario_flythrough_solve.py` solve those frames against ground truth
-(the world is Z-up; camera_pose takes an up axis). The flythrough
-bakes a Catmull-Rom camera path (village path, open door, hearth, stair,
-bar) and renders `out/flythrough/tavern_flythrough.mp4`. These scripts
-are legacy tooling; the scene they test is edited through MCP.
+The render scripts that produced the marker and flythrough frames were
+removed 2026-12-27; git history keeps them. The solver scenarios that
+consume those frames stay in `greensolve/tests/`
+(`scenario_world_solve.py`, `scenario_flythrough_solve.py`; the world
+is Z-up, camera_pose takes an up axis). They need frames re-rendered
+from the historic scripts to run. The baked flythrough render
+`out/flythrough/tavern_flythrough.mp4` is kept. The scene they test is
+edited through MCP.
 
 ## Lighting notes
 

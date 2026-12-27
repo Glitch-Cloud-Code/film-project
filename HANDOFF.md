@@ -19,9 +19,9 @@ solver. Post is the user's job.
   socket port 9876) against the live Blender session. The .blend files
   are the source of truth. Never modify a .blend with a headless
   `blender --python` script or a generated fix script.
-- The world `build_*.py` scripts are legacy records of how scenes were
-  first assembled. Read them for history; do not run them to change
-  scenes. The project is moving away from Python scene files.
+- The world `build_*.py` scene builders, render scripts and the asset
+  generation pipeline were removed 2026-12-27; git history keeps them.
+  Scenes change only through the bridge.
 - greensolve solver code is pure Python and runs headless as usual
   (solve, validate, encode, report). The Blender-facing test scripts
   (make_test_footage, import_test_footage, key_test_footage) are the
@@ -103,8 +103,8 @@ solver. Post is the user's job.
   expanded layout from world/VILLAGE_PLAN.md (winding lane, house
   clusters, tavern, church and market green, fields, fences, woods).
   village.blend is the earlier combined tavern + smithy + cottages
-  scene, kept for reference. *_backup.blend files are gitignored; git
-  history is the backup.
+  scene, kept for reference. *_backup.blend files are gitignored
+  snapshots.
 - Tavern, smithy and two cottages are built; out/tavern, out/smithy and
   out/cottage hold their preview scenes, renders and check images.
   Textures are the v2 32x32 nearest-neighbour pass, packed into the
@@ -113,21 +113,21 @@ solver. Post is the user's job.
   six EEVEE cameras, writes out/qa/report.json and report.md, exits 1
   on new issues; known-good exceptions live in qa/ignore.json. QA reads
   the saved scene; it never edits scenes.
-- Asset library: world/ai_assets/ holds 60 generated props (gen_*.glb)
+- Asset library: world/ai_assets/ holds 52 generated props (gen_*.glb)
   and their reference images (refs/), used by the cottages. Make
   new ones with world/ai_assets/tripio.py (world/ai_assets/TRIPIO.md):
   it borrows the GPU from Basalt and gives it back. Its failure tests
   pass; a real run next to Basalt is still to be done. The PolyStrata
-  cycle scripts beside it are legacy. Intermediate texture output
-  (textured/, textures/) is gitignored.
+  cycle scripts beside it were removed 2026-12-27 (git history keeps
+  them). Intermediate texture output (textured/, textures/) is
+  gitignored.
 - Prop texturing: use world/ai_assets/crease_tex.py (guide: CREASE_TEX.md
   beside it). It splits a prop into numbered patches along its creases; a
   spec in crease_specs/ assigns patches to parts. Painted into
   textured/: bed, crate, sack, oil_lantern, candle_lantern,
   candle_lantern_lit, veg_potato. The barrel spec is a tested starting
-  point, not painted yet. The other props still
-  carry the older texwork.py textures. bed_creases.py and bed_manual.py
-  are superseded.
+  point, not painted yet. The other props still carry their original
+  generated textures.
 - GLB export must pass use_active_scene=True. Without it every open scene
   is written into the file and re-imports multiply the scenes in Blender.
 
@@ -144,9 +144,6 @@ solver. Post is the user's job.
    partially occluded tag can look like an L-shaped cross, and crosses
    with projected arms shorter than about 11 px fall below the fill
    bound.
-4. world/village/inventory.json was deleted 2026-12-26 as a corrupt
-   build artifact; the legacy builders regenerate what it held if ever
-   needed.
 
 ## Blender 5.x traps (all verified)
 
