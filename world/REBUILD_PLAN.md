@@ -61,7 +61,9 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
 - [x] house3 — 2026-12-27: birch-log cottage with a shingle roof and a
       brick chimney over the left hearth (`kits/house3.json`); replaced
       its placeholder in place
-- [ ] house4
+- [x] house4 — 2026-12-27: plank cottage with a slate roof and a brick
+      chimney over the left hearth (`kits/house4.json`); replaced its
+      placeholder in place
 - [x] house12 â€” 2026-12-27: grey stone cottage with a thatch roof,
       gables front and back, light-stone chimney over the left hearth and
       a storage corner (`kits/house12.json`); replaced its placeholder in

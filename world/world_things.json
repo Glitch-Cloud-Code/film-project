@@ -662,16 +662,41 @@
   "house4": {
    "kind": "building",
    "body": [
-    "house4_chimney",
-    "house4_door",
     "house4_roof",
-    "house4_walls",
-    "house4_win+1",
-    "house4_win-1"
+    "house4_door",
+    "house4_front_window",
+    "house4_right_window_a",
+    "house4_right_window_b",
+    "house4_back_window",
+    "house4_chimney",
+    "house4_fireplace",
+    "house4_hall_rug",
+    "house4_table",
+    "house4_table_candle",
+    "house4_chest",
+    "house4_bench",
+    "house4_stool",
+    "house4_hall_lantern",
+    "house4_hall",
+    "house4_chair_a",
+    "house4_chair_b",
+    "house4_tankard",
+    "house4_crate",
+    "house4_sack",
+    "house4_pot",
+    "house4_light_1",
+    "house4_light_2",
+    "house4_light_3"
    ],
    "front": [
-    "house4_walls",
+    "house4_roof",
     -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house4_foundation",
+   "below": [
+    "house4_steps"
    ]
   },
   "house5": {
