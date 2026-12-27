@@ -45,7 +45,7 @@ commit `kits/tavern.json` and `TAVERN_PLAN.md`, then go to the next step.
       candles on the tables, rug, ceiling beams, 2 lanterns. There must be a free
       way from the door to the bar, to the stairs and to the kitchen (use an
       `archway` between hall and kitchen).
-- [ ] 9. Loft: stairs or ladder (`hatch`), partitions that make 2 guest rooms
+- [x] 9. Loft: stairs or ladder (`hatch`), partitions that make 2 guest rooms
       and a corridor, a bed, a chest and a candle in each room.
 - [ ] 10. Kitchen: fireplace, table, shelf, sacks, pot, a lantern.
 

@@ -71,6 +71,14 @@
     {"part": "prop", "id": "tankard_c", "model": "tankard", "on": "table_c.top", "at": [-0.3, -0.1]},
     {"part": "lantern", "id": "hall_lantern_a", "on": "hall.ceiling", "at": [-1.6, -1.6], "drop": 0.4},
     {"part": "lantern", "id": "hall_lantern_b", "on": "hall.ceiling", "at": [1.6, 0.6], "drop": 0.4},
-    {"part": "hatch", "id": "loft_hatch", "on": "loft", "at": [3.2, 2.2], "access": "ladder", "rot": 0}
+    {"part": "hatch", "id": "loft_hatch", "on": "loft", "at": [3.2, 2.2], "access": "ladder", "rot": 0},
+    {"part": "partition", "id": "loft_part_a", "on": "loft", "along": "y", "at": 4.2, "door": "50%"},
+    {"part": "partition", "id": "loft_part_b", "on": "loft", "along": "y", "at": 5.6, "door": "50%"},
+    {"part": "prop", "id": "loft_bed_a", "model": "bed", "against": "loft.left", "at": "35%"},
+    {"part": "chest", "id": "loft_chest_a", "against": "loft.back", "at": "80%"},
+    {"part": "candle", "id": "loft_candle_a", "on": "loft_chest_a.top", "at": [0, 0]},
+    {"part": "prop", "id": "loft_bed_b", "model": "bed", "against": "loft.right", "at": "25%"},
+    {"part": "chest", "id": "loft_chest_b", "against": "loft.front", "at": "90%"},
+    {"part": "candle", "id": "loft_candle_b", "on": "loft_chest_b.top", "at": [0, 0]}
   ]
 }
