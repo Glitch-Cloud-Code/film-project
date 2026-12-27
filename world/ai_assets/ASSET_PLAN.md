@@ -56,7 +56,7 @@ family so colours stay consistent.
 | --- | --- | --- |
 | Fruit (10) | — | apple, banana, cherry, coconut, grape, lemon, orange, pineapple, strawberry, watermelon |
 | Veg (10) | — | potato, cabbage, carrot, cucumber, garlic, leek, onion, pumpkin, radish, turnip |
-| Cloth (10) | — | belt, boot, cloak, dress, glove, hat, mitten, robe, scarf |
+| Cloth (10) | — | belt, boot, cloak, dress, glove, hat, mitten, robe, scarf, tunic — ALL DONE |
 | Tool (10) | awl, axe, chisel, file, handsaw, needle_thread, pliers, scissors, shovel | hammer |
 | Lantern (1) | bullseye_lantern | — |
 
@@ -93,7 +93,7 @@ coin, coins_pile, coin_pouch, chest.
 
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
 - Phase 1: in progress. Fruit done (10/10), veg done (10/10), QA rework done
-  (7/7). Cloth: 9 of 10 done; next tunic, with prop_kit.py.
+  (7/7). CLOTH DONE (10/10). Next: tool family (awl, axe, chisel, file, handsaw, needle_thread, pliers, scissors, shovel) + bullseye_lantern, with prop_kit.py.
 - Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.
