@@ -36,7 +36,7 @@ def char_mesh(name, V, F, C):
 class Walker:
     """Finds a way on the real surfaces of the scene: ground, roads, bridges, floors, stairs."""
     def __init__(self, sc, radius, height, roads=(), area=None):
-        self.sc = sc; self.dep = sc.view_layers[0].depsgraph; sc.view_layers[0].update(); self.dep.update(); self.r = radius * .9 + .04; self.h = height; self.step = max(.32, .2 * height); self.g = min(.5, max(.25, radius * .8)); self.memo = {}; self.roads = set(roads); self.block = {}; self.water = {}
+        self.sc = sc; self.dep = sc.view_layers[0].depsgraph; sc.view_layers[0].update(); self.dep.update(); self.r = radius * .9 + .04; self.h = height; self.step = max(.32, .2 * height); self.g = min(.5, max(.25, radius * .8)); self.memo = {}; self.roads = set(roads); self.block = {}; self.water = {}; self.avoid = []
         if area:
             self.load(area)
 
@@ -98,6 +98,10 @@ class Walker:
 
     def go(self, a, x, y):
         """One small step from a = (x, y, z) to x, y. Gives (height, cost) or None."""
+        for ax, ay, az, ar in self.avoid:                         # people who stand there; one may walk away from them
+            d = math.dist((x, y), (ax, ay))
+            if d < ar + self.r + .1 and abs(az - a[2]) < 1.5 and d < math.dist(a[:2], (ax, ay)):
+                return None
         f = self.floor(x, y, a[2])
         if f is None or not self.fits(x, y, f[0]):
             return None
@@ -275,7 +279,7 @@ def ccmd_place(q):
 
 def ccmd_plan(q):
     """Words -> ways on the ground."""
-    sc = char_scene(q); chars = {k: v for k, v in char_all().items() if v["scene"] == sc.name and k != q["name"]}; p = tuple(q["at"]); A = [p] + [char_target(q, sc, s["go"], p, chars) for s in q["steps"] if "go" in s]; W = Walker(sc, q["radius"], q["height"], q["reg"]["roads"], (min(a[0] for a in A) - 25, min(a[1] for a in A) - 25, max(a[0] for a in A) + 25, max(a[1] for a in A) + 25)); out = []; L = []; h = q["heading"]; f = W.floor(*p) if W.floor(*p) else None
+    sc = char_scene(q); chars = {k: v for k, v in char_all().items() if v["scene"] == sc.name and k != q["name"]}; p = tuple(q["at"]); A = [p] + [char_target(q, sc, s["go"], p, chars) for s in q["steps"] if "go" in s]; W = Walker(sc, q["radius"], q["height"], q["reg"]["roads"], (min(a[0] for a in A) - 25, min(a[1] for a in A) - 25, max(a[0] for a in A) + 25, max(a[1] for a in A) + 25)); W.avoid = [(*v["at"][:3], v["radius"]) for v in chars.values() if not v.get("pts")]; out = []; L = []; h = q["heading"]; f = W.floor(*p) if W.floor(*p) else None
     if f is None:
         p = W.stand(p[0], p[1], p[2], what="the start")
     start = p; steps = list(q["steps"]) + ([dict(go=list(p))] if q["loop"] and any("go" in s for s in q["steps"]) else [])
@@ -314,7 +318,7 @@ def char_delete(name):
 
 def char_build(sc, c):
     """One armature, one mesh, one action."""
-    n, m, rec, k = c["name"], c["mesh"], c["rec"], c["keys"]; title = "Characters" if sc == bpy.data.scenes[0] or sc == bpy.context.scene and "dungeon" not in sc else sc.name + "_characters"; col = bpy.data.collections.get(title)
+    n, m, rec, k = c["name"], c["mesh"], c["rec"], c["keys"]; title = "Characters" if "dungeon" not in sc else sc.name + "_characters"; col = bpy.data.collections.get(title)
     if col is None:
         col = bpy.data.collections.new(title)
     if col.name not in sc.collection.children:

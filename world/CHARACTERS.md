@@ -23,7 +23,7 @@ Run it in `world/`. Open every image it prints.
 
 | Step | Meaning |
 | --- | --- |
-| `go PLACE`, `run PLACE` | walk or run there, around walls and props |
+| `go PLACE`, `run PLACE` | walk or run there, around walls, props and people who stand still |
 | `face PLACE` | turn |
 | `wait 2` | stand for 2 seconds |
 | `wave`, `clap 4`, `cry 3`, ... | an action, with seconds if you like |

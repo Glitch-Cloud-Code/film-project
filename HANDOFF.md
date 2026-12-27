@@ -126,24 +126,21 @@ solver. Post is the user's job.
   ball trees, which were removed after the new trees stood. REBUILD_PLAN
   section 6 (life) is done 2026-12-27: market_path, stall goods, door-yard
   props at all 15 houses and 13 characters; all of it unsaved in the live
-  session. REBUILD_PLAN sections 8 and 9 are done 2026-12-27.
+  session. All REBUILD_PLAN sections (1-9) are done and checked.
   Copy of the live scene:
   world/village/village_rebuild_backup.blend (`props.py snapshot`).
 - Make, place and animate characters with world/character.py
   (world/CHARACTERS.md) and dungeons with world/dungeon.py
-  (world/DUNGEON.md). Both are tested on a copy of the village only;
-  the live village session now carries the 13 REBUILD_PLAN characters
-  (unsaved); the innkeeper stands one step outside the tavern door facing
-  the lane, all standing characters have loop scripts and the yard props
-  were checked house by house with four moved to the wall (REBUILD_PLAN
-  section 7 done 2026-12-27); the dungeon gate (`kits/dungeon_gate.json`,
-  built 2026-12-27) stands in the `west_wood` clearing; six looping animals
-  (3 boars, 3 wolves) patrol the two woods. Section 9 is done 2026-12-27:
-  the `under_wood` crypt dungeon (plan `kits/dungeons/under_wood.json`,
-  seed 1, 12 rooms, boss hall far north with one way in and the treasure
-  room behind it) is built and populated in the live scene
-  `dungeon_under_wood` (1 boss, 13 goblins, loop scripts), unsaved like the
-  rest; the dungeon scene was closed so the village is current again.
+  (world/DUNGEON.md). The village has 13 people and 6 animals (3 boars, 3
+  wolves), all with loop scripts. The dungeon gate (kits/dungeon_gate.json)
+  stands in the west_wood clearing. The crypt under_wood
+  (kits/dungeons/under_wood.json, 12 rooms, 1 boss, 13 goblins) is its own
+  scene dungeon_under_wood in the same file. Each scene has its own
+  characters collection; never link one into two scenes.
+- Open: the live file with all of this is NOT saved; the user decides.
+  The scene ends at frame 250 but the walker loops run to about frame 2300.
+  The gate and the crypt are not linked (separate scenes). wpn_breastplate
+  is flat. field1/field2 fences overlap (from the old layout).
   Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
 - Place props with world/props.py (world/PROPS.md). The work list for
   replacing the grey-box village is world/REBUILD_PLAN.md.
