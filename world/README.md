@@ -61,6 +61,8 @@ the bridge.
   `DUNGEON.md`.
 - `lighting.py` + `lighting_bl.py` — sun, moon, sky, window glow and street
   lamps, all driven by one hour. Guide: `LIGHTING.md`.
+- `meadow.py` + `meadow_bl.py` — grass, flowers, pebbles and mushrooms on
+  the free ground; see `LANDSCAPE.md`.
 
 ## QA
 

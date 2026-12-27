@@ -2,7 +2,7 @@
 
 Read this file first. It carries the current state forward. Keep it
 current-state only: update it in the same commit as any state change and
-compress rather than append (rules in DOCS.md). Updated 2026-12-27.
+compress rather than append (rules in DOCS.md). Updated 2026-12-28.
 
 ## Project goal
 
@@ -117,8 +117,9 @@ solver. Post is the user's job.
   shingle roof (`kits/house3.json`) and house4 (2026-12-27) a plank
   cottage with a slate roof (`kits/house4.json`); all replaced their
   placeholders
-  in place. The road spur now ends at house9's
-  front steps. The old road strips (spur5-spur9) were removed
+  in place. The main road (`road_main`, a
+  landscape.py feature since 2026-12-28) ends at house9's front steps;
+  the old `road_ribbon` slabs are gone. The old strips (spur5-spur9) were removed
   2026-12-27. On 2026-12-27 `landscape.py path` added 18 paths to the doors
   that had none (five doors already sat at the lane edge) and eight `forest`
   features (`south_wood`, `farm_wood`, `grove0`-`grove5`) replaced the 66
@@ -195,7 +196,26 @@ solver. Post is the user's job.
 - GLB export must pass use_active_scene=True. Without it every open scene
   is written into the file and re-imports multiply the scenes in Blender.
 
+### Village look (2026-12-28, live in Blender)
+
+- `lighting.py` (world/LIGHTING.md): object `day_night`, property `time`
+  0-24, drives sun, moon, sky, window glow, 11 street lamps and the light
+  in the rooms. Rooms of kit buildings are dark with warm window light
+  (`rooms`, collection `Room_Light`); run `rooms NAME` after moving or
+  building one. The smithy and the old tavern have no room light.
+- `meadow.py` (world/LANDSCAPE.md): grass and flowers in collection
+  `Meadow`, marked `detail` so that walkers and props ignore them. Run
+  `grow` again after changing roads, water, forests or buildings.
+- `props.py wall` leans brooms on walls and stands crates close to them.
+- New tavern: drafted by Qwen in `kits/tavern.json` from
+  world/TAVERN_PLAN.md; the old tavern (collection `Tavern`) still stands
+  in the village until the draft is finished and checked.
+
 ## Open items
+
+0. Village: finish and place the tavern; four single fence posts of old
+   yards (`yard11_p3_3`, `yard14_*`), overlapping fields and the timeline
+   end (250) wait for the user's decision.
 
 1. Real footage is blocked on user measurements: tag size, set layout
    (data/layouts/set_layout.json), Pocket 3 rolling-shutter readout.

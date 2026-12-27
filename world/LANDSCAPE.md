@@ -64,6 +64,19 @@ python landscape.py forest south_wood --area 0 -34 34 -34 36 -62 -4 -60 --densit
 
 Good order: water first, then roads, then forests.
 
+## Grass and flowers
+
+```
+python meadow.py grow
+python meadow.py grow --grass 1.5 --flowers 0.5 --seed 2
+python meadow.py remove
+```
+
+It fills the free ground: more grass at walls, paths, water and trees, flowers
+in patches, mushrooms in the forest. Roads, water, buildings and fields stay
+free. Run `grow` again after you change one of these. Characters and props
+ignore the plants.
+
 ## Other commands
 
 `list`, `show NAME` (pictures again), `remove NAME`, `undo`.

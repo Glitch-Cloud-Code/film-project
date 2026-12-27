@@ -13,6 +13,9 @@ every image it prints.
    - lying on its back: add `--lie` (tools, swords, shields)
    - several: `python props.py add fruit_apple --at 17.7 18.6 --count 6 --spread 0.25`.
      They all stay on the surface that is in the middle.
+   - against a wall: `python props.py wall prop_furn_broom_1 prop_crate_2`.
+     Brooms, spears and other long things lean on it. A long thing must never
+     stand alone in a meadow.
 4. Look at the picture. Wrong? `python props.py remove NAME`. The names are
    printed; `python props.py list` shows all.
 
