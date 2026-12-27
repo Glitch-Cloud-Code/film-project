@@ -1075,15 +1075,47 @@
   "granary3": {
    "kind": "building",
    "body": [
-    "granary3",
-    "granary_roof3"
+    "granary3_roof",
+    "granary3_door",
+    "granary3_side_window",
+    "granary3_ladder",
+    "granary3_bin",
+    "granary3_sack_a",
+    "granary3_sack_b",
+    "granary3_sack_c"
+   ],
+   "front": [
+    "granary3_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "granary3_foundation",
+   "below": [
+    "granary3_steps"
    ]
   },
   "granary6": {
    "kind": "building",
    "body": [
-    "granary6",
-    "granary_roof6"
+    "granary6_roof",
+    "granary6_door",
+    "granary6_side_window",
+    "granary6_ladder",
+    "granary6_bin",
+    "granary6_sack_a",
+    "granary6_sack_b",
+    "granary6_sack_c"
+   ],
+   "front": [
+    "granary6_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "granary6_foundation",
+   "below": [
+    "granary6_steps"
    ]
   },
   "field0": {

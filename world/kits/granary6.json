@@ -1,0 +1,88 @@
+{
+ "note": "Wooden granary on a short stone base with a gable roof, door and small window at the front, ladder at the back and sacks inside.",
+ "kind": "building",
+ "parts": [
+  {
+   "part": "room",
+   "id": "bin",
+   "size": [
+    3.6,
+    2.8
+   ],
+   "height": 2.2,
+   "wall": "planks",
+   "base": "stone",
+   "base_height": 0.7,
+   "floor": "planks"
+  },
+  {
+   "part": "gable_roof",
+   "id": "roof",
+   "on": "bin",
+   "ridge": "y",
+   "pitch": 50,
+   "overhang": 0.35,
+   "material": "shingles"
+  },
+  {
+   "part": "door",
+   "id": "door",
+   "on": "bin.front",
+   "at": "50%",
+   "size": [
+    0.9,
+    1.8
+   ]
+  },
+  {
+   "part": "window",
+   "id": "side_window",
+   "on": "bin.right",
+   "at": "50%",
+   "sill": 1.2,
+   "size": [
+    0.6,
+    0.6
+   ],
+   "pattern": "plain"
+  },
+  {
+   "part": "ladder",
+   "id": "ladder",
+   "at": "50%",
+   "height": 2.4,
+   "out": 0.3,
+   "on": "bin.back"
+  },
+  {
+   "part": "prop",
+   "id": "sack_a",
+   "model": "sack",
+   "on": "bin.floor",
+   "at": [
+    -1.1,
+    -0.7
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "sack_b",
+   "model": "sack",
+   "on": "bin.floor",
+   "at": [
+    1.1,
+    -0.7
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "sack_c",
+   "model": "sack",
+   "on": "bin.floor",
+   "at": [
+    -1.1,
+    0.7
+   ]
+  }
+ ]
+}
