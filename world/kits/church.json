@@ -1,0 +1,28 @@
+{
+ "note": "Small stone chapel. Shows rooms, tower, windows, buttresses, gallery and shape tools.",
+ "kind": "building",
+ "parts": [
+  {"part": "room", "id": "nave", "size": [6, 10], "height": 4, "wall": "stone_light", "base": "stone", "floor": "stone"},
+  {"part": "gable_roof", "id": "nave_roof", "on": "nave", "pitch": 50, "material": "slate"},
+  {"part": "room", "id": "tower", "attach": "nave.front", "size": [3.2, 3.2], "height": 7.5, "wall": "stone_light", "base": "stone", "floor": "stone"},
+  {"part": "spire", "id": "tower_roof", "on": "tower", "height": 4.5, "sides": 8},
+  {"part": "door", "id": "main_door", "on": "tower.front", "size": [1.5, 2.6], "shape": "pointed", "double": true, "frame": "stone"},
+  {"part": "archway", "id": "inner_arch", "on": "nave.front", "size": [1.6, 2.6], "shape": "pointed"},
+  {"part": "window", "id": "bell_windows", "on": "tower.front", "sill": 5.4, "size": [0.8, 1.5], "shape": "pointed", "pattern": "diamond", "frame": "stone"},
+  {"part": "window", "id": "windows_left", "on": "nave.left", "at": ["20%", "50%", "75%"], "sill": 1.2, "size": [1.1, 2.2], "shape": "pointed", "pattern": "twin", "frame": "stone", "hood": true},
+  {"part": "window", "id": "windows_right", "on": "nave.right", "at": ["25%", "50%", "80%"], "sill": 1.2, "size": [1.1, 2.2], "shape": "pointed", "pattern": "twin", "frame": "stone", "hood": true},
+  {"part": "window", "id": "rose", "on": "nave.back", "sill": 2.6, "size": [2.2, 2.2], "shape": "round", "pattern": "rose", "frame": "stone"},
+  {"part": "buttress", "id": "buttress_left", "on": "nave.left", "at": ["2%", "35%", "65%", "98%"]},
+  {"part": "buttress", "id": "buttress_right", "on": "nave.right", "at": ["2%", "35%", "65%", "98%"]},
+  {"part": "cross", "id": "tower_cross", "on": "tower.apex", "height": 1.0, "style": "flared", "material": "gold"},
+  {"part": "cross", "id": "nave_cross", "on": "nave.apex_back", "height": 0.9, "style": "celtic"},
+  {"part": "gallery", "id": "tribune", "on": "nave.floor", "at": [-0.4, -4.08], "size": [4.4, 1.3], "height": 2.7, "posts": 2, "railing": ["back", "right"], "rot": 0, "access": "ladder"},
+  {"part": "bench", "id": "pews_left", "on": "nave.floor", "at": [-1.5, -1.5], "size": [2.0, 0.45], "rot": 180, "repeat": {"count": 4, "step": [0, -1.1, 0]}},
+  {"part": "bench", "id": "pews_right", "on": "nave.floor", "at": [1.5, -1.5], "size": [2.0, 0.45], "rot": 180, "repeat": {"count": 4, "step": [0, -1.1, 0]}},
+  {"part": "table", "id": "altar", "on": "nave.floor", "at": [0, 3.8], "size": [1.8, 0.8], "height": 1.0, "solid": true, "material": "stone_light"},
+  {"part": "lantern", "id": "nave_lanterns", "on": "nave.ceiling", "at": [0, -1.5], "drop": 3.6, "repeat": {"count": 2, "step": [0, 3.6, 0]}},
+  {"part": "lantern", "id": "tower_lantern", "on": "tower.ceiling", "drop": 4.2},
+  {"part": "candle", "id": "altar_candles", "on": "altar.top", "at": [-0.6, 0], "repeat": {"count": 2, "step": [1.2, 0, 0]}},
+  {"part": "candle_stand", "id": "candles", "on": "nave.floor", "at": [-1.6, 3.8], "repeat": {"count": 2, "step": [3.2, 0, 0]}}
+ ]
+}

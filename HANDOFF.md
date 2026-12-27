@@ -88,7 +88,7 @@ solver. Post is the user's job.
   (world/WORLD_MOVE.md). It moves all parts listed in
   world/world_things.json, seats them, fits the foundation and can
   undo. The parts list still needs the user's check. All houses except
-  house5 and the church still have a gap below their
+  house5 still has a gap below its
   lowest side.
 - Model and furnish buildings and structures with world/build_kit.py
   (world/BUILD_KIT.md) from parts lists in world/kits/. house5 is the

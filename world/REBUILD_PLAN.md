@@ -49,7 +49,10 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       0.86 m), added a tool rack (`kits/smithy_rack.json`) on the east wall
       and placed tool_hammer and tool_axe on its shelf, sword and shield
       on the floor
-- [ ] church: stone, nave with benches, tower. Copy `kits/example_chapel.json`.
+- [x] church — 2026-12-27: the example chapel copied to `kits/church.json`
+      replaces the floating placeholder box: stone nave with pews and
+      altar, tower with spire and pointed door facing the village, rose
+      window, stained glass, buttresses, crosses
 
 ### 3. Other houses
 - [x] house0 — 2026-12-27: stone cottage with a slate roof and a brick

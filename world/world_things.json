@@ -463,11 +463,41 @@
   "church": {
    "kind": "building",
    "body": [
+    "church_nave_roof",
+    "church_tower_roof",
+    "church_main_door",
+    "church_inner_arch",
+    "church_bell_windows",
+    "church_windows_left",
+    "church_windows_right",
+    "church_rose",
+    "church_buttress_left",
+    "church_buttress_right",
+    "church_tower_cross",
+    "church_nave_cross",
+    "church_tribune",
+    "church_pews_left",
+    "church_pews_right",
+    "church_altar",
+    "church_nave_lanterns",
+    "church_tower_lantern",
+    "church_altar_candles",
+    "church_candles",
     "church_nave",
-    "church_roof",
     "church_tower",
-    "church_tower_roof"
-   ]
+    "church_light_1",
+    "church_light_2",
+    "church_light_3",
+    "church_light_4",
+    "church_light_5"
+   ],
+   "front": [
+    "church_nave_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "church_foundation"
   },
   "smithy": {
    "kind": "building",
