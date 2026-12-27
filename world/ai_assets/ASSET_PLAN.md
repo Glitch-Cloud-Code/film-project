@@ -93,7 +93,8 @@ coin, coins_pile, coin_pouch, chest.
 
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
 - Phase 1: in progress. Fruit done (10/10), veg done (10/10). QA rework in
-  progress (grape, lemon, coconut, orange, watermelon done; garlic next). Cloth: belt done.
+  progress (grape, lemon, coconut, orange, watermelon, garlic done; pumpkin
+  next). Cloth: belt done.
 - Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.
@@ -103,8 +104,6 @@ Update the status lines as items land. One item per commit.
 A reviewer looks at the finished props and writes here. Fix the recipe, make
 the prop again, then delete its line.
 
-- veg_garlic: same shape as the onion. Build it from 6 cloves in a ring
-  (narrow balls that touch), with a thin stalk at the top.
 - veg_pumpkin: add ribs: 8 tall, narrow balls in a ring that overlap. The
   stem is a short, thick, bent brown-green tube, not leaves.
 - General: a plain ball is never enough. Give each item the one or two features
