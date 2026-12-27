@@ -51,10 +51,15 @@ commit `kits/tavern.json` and `TAVERN_PLAN.md`, then go to the next step.
 
 ## Last check
 
-- [ ] 11. Open the last pictures of both drafts again and answer for each: does
+- [x] 11. Open the last pictures of both drafts again and answer for each: does
       anything float, go through a wall or cover a window? Is the sign easy to
       read? Is a wall empty? Fix it. Then write one line here with what is not
       perfect.
+
+      Not perfect: the right out-lamp bracket stands just in front of the
+      hanging sign's left edge, so from front-left angles its glow touches the
+      board edge (no 3D intersection), and the kitchen's outer south wall is
+      plain planks with no window.
 
 If the tool says STOP three times for the same part, make that part simpler and
 go on. Stop when all boxes are ticked.
