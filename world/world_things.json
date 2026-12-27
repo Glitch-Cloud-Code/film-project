@@ -1486,6 +1486,28 @@
    ],
    "floor_above": 0.05,
    "kit": true
+  },
+  "dungeon_gate": {
+   "kind": "building",
+   "body": [
+    "dungeon_gate_mouth_roof",
+    "dungeon_gate_gate_arch",
+    "dungeon_gate_gate_steps",
+    "dungeon_gate_torch_left_pole",
+    "dungeon_gate_torch_left_flame",
+    "dungeon_gate_torch_right_pole",
+    "dungeon_gate_torch_right_flame",
+    "dungeon_gate_broken_wall_left",
+    "dungeon_gate_broken_wall_right",
+    "dungeon_gate_mouth"
+   ],
+   "front": [
+    "dungeon_gate_mouth_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "dungeon_gate_foundation"
   }
  },
  "old_roads": {
