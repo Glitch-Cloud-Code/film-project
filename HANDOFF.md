@@ -94,8 +94,8 @@ solver. Post is the user's job.
   (world/BUILD_KIT.md) from parts lists in world/kits/. house5 is the
   first kit building, furnished on both floors. It stands by the lane west
   of the tavern and is saved into village_layout.blend (2026-12-27 save).
-  house6, house8, house9, house10, house11, house12, house13 and
-  house14 are kit buildings too: house8
+  house6, house8, house9, house10, house11, house12, house13, house14
+  and house15 are kit buildings too: house8
   (2026-12-27) is a small thatch-roof cottage with a brick chimney
   (`kits/house8.json`), house9 (2026-12-27) a stone cottage with shingle
   roof, porch and light-stone chimney (`kits/house9.json`), house10
@@ -107,8 +107,9 @@ solver. Post is the user's job.
   (2026-12-27) a half-timbered plaster cottage with a shingle roof
   (`kits/house13.json`), house14 (2026-12-27) a plank-walled cottage with
   a slate roof (`kits/house14.json`) moved 4.5 m north-west off its
-  placeholder plot because that plot touched the field fence; all
-  replaced their placeholders
+  placeholder plot because that plot touched the field fence, and
+  house15 (2026-12-27) a birch-log cottage with a thatch roof
+  (`kits/house15.json`); all replaced their placeholders
   in place in the live session, and like house6 they are unsaved like
   everything after the 2026-12-27 save. The road spur now ends at house9's
   front steps. The path spur5 still

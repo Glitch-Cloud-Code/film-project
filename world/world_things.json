@@ -864,16 +864,40 @@
   "house15": {
    "kind": "building",
    "body": [
-    "house15_chimney",
-    "house15_door",
     "house15_roof",
-    "house15_walls",
-    "house15_win+2",
-    "house15_win-2"
+    "house15_door",
+    "house15_front_window",
+    "house15_right_window",
+    "house15_back_window",
+    "house15_chimney",
+    "house15_fireplace",
+    "house15_hall_rug",
+    "house15_table",
+    "house15_table_candle",
+    "house15_chest",
+    "house15_shelf",
+    "house15_bench",
+    "house15_stool",
+    "house15_hall_lantern",
+    "house15_hall",
+    "house15_chair_a",
+    "house15_chair_b",
+    "house15_tankard",
+    "house15_crate",
+    "house15_sack",
+    "house15_light_1",
+    "house15_light_2",
+    "house15_light_3"
    ],
    "front": [
-    "house15_walls",
+    "house15_roof",
     -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house15_foundation",
+   "below": [
+    "house15_steps"
    ]
   },
   "coop0": {
