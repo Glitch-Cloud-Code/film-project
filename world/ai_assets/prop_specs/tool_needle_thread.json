@@ -1,0 +1,6 @@
+{"about": "needle with eye and red thread tail, point-down",
+ "parts": [
+  {"id": "needle", "shape": "lathe", "profile": [[0.0, 0.0], [0.0015, 0.02], [0.002, 0.095]], "sides": 5, "color": "#b8bcc0"},
+  {"id": "eye", "shape": "lathe", "profile": [[0.002, 0.082], [0.005, 0.082], [0.005, 0.094], [0.002, 0.094]], "sides": 6, "color": "#b8bcc0"},
+  {"id": "thread", "shape": "outline", "points": [[0.003, 0.09], [0.007, 0.09], [0.006, 0.04], [0.004, 0.04]], "thick": 0.002, "at": [0, 0, 0], "color": "#c03030"}
+ ]}
