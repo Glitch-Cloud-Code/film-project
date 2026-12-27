@@ -206,6 +206,11 @@ solver. Post is the user's job.
 - `meadow.py` (world/LANDSCAPE.md): grass and flowers in collection
   `Meadow`, marked `detail` so that walkers and props ignore them. Run
   `grow` again after changing roads, water, forests or buildings.
+- `meadow.py ground`: material `village_ground` on the terrain, six blended
+  textures by two painted maps; run it again after changes to roads, water,
+  forests, buildings or fields.
+- `fields.py`: field0 cabbage, field1 wheat, field2 pumpkin, field3 leek
+  (collection `Fields`), with `field_lane` between them.
 - `props.py wall` leans brooms on walls and stands crates close to them.
 - New tavern: drafted by Qwen in `kits/tavern.json` from
   world/TAVERN_PLAN.md; the old tavern (collection `Tavern`) still stands
@@ -214,8 +219,7 @@ solver. Post is the user's job.
 ## Open items
 
 0. Village: finish and place the tavern; four single fence posts of old
-   yards (`yard11_p3_3`, `yard14_*`), overlapping fields and the timeline
-   end (250) wait for the user's decision.
+   yards (`yard11_p3_3`, `yard14_*`) and the timeline end (250) wait for the user's decision.
 
 1. Real footage is blocked on user measurements: tag size, set layout
    (data/layouts/set_layout.json), Pocket 3 rolling-shutter readout.

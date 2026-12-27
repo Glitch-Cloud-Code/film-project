@@ -12,54 +12,6 @@
   "fence_rail_03",
   "fence_rail_04",
   "fence_rail_05",
-  "field_rail",
-  "field_rail_01",
-  "field_rail_02",
-  "field_rail_03",
-  "field_rail_04",
-  "field_rail_05",
-  "field_rail_06",
-  "field_rail_07",
-  "field_rail_08",
-  "field_rail_09",
-  "field_rail_10",
-  "field_rail_11",
-  "field_rail_12",
-  "field_rail_13",
-  "field_rail_14",
-  "field_rail_15",
-  "field_rail_16",
-  "field_rail_17",
-  "field_rail_18",
-  "field_rail_19",
-  "field_rail_20",
-  "field_rail_21",
-  "field_rail_22",
-  "field_rail_23",
-  "field_rail_24",
-  "field_rail_25",
-  "field_rail_26",
-  "field_rail_27",
-  "field_rail_28",
-  "field_rail_29",
-  "field_rail_30",
-  "field_rail_31",
-  "field_rail_32",
-  "field_rail_33",
-  "field_rail_34",
-  "field_rail_35",
-  "field_rail_36",
-  "field_rail_37",
-  "field_rail_38",
-  "field_rail_39",
-  "field_rail_40",
-  "field_rail_41",
-  "field_rail_42",
-  "field_rail_43",
-  "field_rail_44",
-  "field_rail_45",
-  "field_rail_46",
-  "field_rail_47",
   "yard11_p3_3",
   "yard14_p0_0",
   "yard14_p0_4",
@@ -1178,70 +1130,6 @@
     "granary6_steps"
    ]
   },
-  "field0": {
-   "kind": "fixed",
-   "body": [
-    "field0_f-5_-3",
-    "field0_f-5_3",
-    "field0_f0_-3",
-    "field0_f0_3",
-    "field0_f5_-3",
-    "field0_f5_3",
-    "field0_fur0",
-    "field0_fur1",
-    "field0_fur2",
-    "field0_fur3",
-    "field0"
-   ]
-  },
-  "field1": {
-   "kind": "fixed",
-   "body": [
-    "field1_f-5_-3",
-    "field1_f-5_3",
-    "field1_f0_-3",
-    "field1_f0_3",
-    "field1_f5_-3",
-    "field1_f5_3",
-    "field1_fur0",
-    "field1_fur1",
-    "field1_fur2",
-    "field1_fur3",
-    "field1"
-   ]
-  },
-  "field2": {
-   "kind": "fixed",
-   "body": [
-    "field2_f-5_-3",
-    "field2_f-5_3",
-    "field2_f0_-3",
-    "field2_f0_3",
-    "field2_f5_-3",
-    "field2_f5_3",
-    "field2_fur0",
-    "field2_fur1",
-    "field2_fur2",
-    "field2_fur3",
-    "field2"
-   ]
-  },
-  "field3": {
-   "kind": "fixed",
-   "body": [
-    "field3_f-5_-3",
-    "field3_f-5_3",
-    "field3_f0_-3",
-    "field3_f0_3",
-    "field3_f5_-3",
-    "field3_f5_3",
-    "field3_fur0",
-    "field3_fur1",
-    "field3_fur2",
-    "field3_fur3",
-    "field3"
-   ]
-  },
   "hay0": {
    "kind": "prop",
    "body": [
@@ -1505,6 +1393,42 @@
    "floor_above": 0.15,
    "kit": true,
    "foundation": "dungeon_gate_foundation"
+  },
+  "field0": {
+   "kind": "fixed",
+   "crop": "cabbage",
+   "body": [
+    "field0",
+    "field0_fence",
+    "field0_crop"
+   ]
+  },
+  "field2": {
+   "kind": "fixed",
+   "crop": "pumpkin",
+   "body": [
+    "field2",
+    "field2_fence",
+    "field2_crop"
+   ]
+  },
+  "field3": {
+   "kind": "fixed",
+   "crop": "leek",
+   "body": [
+    "field3",
+    "field3_fence",
+    "field3_crop"
+   ]
+  },
+  "field1": {
+   "kind": "fixed",
+   "crop": "wheat",
+   "body": [
+    "field1",
+    "field1_fence",
+    "field1_crop"
+   ]
   }
  }
 }

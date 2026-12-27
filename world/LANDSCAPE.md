@@ -64,6 +64,26 @@ python landscape.py forest south_wood --area 0 -34 34 -34 36 -62 -4 -60 --densit
 
 Good order: water first, then roads, then forests.
 
+## Ground textures
+
+`python meadow.py ground` paints the land with six blended textures: meadow,
+lush and dry grass, forest floor, worn earth at roads and houses, damp earth at
+water. Run it again after a new road, river, forest, building or field.
+`--plain` gives the old plain green back. The textures are made in
+`ground_tex.py`.
+
+## Fields
+
+```
+python fields.py make field1 --at 52 -29.6 --size 8.6 5.4 --crop wheat --gate north
+python fields.py remove field1
+python fields.py list
+```
+
+Crops: `wheat`, `cabbage`, `pumpkin`, `carrot`, `leek`, `bare`. The name starts
+with `field`. The gate stands open and needs 1.5 m of free ground outside. Then
+run `python meadow.py ground` and `python meadow.py grow`.
+
 ## Grass and flowers
 
 ```

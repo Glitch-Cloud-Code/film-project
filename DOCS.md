@@ -28,7 +28,7 @@ trust. These rules are mandatory for every session and every commit.
 | world/TAVERN_PLAN.md | Work list for the new tavern (kits/tavern.json) | a step is done |
 | world/DUNGEON.md | How to make dungeons with dungeon.py | dungeon.py commands, themes or rooms change |
 | world/TOOLKIT_PLAN.md | Work items and decisions for the character and dungeon tools | a tool item is added or done |
-| world/LANDSCAPE.md | How to make water, roads, forests (landscape.py) and grass and flowers (meadow.py) | landscape.py or meadow.py commands change |
+| world/LANDSCAPE.md | How to make water, roads, forests (landscape.py), ground textures and grass (meadow.py) and fields (fields.py) | landscape.py, meadow.py or fields.py commands change |
 | greensolve/MARKERS.md | Marker printing and placement | marker conventions change |
 | greensolve/data/README.md | Run folder layout | run layout changes |
 | PLAN.md, RESEARCH.md | Historical session notes | never; history only |
