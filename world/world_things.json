@@ -676,16 +676,40 @@
   "house10": {
    "kind": "building",
    "body": [
-    "house10_chimney",
-    "house10_door",
     "house10_roof",
-    "house10_walls",
-    "house10_win+2",
-    "house10_win-2"
+    "house10_door",
+    "house10_front_window",
+    "house10_left_window",
+    "house10_right_window",
+    "house10_back_windows",
+    "house10_chimney",
+    "house10_hall_timber",
+    "house10_fireplace",
+    "house10_hall_rug",
+    "house10_table",
+    "house10_table_candle",
+    "house10_cupboard",
+    "house10_chest",
+    "house10_stool",
+    "house10_hall_lantern",
+    "house10_hall",
+    "house10_chair_a",
+    "house10_chair_b",
+    "house10_tankard",
+    "house10_crate",
+    "house10_light_1",
+    "house10_light_2",
+    "house10_light_3"
    ],
    "front": [
-    "house10_walls",
+    "house10_roof",
     -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house10_foundation",
+   "below": [
+    "house10_steps"
    ]
   },
   "house11": {

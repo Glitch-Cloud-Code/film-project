@@ -1,0 +1,28 @@
+{
+ "note": "Plank-walled wood cottage with a thatch roof, ridge to the sides, twin front window and a brick chimney on the right over the hearth. One furnished room: fireplace right, table and chairs mid-room, cupboard back, chest left, crate front-left, stool by the hearth.",
+ "kind": "building",
+ "parts": [
+  {"part": "room", "id": "hall", "size": [5.0, 3.8], "height": 2.3, "wall": "planks", "base": "stone", "base_height": 0.4},
+  {"part": "gable_roof", "id": "roof", "on": "hall", "ridge": "x", "pitch": 45, "overhang": 0.5, "material": "thatch"},
+  {"part": "door", "id": "door", "on": "hall.front", "at": "40%", "size": [1.0, 2.0], "shape": "arch"},
+  {"part": "window", "id": "front_window", "on": "hall.front", "at": "15%", "sill": 1.0, "size": [0.9, 0.9], "pattern": "twin", "shape": "arch"},
+  {"part": "window", "id": "left_window", "on": "hall.left", "at": "50%", "sill": 1.0, "size": [0.8, 0.9], "pattern": "cross"},
+  {"part": "window", "id": "right_window", "on": "hall.right", "at": "75%", "sill": 1.0, "size": [0.8, 0.9], "pattern": "cross"},
+  {"part": "window", "id": "back_windows", "on": "hall.back", "at": ["15%", "80%"], "sill": 1.0, "size": [0.8, 0.9], "pattern": "cross"},
+  {"part": "chimney", "id": "chimney", "on": "hall.right", "at": "30%", "size": [0.8, 0.65], "above": 0.8, "material": "brick"},
+  {"part": "timber", "id": "hall_timber", "on": "hall", "spacing": 1.5},
+
+  {"part": "fireplace", "id": "fireplace", "against": "hall.right", "at": "30%"},
+  {"part": "rug", "id": "hall_rug", "on": "hall.floor", "at": [-0.2, -0.25], "size": [1.7, 1.2]},
+  {"part": "table", "id": "table", "on": "hall.floor", "at": [-0.2, -0.3], "size": [1.3, 0.75]},
+  {"part": "prop", "id": "chair_a", "model": "chair", "on": "hall.floor", "at": [-0.2, 0.45]},
+  {"part": "prop", "id": "chair_b", "model": "chair", "on": "hall.floor", "at": [0.75, -0.3], "rot": 270},
+  {"part": "candle", "id": "table_candle", "on": "table.top"},
+  {"part": "prop", "id": "tankard", "model": "tankard", "on": "table.top", "at": [0.35, 0.1]},
+  {"part": "cupboard", "id": "cupboard", "against": "hall.back", "at": "55%"},
+  {"part": "chest", "id": "chest", "against": "hall.left", "at": "25%", "rot": 90},
+  {"part": "prop", "id": "crate", "model": "crate", "on": "hall.floor", "at": [-1.9, -1.3]},
+  {"part": "stool", "id": "stool", "on": "hall.floor", "at": [1.2, 0.6]},
+  {"part": "lantern", "id": "hall_lantern", "on": "hall.ceiling", "at": [-0.5, 0.3], "drop": 0.2}
+ ]
+}
