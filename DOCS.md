@@ -20,6 +20,9 @@ trust. These rules are mandatory for every session and every commit.
 | world/ai_assets/TRIPIO.md | How to make prop meshes with tripio.py next to Basalt | tripio.py commands, exit codes or limits change |
 | world/WORLD_MOVE.md | How to move buildings and props with world_move.py | world_move.py commands or world_things.json format change |
 | world/BUILD_KIT.md | How to model and furnish buildings and structures with build_kit.py | build_kit.py commands, parts or keys change |
+| world/CHARACTERS.md | How to make, place and animate people, animals and monsters with character.py | character.py commands, presets, items or actions change |
+| world/DUNGEON.md | How to make dungeons with dungeon.py | dungeon.py commands, themes or rooms change |
+| world/TOOLKIT_PLAN.md | Work items and decisions for the character and dungeon tools | a tool item is added or done |
 | world/LANDSCAPE.md | How to make water, roads and forests with landscape.py | landscape.py commands change |
 | greensolve/MARKERS.md | Marker printing and placement | marker conventions change |
 | greensolve/data/README.md | Run folder layout | run layout changes |

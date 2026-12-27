@@ -1,0 +1,23 @@
+{
+ "villager": {"about": "ordinary village people", "body": ["man", "woman"], "size": [0.95, 1.04],
+  "hair": [{"man": ["short", "messy", "bald_top"], "woman": ["long", "bun", "ponytail"]}], "beard": [{"man": ["none", "none", "moustache", "short", "long"]}],
+  "hat": ["none", "none", "none", "cap", "straw_hat"], "torso": [{"man": ["shirt", "vest", "tunic", "short_shirt"], "woman": ["dress", "dress", "shirt", "tunic"]}],
+  "legs": [{"man": ["trousers", "trousers", "short_trousers"], "woman": ["skirt"]}], "feet": ["shoes", "boots"], "left": ["none", "none", "none", "basket"]},
+ "farmer": {"about": "works in the fields", "body": ["man", "woman"], "size": [0.97, 1.05], "hair": ["short", "messy"], "beard": [{"man": ["none", "short", "moustache"]}], "hat": "straw_hat",
+  "torso": ["short_shirt", "vest"], "legs": ["trousers:brown", "trousers:olive", "short_trousers"], "feet": "boots:brown", "right": ["pitchfork", "none"]},
+ "smith": {"about": "blacksmith with apron and hammer", "body": "man", "size": [1.03, 1.08], "hair": ["short", "bald_top"], "beard": ["short", "long"], "torso": "apron:leather", "legs": "trousers:darkgrey", "feet": "boots:black", "hands": "gloves:leather", "right": "hammer:iron"},
+ "innkeeper": {"about": "white apron and a mug", "body": ["man", "woman"], "hair": ["short", "bun"], "beard": [{"man": ["moustache", "short"]}], "torso": "apron:white", "legs": "trousers:brown", "feet": "shoes:black", "right": "mug:wood"},
+ "wizard": {"about": "robe, pointed hat, staff", "body": ["man", "woman"], "hair": "long:grey", "beard": [{"man": ["long:grey", "long:white"]}], "hat": ["wizard_hat:blue", "wizard_hat:purple"], "torso": ["robe:blue", "robe:purple"], "feet": "shoes:brown", "right": "staff:wood"},
+ "hobo": {"about": "rags, crushed hat, bindle or stick", "body": ["man", "man", "woman"], "size": [0.92, 1.0], "hair": ["messy:grey", "messy:brown", "long:grey"], "beard": [{"man": ["long", "short"]}],
+  "hat": ["crushed_hat", "none", "hood:dirty"], "torso": "rags", "legs": ["short_trousers:dirty", "short_trousers:brown"], "feet": ["wraps", "none"], "back": ["none", "torn_cape:dirty"], "right": ["bindle", "stick", "none"]},
+ "knight": {"about": "full armour with cape, sword and shield", "body": ["man", "woman"], "size": [1.0, 1.06], "hat": ["full_helm:steel", "plumed_helm:steel"], "torso": ["plate:steel", "tabard:red", "tabard:blue"], "legs": "plate_legs:steel", "feet": "plate_boots:steel", "hands": "gauntlets:steel",
+  "back": ["cape:red", "cape:blue", "none"], "right": ["sword:steel", "mace:steel"], "left": ["kite_shield:red", "kite_shield:blue"]},
+ "guard": {"about": "chain armour and a spear", "body": ["man", "woman"], "hair": "short", "beard": [{"man": ["none", "moustache", "short"]}], "hat": ["helm:iron", "helm:steel"], "torso": ["chain:iron", "chain:steel"], "legs": "trousers:brown", "feet": "boots:brown", "hands": "gloves:brown", "right": ["spear:iron", "sword:iron"], "left": ["none", "round_shield:red"]},
+ "bandit": {"about": "leather, hood or bandana", "body": ["man", "woman"], "hair": ["messy", "short"], "beard": [{"man": ["none", "short"]}], "hat": ["hood", "bandana", "none"], "torso": ["leather", "leather:black"], "legs": ["trousers:darkgrey", "trousers:brown"], "feet": "boots", "hands": "gloves", "back": ["none", "quiver"], "right": ["dagger:iron", "sword:iron", "axe:iron"]},
+ "goblin": {"about": "small and green", "body": "goblin", "size": [0.92, 1.08], "hat": ["none", "none", "helm:bronze", "hood:dirty"], "torso": ["rags", "leather", "none"], "legs": ["loincloth", "short_trousers"], "feet": ["none", "wraps"], "right": ["club", "spear:bronze", "dagger:bronze", "axe:bronze", "torch"], "left": ["none", "none", "round_shield:wood"]},
+ "goblin_chief": {"about": "a bigger goblin with a horned helmet", "body": "goblin", "size": [1.2, 1.3], "hat": "horned_helm:bronze", "torso": "spiked_plate:bronze", "legs": "loincloth:red", "feet": "boots:brown", "back": "torn_cape:red", "right": "axe:iron", "left": "round_shield:iron"},
+ "boss": {"about": "the horned king under the mountain, 3.5 m tall", "body": "boss", "hat": "crown:gold", "torso": "spiked_plate:black", "legs": "loincloth:red", "back": "torn_cape:red", "right": "spiked_club:wood"},
+ "boar": {"about": "wild boar", "body": "boar", "size": [0.95, 1.15]},
+ "wolf": {"about": "wolf", "body": "wolf", "size": [0.95, 1.15]},
+ "anyone": {"about": "a person with completely random things", "body": ["man", "woman"], "size": [0.92, 1.08], "hair": ["any", "any", "none"], "beard": [{"man": ["any", "none"]}], "hat": ["any", "none"], "torso": "any", "legs": ["trousers", "skirt", "short_trousers", "plate_legs"], "feet": "any", "hands": ["none", "any"], "back": ["none", "any"], "right": ["none", "any"], "left": ["none", "any"]}
+}

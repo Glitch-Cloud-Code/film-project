@@ -1,0 +1,27 @@
+{
+ "theme": "cave",
+ "rooms": 7,
+ "seed": 2,
+ "monsters": [
+  {
+   "room": "boss",
+   "preset": "boss",
+   "count": 1
+  },
+  {
+   "room": "den",
+   "preset": "wolf",
+   "count": 3
+  },
+  {
+   "room": "cavern",
+   "preset": "wolf",
+   "count": 2
+  },
+  {
+   "room": "cavern2",
+   "preset": "wolf",
+   "count": 2
+  }
+ ]
+}

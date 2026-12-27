@@ -95,6 +95,11 @@ solver. Post is the user's job.
   first kit building, furnished on both floors. It stands by the lane west
   of the tavern and is saved into village_layout.blend (2026-12-27 save).
   The path spur5 still leads to its old place. The church and the market are planned next.
+- Make, place and animate characters with world/character.py
+  (world/CHARACTERS.md) and dungeons with world/dungeon.py
+  (world/DUNGEON.md). Both are tested on a copy of the village only;
+  village_layout.blend has no characters and no dungeon yet.
+  Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
 - Make creeks, rivers, roads, paths and forests with world/landscape.py
   (world/LANDSCAPE.md). Tested on a copy only; the village has no
   landscape.py features yet. The old blue stream pieces are listed as

@@ -54,5 +54,7 @@ See `world/ai_assets/ASSET_PLAN.md` for the prop production plan,
 `world/ai_assets/TRIPIO.md` for making new prop meshes,
 `world/ai_assets/CREASE_TEX.md` for texturing props,
 `world/WORLD_MOVE.md` for moving buildings and props,
+`world/CHARACTERS.md` for people, animals and monsters with animation,
+`world/DUNGEON.md` for dungeons (design notes in `world/TOOLKIT_PLAN.md`),
 `world/BUILD_KIT.md` for modelling and furnishing buildings from a parts
 list, and `world/LANDSCAPE.md` for water, roads and forests.

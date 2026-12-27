@@ -33,3 +33,6 @@ world/ai_assets/qa/
 world/ai_assets/crease_specs/*.patches.npz
 # - manual blend snapshots (git history is the backup)
 world/village/*_backup.blend
+
+# - exported dungeons (dungeon.py export makes them again)
+world/dungeon/

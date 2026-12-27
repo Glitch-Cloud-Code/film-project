@@ -49,6 +49,14 @@ the bridge.
 - `landscape.py` (with `land_geo.py` geometry and `landscape_bl.py` for
   the Blender side) makes creeks, rivers, roads and forests; see
   `LANDSCAPE.md`.
+- `character.py` (with `char_geo.py` bodies and gear, `char_anim.py`
+  animation and `char_bl.py` for the Blender side) makes, places and
+  animates people, goblins, boars, wolves and the boss, from the presets
+  and actions in `kits/characters/` and `kits/actions/`; see
+  `CHARACTERS.md`.
+- `dungeon.py` (with `dungeon_geo.py` and `dungeon_bl.py`) makes
+  dungeons as their own scenes from the plans in `kits/dungeons/`; see
+  `DUNGEON.md`.
 
 ## QA
 

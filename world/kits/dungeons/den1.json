@@ -1,0 +1,27 @@
+{
+ "theme": "goblin_den",
+ "rooms": 7,
+ "seed": 2,
+ "monsters": [
+  {
+   "room": "boss",
+   "preset": "boss",
+   "count": 1
+  },
+  {
+   "room": "jail",
+   "preset": "goblin",
+   "count": 1
+  },
+  {
+   "room": "den",
+   "preset": "goblin",
+   "count": 2
+  },
+  {
+   "room": "barracks",
+   "preset": "goblin",
+   "count": 3
+  }
+ ]
+}

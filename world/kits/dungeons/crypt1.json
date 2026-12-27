@@ -1,0 +1,17 @@
+{
+ "theme": "crypt",
+ "rooms": 8,
+ "seed": 3,
+ "monsters": [
+  {
+   "room": "boss",
+   "preset": "boss",
+   "count": 1
+  },
+  {
+   "room": "hall",
+   "preset": "goblin",
+   "count": 2
+  }
+ ]
+}
