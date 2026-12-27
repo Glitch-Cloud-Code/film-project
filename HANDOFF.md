@@ -94,10 +94,13 @@ solver. Post is the user's job.
   (world/BUILD_KIT.md) from parts lists in world/kits/. house5 is the
   first kit building, furnished on both floors. It stands by the lane west
   of the tavern and is saved into village_layout.blend (2026-12-27 save).
-  house6 and house8 are kit buildings too: house8 (2026-12-27) is a small
-  thatch-roof cottage with a brick chimney (`kits/house8.json`) that
-  replaced its placeholder in place in the live session; it and house6 are
-  unsaved like everything after the 2026-12-27 save. The path spur5 still
+  house6, house8 and house9 are kit buildings too: house8 (2026-12-27) is a
+  small thatch-roof cottage with a brick chimney (`kits/house8.json`),
+  house9 (2026-12-27) a stone cottage with shingle roof, porch and
+  light-stone chimney (`kits/house9.json`); both replaced their placeholders
+  in place in the live session, and like house6 they are unsaved like
+  everything after the 2026-12-27 save. The road spur now ends at house9's
+  front steps. The path spur5 still
   leads to house5's old place. The church and the market are planned next.
 - Make, place and animate characters with world/character.py
   (world/CHARACTERS.md) and dungeons with world/dungeon.py

@@ -1,0 +1,29 @@
+{
+ "note": "Stone cottage on the east fields: cobble footings, stone walls, shingle roof with the ridge to the sides, small porch over the door, light-stone chimney on the right wall over the forge. Furnished single room: fireplace right, table and chairs at the back, cupboard back-left, bench and shelf left.",
+ "kind": "building",
+ "parts": [
+  {"part": "room", "id": "hall", "size": [5.4, 4.2], "height": 2.4, "wall": "stone", "base": "cobble", "base_height": 0.4},
+  {"part": "gable_roof", "id": "roof", "on": "hall", "ridge": "x", "pitch": 45, "overhang": 0.45, "material": "shingles"},
+  {"part": "door", "id": "door", "on": "hall.front", "at": "60%", "size": [1.0, 2.05], "shape": "arch"},
+  {"part": "porch", "id": "porch", "on": "hall.front", "at": "60%", "size": [2.0, 1.2], "height": 2.2},
+  {"part": "window", "id": "front_window", "on": "hall.front", "at": "25%", "sill": 1.0, "size": [1.0, 1.0], "pattern": "cross", "shutters": "wood_mid", "flowers": true},
+  {"part": "window", "id": "left_window", "on": "hall.left", "at": "50%", "sill": 1.0, "size": [0.8, 0.9], "pattern": "cross"},
+  {"part": "window", "id": "right_window", "on": "hall.right", "at": "25%", "sill": 1.0, "size": [0.8, 0.9], "pattern": "cross"},
+  {"part": "window", "id": "back_windows", "on": "hall.back", "at": ["30%", "55%"], "sill": 1.0, "size": [0.9, 0.9], "pattern": "cross"},
+  {"part": "chimney", "id": "chimney", "on": "hall.right", "at": "70%", "size": [0.9, 0.7], "above": 0.8, "material": "stone_light"},
+  {"part": "timber", "id": "hall_timber", "on": "hall", "spacing": 1.6},
+
+  {"part": "fireplace", "id": "fireplace", "against": "hall.right", "at": "70%"},
+  {"part": "rug", "id": "hall_rug", "on": "hall.floor", "at": [-0.1, 1.0], "size": [1.6, 1.4]},
+  {"part": "table", "id": "table", "on": "hall.floor", "at": [-0.1, 1.0], "size": [1.4, 0.8]},
+  {"part": "prop", "id": "chair_a", "model": "chair", "on": "hall.floor", "at": [-0.1, 0.15]},
+  {"part": "prop", "id": "chair_b", "model": "chair", "on": "hall.floor", "at": [0.95, 1.0], "rot": 270},
+  {"part": "candle", "id": "table_candle", "on": "table.top"},
+  {"part": "prop", "id": "tankard", "model": "tankard", "on": "table.top", "at": [0.4, 0.15]},
+  {"part": "cupboard", "id": "cupboard", "against": "hall.back", "at": "80%"},
+  {"part": "shelf", "id": "shelf", "against": "hall.left", "at": "75%", "z": 1.3, "items": "jars"},
+  {"part": "bench", "id": "bench", "against": "hall.left", "at": "50%"},
+  {"part": "prop", "id": "crate", "model": "crate", "on": "hall.floor", "at": [-2.1, -1.5]},
+  {"part": "lantern", "id": "hall_lantern", "on": "hall.ceiling", "at": [-0.8, -0.3], "drop": 0.2}
+ ]
+}

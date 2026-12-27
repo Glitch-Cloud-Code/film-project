@@ -33,7 +33,9 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
 ### 1. Houses at the green
 - [x] house8 — 2026-12-27: small thatch-roof cottage with brick chimney
       (`kits/house8.json`); first build touched house6, rebuilt smaller
-- [ ] house9
+- [x] house9 — 2026-12-27: stone cottage with shingle roof, porch and
+      light-stone chimney (`kits/house9.json`); existing road now ends at
+      its front steps
 - [ ] house10
 - [ ] house11
 

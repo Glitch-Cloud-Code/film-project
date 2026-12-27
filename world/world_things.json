@@ -636,15 +636,41 @@
   "house9": {
    "kind": "building",
    "body": [
-    "house9_chimney",
     "house9_roof",
-    "house9_walls",
-    "house9_win+1",
-    "house9_win-1"
+    "house9_door",
+    "house9_porch",
+    "house9_front_window",
+    "house9_left_window",
+    "house9_right_window",
+    "house9_back_windows",
+    "house9_chimney",
+    "house9_hall_timber",
+    "house9_fireplace",
+    "house9_hall_rug",
+    "house9_table",
+    "house9_table_candle",
+    "house9_cupboard",
+    "house9_shelf",
+    "house9_bench",
+    "house9_hall_lantern",
+    "house9_hall",
+    "house9_chair_a",
+    "house9_chair_b",
+    "house9_tankard",
+    "house9_crate",
+    "house9_light_1",
+    "house9_light_2",
+    "house9_light_3"
    ],
    "front": [
-    "house9_walls",
+    "house9_roof",
     -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house9_foundation",
+   "below": [
+    "house9_steps"
    ]
   },
   "house10": {
