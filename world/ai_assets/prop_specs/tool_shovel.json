@@ -1,0 +1,6 @@
+{"about": "shovel: spade blade tip-down, wood shaft, T-grip on top",
+ "parts": [
+  {"id": "blade", "shape": "outline", "points": [[-0.026, 0.09], [0.026, 0.09], [0.02, 0.03], [0.0, 0.0], [-0.02, 0.03]], "thick": 0.008, "at": [0, 0, 0], "color": "#7a7a7a"},
+  {"id": "shaft", "shape": "lathe", "profile": [[0.01, 0.08], [0.011, 0.17], [0.01, 0.25]], "sides": 8, "color": "#b8863f"},
+  {"id": "grip", "shape": "box", "size": [0.06, 0.014, 0.014], "at": [0, 0, 0.245], "color": "#b8863f"}
+ ]}
