@@ -1,0 +1,118 @@
+{
+ "about": "wardrobe: tall body on a plinth, cornice on top, two doors with brass knobs",
+ "parts": [
+  {
+   "id": "plinth",
+   "shape": "box",
+   "size": [
+    0.52,
+    0.27,
+    0.06
+   ],
+   "at": [
+    0,
+    0,
+    0.0
+   ],
+   "color": "#5a3a1a"
+  },
+  {
+   "id": "body",
+   "shape": "box",
+   "size": [
+    0.5,
+    0.25,
+    0.85
+   ],
+   "at": [
+    0,
+    0,
+    0.06
+   ],
+   "color": "#6a4a26"
+  },
+  {
+   "id": "cornice",
+   "shape": "box",
+   "size": [
+    0.54,
+    0.29,
+    0.05
+   ],
+   "at": [
+    0,
+    0,
+    0.91
+   ],
+   "top": [
+    0.9,
+    0.9
+   ],
+   "color": "#5a3a1a"
+  },
+  {
+   "id": "doorL",
+   "shape": "box",
+   "size": [
+    0.23,
+    0.02,
+    0.7
+   ],
+   "at": [
+    -0.125,
+    0.13,
+    0.15
+   ],
+   "color": "#7a5228"
+  },
+  {
+   "id": "doorR",
+   "shape": "box",
+   "size": [
+    0.23,
+    0.02,
+    0.7
+   ],
+   "at": [
+    0.125,
+    0.13,
+    0.15
+   ],
+   "color": "#7a5228"
+  },
+  {
+   "id": "knobL",
+   "shape": "ball",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "at": [
+    -0.03,
+    0.145,
+    0.44
+   ],
+   "sides": 5,
+   "rings": 3,
+   "color": "#c9a227"
+  },
+  {
+   "id": "knobR",
+   "shape": "ball",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "at": [
+    0.03,
+    0.145,
+    0.44
+   ],
+   "sides": 5,
+   "rings": 3,
+   "color": "#c9a227"
+  }
+ ]
+}
