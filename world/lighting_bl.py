@@ -100,7 +100,7 @@ def li_glass():
             nt.links.new(t.outputs["Color"], b.inputs["Emission Color"])
         else:
             h = nt.nodes.new("ShaderNodeHueSaturation"); h.name = "dn_grey"; h.inputs["Saturation"].default_value = 0; h.inputs["Value"].default_value = 2.2; x = nt.nodes.new("ShaderNodeMix"); x.name = "dn_warm"; x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[0].default_value = 1; I = [i for i in x.inputs if i.type == "RGBA"]; I[1].default_value = (1, .34, .05, 1)
-            nt.links.new(t.outputs["Color"], h.inputs["Color"]); nt.links.new(h.outputs[0], I[0]); u = nt.nodes.new("ShaderNodeMix"); u.name = "dn_hue"; u.data_type = "RGBA"; J = [i for i in u.inputs if i.type == "RGBA"]; nt.links.new(t.outputs["Color"], J[0]); nt.links.new(next(o for o in x.outputs if o.type == "RGBA"), J[1]); li_drive(u.inputs[0], "default_value", "n", n="lamps"); nt.links.new(next(o for o in u.outputs if o.type == "RGBA"), b.inputs["Emission Color"])
+            nt.links.new(t.outputs["Color"], h.inputs["Color"]); nt.links.new(h.outputs[0], I[0]); u = nt.nodes.new("ShaderNodeMix"); u.name = "dn_hue"; u.data_type = "RGBA"; J = [i for i in u.inputs if i.type == "RGBA"]; v = nt.nodes.new("ShaderNodeMix"); v.name = "dn_cream"; v.data_type = "RGBA"; v.inputs[0].default_value = .75; Q = [i for i in v.inputs if i.type == "RGBA"]; nt.links.new(t.outputs["Color"], Q[0]); Q[1].default_value = (1, .72, .38, 1); nt.links.new(next(o for o in v.outputs if o.type == "RGBA"), J[0]); nt.links.new(next(o for o in x.outputs if o.type == "RGBA"), J[1]); li_drive(u.inputs[0], "default_value", "n", n="lamps"); nt.links.new(next(o for o in u.outputs if o.type == "RGBA"), b.inputs["Emission Color"])
         out = next(x for x in nt.nodes if x.type == "OUTPUT_MATERIAL"); y = nt.nodes.new("ShaderNodeMixShader"); y.name = "dn_through"; z = nt.nodes.new("ShaderNodeBsdfTransparent"); z.name = "dn_clear"; z.inputs[0].default_value = (.85, .85, .85, 1); s = nt.nodes.new("ShaderNodeLightPath"); s.name = "dn_path"      # light goes through the glass
         nt.links.new(s.outputs["Is Shadow Ray"], y.inputs[0]); nt.links.new(b.outputs[0], y.inputs[1]); nt.links.new(z.outputs[0], y.inputs[2]); nt.links.new(y.outputs[0], out.inputs["Surface"]); m.use_transparent_shadow = True
         r = nt.nodes.new("ShaderNodeObjectInfo"); r.name = "dn_who"; c = nt.nodes.new("ShaderNodeMath"); c.name = "dn_some"; c.operation = "GREATER_THAN"; c.inputs[1].default_value = -1 if church else .25; k = nt.nodes.new("ShaderNodeMath"); k.name = "dn_on"; k.operation = "MULTIPLY"
@@ -113,13 +113,13 @@ def li_outside(sc):
     P = [o.matrix_world @ v.co for o in sc.objects if o.type == "MESH" and "outlamp" in o.name for v in o.data.vertices]; num = 0
     for o in sc.objects:
         if o.type == "LIGHT" and o.data.type == "POINT" and COL not in [c.name for c in o.users_collection] and any((o.matrix_world.translation - p).length < .45 for p in P):
-            e = o.get("power", o.data.energy); o["power"] = e; li_drive(o.data, "energy", "%g*n" % e, n="lamps"); num += 1
+            e = o.get("power", o.data.energy); o["power"] = e; o["outside"] = 1; li_drive(o.data, "energy", "%g*n" % e, n="lamps"); num += 1
     return num
 
 
 def li_apply(sc):
     sc.eevee.gi_irradiance_pool_size = "64"
-    return "%d kinds of window glass and %d outside lights follow the hour." % (li_glass(), li_outside(sc))
+    g, n = li_glass(), li_outside(sc); li_cozy(sc); return "%d kinds of window glass and %d outside lights follow the hour." % (g, n)
 
 
 def licmd_setup(q):
@@ -317,6 +317,21 @@ def li_panes(sc):
     return out
 
 
+
+def li_cozy(sc):
+    """Colour and strength of the light in the rooms: golden daylight, lamps that also help by day."""
+    col = bpy.data.collections.get("Room_Light"); H = set()
+    for o in col.objects if col else ():
+        H.add(o["house"])
+        if o.type == "LIGHT":
+            L = o.data; L.driver_remove("color"); L.color = (1, .7, .4); li_drive(L, "energy", "%.1f*(d+0.02)" % (36 * L.size * L.size_y), d="day")
+            for i, e in ((1, "0.72-0.18*min(1,g)"), (2, "0.38-0.20*min(1,g)")):
+                li_drive(L, "color", e, i, g="gold")
+    for o in sc.objects:
+        if o.type == "LIGHT" and o.data.type == "POINT" and "_light_" in o.name and o.name.split("_light_")[0] in H and not o.get("outside"):
+            e = o.get("power", o.data.energy); o["power"] = e; li_drive(o.data, "energy", "%g*(0.45+0.45*n)" % e, n="lamps")
+
+
 def li_rooms(sc, rooms):
     """Rooms without sky light. rooms: building -> names of its room objects. Daylight comes in at the panes."""
     col = bpy.data.collections.get("Room_Light") or bpy.data.collections.new("Room_Light")
@@ -341,14 +356,9 @@ def li_rooms(sc, rooms):
             if ins[0] == ins[1] or any((c - x).length < .3 for x in had):
                 continue
             had.append(c)
-            d = n if ins[0] else -n; k += 1; L = bpy.data.lights.new("daylight_%s_%d" % (h, k), "AREA"); L.shape = "RECTANGLE"; L.size, L.size_y = w, hh; x = bpy.data.objects.new(L.name, L); col.objects.link(x); x["house"] = h; x.hide_select = True; x.location = c + d * .10; x.rotation_mode = "QUATERNION"; x.rotation_quaternion = d.to_track_quat("-Z", "Y"); L.use_shadow = True; L.spread = 2.5; p = 34 * w * hh; li_drive(L, "energy", "%.1f*(d+0.03)" % p, d="day")
-            for i, e in enumerate(("0.62+0.38*min(1,g)", "0.80-0.22*min(1,g)", "1-0.65*min(1,g)")):
-                li_drive(L, "color", e, i, g="gold")
+            d = n if ins[0] else -n; k += 1; L = bpy.data.lights.new("daylight_%s_%d" % (h, k), "AREA"); L.shape = "RECTANGLE"; L.size, L.size_y = w, hh; x = bpy.data.objects.new(L.name, L); col.objects.link(x); x["house"] = h; x.hide_select = True; x.location = c + d * .10; x.rotation_mode = "QUATERNION"; x.rotation_quaternion = d.to_track_quat("-Z", "Y"); L.use_shadow = True; L.spread = 2.5
             break
-    for o in sc.objects:                                         # lamps in the house: low by day
-        h = next((h for h in rooms if o.name.startswith(h + "_light_")), None)
-        if h and o.type == "LIGHT" and "outlamp" not in o:
-            e = o.get("power", o.data.energy); o["power"] = e; li_drive(o.data, "energy", "%g*(0.12+0.5*n)" % e, n="lamps")
+    li_cozy(sc)
     return probes, k
 
 
