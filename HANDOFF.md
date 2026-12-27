@@ -94,7 +94,11 @@ solver. Post is the user's job.
   (world/BUILD_KIT.md) from parts lists in world/kits/. house5 is the
   first kit building, furnished on both floors. It stands by the lane west
   of the tavern and is saved into village_layout.blend (2026-12-27 save).
-  The path spur5 still leads to its old place. The church and the market are planned next.
+  house6 and house8 are kit buildings too: house8 (2026-12-27) is a small
+  thatch-roof cottage with a brick chimney (`kits/house8.json`) that
+  replaced its placeholder in place in the live session; it and house6 are
+  unsaved like everything after the 2026-12-27 save. The path spur5 still
+  leads to house5's old place. The church and the market are planned next.
 - Make, place and animate characters with world/character.py
   (world/CHARACTERS.md) and dungeons with world/dungeon.py
   (world/DUNGEON.md). Both are tested on a copy of the village only;
@@ -103,7 +107,9 @@ solver. Post is the user's job.
 - Place props with world/props.py (world/PROPS.md). The work list for
   replacing the grey-box village is world/REBUILD_PLAN.md.
 - Make small props with world/ai_assets/prop_kit.py (PROP_KIT.md) from
-  recipes in prop_specs/; tripio and crease_tex are the fallback.
+  recipes in prop_specs/; tripio and crease_tex are the fallback. The
+  wpn_breastplate and furn_wardrobe recipes were fixed 2026-12-27:
+  breastplate is a flat chest plate, wardrobe doors sit on the front.
 - Make creeks, rivers, roads, paths and forests with world/landscape.py
   (world/LANDSCAPE.md). Tested on a copy only; the village has no
   landscape.py features yet. The old blue stream pieces are listed as

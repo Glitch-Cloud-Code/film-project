@@ -31,7 +31,8 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
 (`draft NAME --inside`).
 
 ### 1. Houses at the green
-- [ ] house8
+- [x] house8 — 2026-12-27: small thatch-roof cottage with brick chimney
+      (`kits/house8.json`); first build touched house6, rebuilt smaller
 - [ ] house9
 - [ ] house10
 - [ ] house11

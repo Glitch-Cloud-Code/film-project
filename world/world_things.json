@@ -633,20 +633,6 @@
     "house5_steps"
    ]
   },
-  "house8": {
-   "kind": "building",
-   "body": [
-    "house8_chimney",
-    "house8_roof",
-    "house8_walls",
-    "house8_win+1",
-    "house8_win-1"
-   ],
-   "front": [
-    "house8_walls",
-    -90
-   ]
-  },
   "house9": {
    "kind": "building",
    "body": [
@@ -1556,6 +1542,45 @@
    ],
    "floor_above": 0.05,
    "kit": true
+  },
+  "house8": {
+   "kind": "building",
+   "body": [
+    "house8_roof",
+    "house8_door",
+    "house8_front_window",
+    "house8_left_window",
+    "house8_back_windows",
+    "house8_chimney",
+    "house8_hall_timber",
+    "house8_fireplace",
+    "house8_hall_rug",
+    "house8_table",
+    "house8_table_candle",
+    "house8_cupboard",
+    "house8_shelf",
+    "house8_bench",
+    "house8_chest",
+    "house8_hall_lantern",
+    "house8_hall",
+    "house8_chair_a",
+    "house8_chair_b",
+    "house8_tankard",
+    "house8_crate",
+    "house8_light_1",
+    "house8_light_2",
+    "house8_light_3"
+   ],
+   "front": [
+    "house8_roof",
+    -90
+   ],
+   "floor_above": 0.15,
+   "kit": true,
+   "foundation": "house8_foundation",
+   "below": [
+    "house8_steps"
+   ]
   }
  },
  "old_roads": {
