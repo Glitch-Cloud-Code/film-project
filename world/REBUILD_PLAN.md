@@ -162,9 +162,12 @@ tavern ROOF (`character.py` no longer picks a roof).
       picks things up, the innkeeper waves. Mix in `idle` or `look` pauses
       — 2026-12-27: all nine standing characters scripted with idle/look
       pauses; pictures checked, nobody on a roof, wall or tree
-- [ ] the yard props are smaller now. Look at each house once
+- [x] the yard props are smaller now. Look at each house once
       (`props.py show X Y --wide 5`): a barrel, sack or crate that stands alone in the
-      grass moves to the wall. Nothing on a path
+      grass moves to the wall. Nothing on a path — 2026-12-27: all 15 houses
+      checked and their pictures opened; house1's sack, house6's barrel (it sat
+      stuck in the chimney corner), house13's barrel and house14's sack moved to
+      the wall; nothing sits on a path
 
 ### 8. Woods (`LANDSCAPE.md`)
 - [ ] `west_wood`: a dense wood in the free north-west (x -76 to -30, y 12 to 32),

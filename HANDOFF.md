@@ -126,7 +126,7 @@ solver. Post is the user's job.
   ball trees, which were removed after the new trees stood. REBUILD_PLAN
   section 6 (life) is done 2026-12-27: market_path, stall goods, door-yard
   props at all 15 houses and 13 characters; all of it unsaved in the live
-  session. Open in the plan: section 7 (last touches), 8 (woods, dungeon
+  session. Open in the plan: section 8 (woods, dungeon
   entrance, animals) and 9 (dungeon under_wood). Copy of the live scene:
   world/village/village_rebuild_backup.blend (`props.py snapshot`).
 - Make, place and animate characters with world/character.py
@@ -134,8 +134,9 @@ solver. Post is the user's job.
   (world/DUNGEON.md). Both are tested on a copy of the village only;
   the live village session now carries the 13 REBUILD_PLAN characters
   (unsaved); the innkeeper stands one step outside the tavern door facing
-  the lane and all standing characters have loop scripts (REBUILD_PLAN
-  section 7 in progress); there is no dungeon yet.
+  the lane, all standing characters have loop scripts and the yard props
+  were checked house by house with four moved to the wall (REBUILD_PLAN
+  section 7 done 2026-12-27); there is no dungeon yet.
   Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
 - Place props with world/props.py (world/PROPS.md). The work list for
   replacing the grey-box village is world/REBUILD_PLAN.md.
