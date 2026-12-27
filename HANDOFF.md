@@ -137,12 +137,11 @@ solver. Post is the user's job.
   scene dungeon_under_wood in the same file. Each scene has its own
   characters collection; never link one into two scenes.
 - The user saved the village with all of this on 2026-12-27, 22:23
-  (village_layout.blend).
+  (village_layout.blend). Last save 23:53, with the new faces.
 - Faces: char_geo.py now makes the face the user chose (concept E2: flat
   front, square dot eyes, quiet mouth; goblins and the boss in the same
-  style). All 27 people, goblins and the boss were made again with it in
-  the live session (2026-12-27) and checked; this is NOT saved yet, the
-  user decides. Copy of the file just before:
+  style). All 27 people, goblins and the boss were made again with it
+  (2026-12-27), checked and saved. Copy of the file just before:
   world/village/village_before_faces_backup.blend.
 - Open:
   The scene ends at frame 250 but the walker loops run to about frame 2300.
