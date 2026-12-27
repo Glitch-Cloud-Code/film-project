@@ -1,7 +1,103 @@
-{"about": "single bed: wood frame with headboard, cream mattress, white pillow",
+{
+ "about": "single bed: wood frame with headboard, cream mattress, white pillow",
  "parts": [
-  {"id": "frame", "shape": "box", "size": [0.5, 0.9, 0.12], "at": [0, 0, 0.06], "color": "#6a4a26"},
-  {"id": "head", "shape": "box", "size": [0.5, 0.04, 0.4], "at": [0, -0.43, 0.12], "color": "#5a3a1a"},
-  {"id": "mattress", "shape": "box", "size": [0.46, 0.82, 0.08], "at": [0, 0.03, 0.18], "color": "#e6ddc8"},
-  {"id": "pillow", "shape": "box", "size": [0.3, 0.15, 0.06], "at": [0, -0.28, 0.26], "top": [0.9, 0.85], "color": "#f5f2ea"}
- ]}
+  {
+   "id": "frame",
+   "shape": "box",
+   "size": [
+    0.5,
+    0.9,
+    0.12
+   ],
+   "at": [
+    0,
+    0,
+    0.06
+   ],
+   "color": "#6a4a26"
+  },
+  {
+   "id": "head",
+   "shape": "box",
+   "size": [
+    0.5,
+    0.04,
+    0.4
+   ],
+   "at": [
+    0,
+    -0.43,
+    0.12
+   ],
+   "color": "#5a3a1a"
+  },
+  {
+   "id": "mattress",
+   "shape": "box",
+   "size": [
+    0.46,
+    0.82,
+    0.08
+   ],
+   "at": [
+    0,
+    0.03,
+    0.18
+   ],
+   "color": "#e6ddc8"
+  },
+  {
+   "id": "pillow",
+   "shape": "box",
+   "size": [
+    0.3,
+    0.15,
+    0.06
+   ],
+   "at": [
+    0,
+    -0.28,
+    0.26
+   ],
+   "top": [
+    0.9,
+    0.85
+   ],
+   "color": "#f5f2ea"
+  },
+  {
+   "id": "blanket",
+   "shape": "box",
+   "size": [
+    0.47,
+    0.5,
+    0.03
+   ],
+   "at": [
+    0,
+    0.18,
+    0.235
+   ],
+   "top": [
+    0.95,
+    0.95
+   ],
+   "color": "#7a2a2a"
+  },
+  {
+   "id": "blanketEdge",
+   "shape": "box",
+   "size": [
+    0.47,
+    0.07,
+    0.034
+   ],
+   "at": [
+    0,
+    -0.1,
+    0.236
+   ],
+   "color": "#d8c8a8"
+  }
+ ]
+}
