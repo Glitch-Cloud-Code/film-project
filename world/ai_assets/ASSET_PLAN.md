@@ -92,9 +92,8 @@ coin, coins_pile, coin_pouch, chest.
 ## Status
 
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
-- Phase 1: in progress. Fruit done (10/10), veg done (10/10). QA rework in
-  progress (grape, lemon, coconut, orange, watermelon, garlic done; pumpkin
-  next). Cloth: belt done.
+- Phase 1: in progress. Fruit done (10/10), veg done (10/10), QA rework done
+  (7/7). Cloth: belt done; next boot, with prop_kit.py.
 - Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.
@@ -104,7 +103,5 @@ Update the status lines as items land. One item per commit.
 A reviewer looks at the finished props and writes here. Fix the recipe, make
 the prop again, then delete its line.
 
-- veg_pumpkin: add ribs: 8 tall, narrow balls in a ring that overlap. The
-  stem is a short, thick, bent brown-green tube, not leaves.
 - General: a plain ball is never enough. Give each item the one or two features
   that make it recognisable.

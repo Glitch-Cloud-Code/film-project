@@ -1,6 +1,6 @@
-{"about": "pumpkin with leaf tuft on top",
+{"about": "ribbed pumpkin with short bent brown-green stem",
  "parts": [
-  {"id": "body", "shape": "lathe", "profile": [[0.0, 0.0], [0.06, 0.002], [0.085, 0.02], [0.09, 0.05], [0.085, 0.07], [0.06, 0.082], [0.0, 0.085]], "sides": 9, "color": "#d68a15"},
-  {"id": "tuft_side", "shape": "leaf", "path": [[0, 0, 0.08], [0.012, 0, 0.11], [0.024, 0, 0.135]], "w": 0.05, "fold": 0.3, "mirror": "x", "color": "#1c8a1c"},
-  {"id": "tuft_mid", "shape": "leaf", "path": [[0, 0, 0.08], [0, 0.01, 0.115], [0, 0.02, 0.14]], "w": 0.05, "fold": 0.3, "color": "#1c8a1c"}
+  {"id": "body", "shape": "lathe", "profile": [[0.0, 0.0], [0.05, 0.002], [0.07, 0.02], [0.075, 0.05], [0.07, 0.08], [0.05, 0.095], [0.0, 0.1]], "sides": 8, "color": "#d68a15"},
+  {"id": "rib", "shape": "ball", "size": [0.06, 0.06, 0.08], "at": [0.055, 0, 0.05], "sides": 6, "rings": 3, "copies": {"ring": 8, "r": 0}, "color": "#d68a15"},
+  {"id": "stem", "shape": "tube", "path": [[0, 0, 0.095], [0.012, 0, 0.155], [0.03, 0, 0.165]], "r": 0.012, "sides": 6, "color": "#6a7a3a"}
  ]}
