@@ -133,8 +133,13 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       — 2026-12-27: stall_1 apples + oranges, stall_2 carrots + cabbages,
       stall_3 standing hammers + lying axes, stall_4 tunics + robes; two
       groups per counter, checked in the pictures
-- [ ] props in yards and at doors: barrels, crates, sacks, broom, bucket,
+- [x] props in yards and at doors: barrels, crates, sacks, broom, bucket,
       flowers. Two to four per house, not in the way of the door.
+      — 2026-12-27: 2-4 props per house on the side away from the door
+      (barrel+buckets / crate+broom / sack+flowers), all checked in the
+      add-views; two buckets that landed inside house10's footprint and two
+      on house13's lane were moved onto open grass; house12's broom moved
+      off the door steps. Snapshot `yard_props_done`
 - [ ] people (`CHARACTERS.md`): innkeeper at the tavern, smith at the smithy,
       three sellers behind stalls, two guards at the road, a hobo, a farmer in the
       field, four villagers who walk between houses with `--loop`.
