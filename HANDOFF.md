@@ -126,8 +126,8 @@ solver. Post is the user's job.
   ball trees, which were removed after the new trees stood. REBUILD_PLAN
   section 6 (life) is done 2026-12-27: market_path, stall goods, door-yard
   props at all 15 houses and 13 characters; all of it unsaved in the live
-  session. Open in the plan: section 8 (woods, dungeon
-  entrance, animals) and 9 (dungeon under_wood). Copy of the live scene:
+  session. REBUILD_PLAN sections 8 and 9 are done 2026-12-27.
+  Copy of the live scene:
   world/village/village_rebuild_backup.blend (`props.py snapshot`).
 - Make, place and animate characters with world/character.py
   (world/CHARACTERS.md) and dungeons with world/dungeon.py
@@ -138,8 +138,12 @@ solver. Post is the user's job.
   were checked house by house with four moved to the wall (REBUILD_PLAN
   section 7 done 2026-12-27); the dungeon gate (`kits/dungeon_gate.json`,
   built 2026-12-27) stands in the `west_wood` clearing; six looping animals
-  (3 boars, 3 wolves) patrol the two woods; section 8 done 2026-12-27,
-  section 9 (dungeon) not started; the dungeon itself is not built yet.
+  (3 boars, 3 wolves) patrol the two woods. Section 9 is done 2026-12-27:
+  the `under_wood` crypt dungeon (plan `kits/dungeons/under_wood.json`,
+  seed 1, 12 rooms, boss hall far north with one way in and the treasure
+  room behind it) is built and populated in the live scene
+  `dungeon_under_wood` (1 boss, 13 goblins, loop scripts), unsaved like the
+  rest; the dungeon scene was closed so the village is current again.
   Example plans: crypt1, den1, cave1 in world/kits/dungeons/.
 - Place props with world/props.py (world/PROPS.md). The work list for
   replacing the grey-box village is world/REBUILD_PLAN.md.

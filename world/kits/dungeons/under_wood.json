@@ -1,0 +1,55 @@
+{
+ "theme": "crypt",
+ "rooms": [
+  "entrance",
+  "hall",
+  "crypt",
+  "shrine",
+  "storage",
+  "library",
+  "jail",
+  "barracks",
+  "kitchen",
+  "den",
+  "treasure",
+  "boss"
+ ],
+ "seed": 1,
+ "monsters": [
+  {
+   "room": "boss",
+   "preset": "boss",
+   "count": 1
+  },
+  {
+   "room": "hall",
+   "preset": "goblin",
+   "count": 2
+  },
+  {
+   "room": "jail",
+   "preset": "goblin",
+   "count": 1
+  },
+  {
+   "room": "barracks",
+   "preset": "goblin",
+   "count": 3
+  },
+  {
+   "room": "kitchen",
+   "preset": "goblin",
+   "count": 2
+  },
+  {
+   "room": "den",
+   "preset": "goblin",
+   "count": 3
+  },
+  {
+   "room": "storage",
+   "preset": "goblin",
+   "count": 2
+  }
+ ]
+}

@@ -192,11 +192,13 @@ tavern ROOF (`character.py` no longer picks a roof).
       picture checked, all stay inside their woods
 
 ### 9. Dungeon (`DUNGEON.md`)
-- [ ] a dungeon `under_wood`, theme crypt, about 12 rooms with a boss hall:
-      `plan` until the map is good (every room reachable, a real way to the
-      boss), then `build`, then `populate` (goblins, one boss). Open every picture. It is its
-      own scene, so the village stays as it is. Go back to the village scene at
-      the end (`dungeon.py close`)
+- [x] dungeon `under_wood` — 2026-12-27: crypt theme, 12 rooms, seed 1 map
+      picked after comparing seeds 1-4: a straight spine from the south
+      entrance up barracks/shrine/crypt to the boss hall (one way in),
+      treasure room behind the boss, side branches jail/hall/den on the west
+      and storage/library/kitchen on the east. Built, populated with 1 boss
+      and 13 goblins on loop scripts, every room picture and the boss hall
+      opened; scene `dungeon_under_wood`, unsaved; closed back to the village
 
 ## Problems
 
