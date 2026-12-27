@@ -151,7 +151,9 @@ solver. Post is the user's job.
   the scene and from world_things.json. The village now also carries 18
   door paths, eight forests and `west_wood` — a dense oak/pine wood in the
   north-west with `west_wood_path` winding from the lane's west end into a
-  clearing notch in it (2026-12-27); the old ball trees are gone.
+  clearing notch in it, and `deep_wood`, a dark pine band south of
+  `south_wood` with `deep_wood_path` from granary3_path (2026-12-27); the
+  old ball trees are gone.
 - Current village scene: world/village/village_layout.blend — the
   expanded layout from world/VILLAGE_PLAN.md (winding lane, house
   clusters, tavern, church and market green, fields, fences, woods).

@@ -176,8 +176,10 @@ tavern ROOF (`character.py` no longer picks a roof).
       2026-12-27: oak+pine at density 12 with bushes and rocks; the south edge
       carries a 10x6 m notch as the clearing; `west_wood_path` winds from the
       lane's west end past house0 into the notch
-- [ ] `deep_wood`: a dark pine wood in the south (x -60 to 30, y -50 to -62),
-      joined to `south_wood`, with a path from the coop2 or granary3 path
+- [x] `deep_wood`: a dark pine wood in the south (x -60 to 30, y -50 to -62),
+      joined to `south_wood`, with a path from the coop2 or granary3 path —
+      2026-12-27: pine band at density 10 touching south_wood's south edge;
+      `deep_wood_path` runs from granary3_path's south end into it
 - [ ] a dungeon entrance in the clearing of `west_wood`: `kits/dungeon_gate.json`,
       a mossy stone arch with a dark doorway, steps, two torches or lanterns
       and broken walls beside it. Draft first
