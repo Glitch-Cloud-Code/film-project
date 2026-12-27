@@ -1,0 +1,7 @@
+{"about": "medium helm: steel bucket-shaped helm with a rolled rim",
+ "parts": [
+  {"id": "dome", "shape": "lathe", "at": [0, 0, 0.02], "sides": 10, "color": "#8a8f96",
+   "profile": [[0.0, 0.0], [0.11, 0.0], [0.12, 0.01], [0.12, 0.09], [0.1, 0.13], [0.05, 0.16], [0.0, 0.17]]},
+  {"id": "rim", "shape": "lathe", "at": [0, 0, 0.0], "sides": 10, "color": "#6a6f75",
+   "profile": [[0.115, 0.0], [0.128, 0.0], [0.128, 0.025], [0.115, 0.025]]}
+ ]}
