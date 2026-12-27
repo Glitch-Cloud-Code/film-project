@@ -1,0 +1,50 @@
+{
+ "about": "wall shelf: back board against the wall with two protruding planks",
+ "parts": [
+  {
+   "id": "back",
+   "shape": "box",
+   "size": [
+    0.4,
+    0.04,
+    0.6
+   ],
+   "at": [
+    0,
+    -0.02,
+    0.0
+   ],
+   "color": "#7a5228"
+  },
+  {
+   "id": "plankLow",
+   "shape": "box",
+   "size": [
+    0.4,
+    0.16,
+    0.03
+   ],
+   "at": [
+    0,
+    0.04,
+    0.23
+   ],
+   "color": "#8a6230"
+  },
+  {
+   "id": "plankHigh",
+   "shape": "box",
+   "size": [
+    0.4,
+    0.16,
+    0.03
+   ],
+   "at": [
+    0,
+    0.04,
+    0.35
+   ],
+   "color": "#8a6230"
+  }
+ ]
+}
