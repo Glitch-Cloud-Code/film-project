@@ -54,10 +54,10 @@ family so colours stay consistent.
 
 | Family | Props to paint | Done |
 | --- | --- | --- |
-| Fruit (10) | coconut, grape, lemon, orange, pineapple, strawberry, watermelon | apple, banana, cherry |
+| Fruit (10) | grape, lemon, orange, pineapple, strawberry, watermelon | apple, banana, cherry, coconut |
 | Veg (10) | cabbage, carrot, cucumber, garlic, leek, onion, pumpkin, radish, turnip | potato |
 | Cloth (10) | belt, boot, cloak, dress, glove, hat, mitten, robe, scarf, tunic | — |
-| Tool (10) | awl, axe, chisel, file, hammer, handsaw, needle_thread, pliers, scissors, shovel | — |
+| Tool (10) | awl, axe, chisel, file, handsaw, needle_thread, pliers, scissors, shovel | hammer |
 | Lantern (1) | bullseye_lantern | — |
 
 Already painted — use their specs as palette references: barrel, bed,
@@ -92,7 +92,7 @@ coin, coins_pile, coin_pouch, chest.
 ## Status
 
 - Read "START HERE" at the top of this file before the next item: there is a new, faster tool.
-- Phase 1: in progress. Done: apple, banana, cherry, potato, hammer. Next: coconut, with prop_kit.py.
+- Phase 1: in progress. Done: apple, banana, cherry, potato, hammer, coconut. Next: grape, with prop_kit.py.
 - Phases 2–5: sword, shield_kite, coins_pile are done. The rest is open.
 
 Update the status lines as items land. One item per commit.
