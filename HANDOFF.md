@@ -196,7 +196,7 @@ solver. Post is the user's job.
 - GLB export must pass use_active_scene=True. Without it every open scene
   is written into the file and re-imports multiply the scenes in Blender.
 
-### Village look (2026-12-28, live in Blender)
+### Village look (saved in village_layout.blend 2026-12-28 01:22)
 
 - `lighting.py` (world/LIGHTING.md): object `day_night`, property `time`
   0-24, drives sun, moon, sky, window glow, 11 street lamps and the light
