@@ -4,6 +4,7 @@
     python props.py add tool_axe --at 12 -8 [--turn 30] [--lie] [--on-ground]
     python props.py add fruit_apple --at 12 -8 --count 6 --spread 0.25
     python props.py show 12 -8 [--wide 3]               pictures of a place
+    python props.py wall prop_furn_broom_1 ...          lean or stand them against the nearest wall
     python props.py list | remove NAME ...
     python props.py resize                              placed props get their real size again
     python props.py snapshot                            a copy of the open file, as a safety net
@@ -48,7 +49,7 @@ def main():
     p = sub.add_parser("models"); p.add_argument("text", nargs="?", default="")
     p = sub.add_parser("add"); p.add_argument("model"); p.add_argument("--at", nargs=2, type=float, required=True, metavar=("X", "Y")); p.add_argument("--turn", type=float); p.add_argument("--count", type=int, default=1); p.add_argument("--spread", type=float, default=.3); p.add_argument("--lie", action="store_true", help="on its back, for tools and weapons"); p.add_argument("--size", type=float, help="height in metres"); p.add_argument("--on-ground", action="store_true"); p.add_argument("--scene"); p.add_argument("--no-pictures", action="store_true")
     p = sub.add_parser("show"); p.add_argument("x", type=float); p.add_argument("y", type=float); p.add_argument("--wide", type=float, default=3); p.add_argument("--scene")
-    p = sub.add_parser("list"); p.add_argument("--scene"); p = sub.add_parser("remove"); p.add_argument("names", nargs="+"); p.add_argument("--scene"); p = sub.add_parser("resize", help="give all placed props their real size again"); p.add_argument("--scene"); p = sub.add_parser("snapshot"); p.add_argument("name", nargs="?", default="village_rebuild")
+    p = sub.add_parser("list"); p.add_argument("--scene"); p = sub.add_parser("wall", help="lean or stand placed props against the nearest wall"); p.add_argument("names", nargs="+"); p.add_argument("--scene"); p = sub.add_parser("remove"); p.add_argument("names", nargs="+"); p.add_argument("--scene"); p = sub.add_parser("resize", help="give all placed props their real size again"); p.add_argument("--scene"); p = sub.add_parser("snapshot"); p.add_argument("name", nargs="?", default="village_rebuild")
     a = ap.parse_args(); os.makedirs(wm.STATE, exist_ok=True); sc = getattr(a, "scene", None)
     if a.cmd in ("models", "add", "resize"):
         M = build_kit.models()
@@ -78,6 +79,8 @@ def main():
         print("The .blend is NOT saved. To take it back: python props.py remove " + " ".join(R["made"]))
     elif a.cmd == "resize":
         print("\n".join(blender(dict(cmd="prop_resize", scene=sc, scale={k: real(k, v) for k, v in M.items()}))["lines"]))
+    elif a.cmd == "wall":
+        print("\n".join(blender(dict(cmd="prop_wall", names=a.names, scene=sc))["lines"])); print("Look at them with: python props.py show X Y")
     elif a.cmd == "show":
         picture(a.x, a.y, a.wide, sc)
     elif a.cmd == "list":

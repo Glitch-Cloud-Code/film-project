@@ -45,7 +45,7 @@ class Walker:
         import numpy as np
         x0, y0, x1, y1 = area; V, F, self.own, n = [], [], [], 0
         for o in self.sc.objects:
-            if o.type != "MESH" or "character" in o or "char_part" in o or o.hide_viewport or not o.visible_get(view_layer=self.sc.view_layers[0]):
+            if o.type != "MESH" or "character" in o or "char_part" in o or "detail" in o or o.hide_viewport or not o.visible_get(view_layer=self.sc.view_layers[0]):
                 continue
             B = [o.matrix_world @ Vector(c) for c in o.bound_box]
             if max(b.x for b in B) < x0 or min(b.x for b in B) > x1 or max(b.y for b in B) < y0 or min(b.y for b in B) > y1:

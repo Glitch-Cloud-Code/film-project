@@ -299,7 +299,7 @@ def loose_inside(W, name, s):
     """Objects that nobody registered but that sit inside this thing."""
     known = set(W.owner) | set(W.reg["along_ground"]) | set(W.reg["roads"]) | set(W.reg["ignore"]) | {W.reg["terrain"]}; r = []
     for o in W.O:
-        if o.name in known or o.type == "CAMERA":
+        if o.name in known or o.type == "CAMERA" or "detail" in o:
             continue
         v = verts(o); c = sum(v, Vector((0, 0, 0))) / len(v)
         if s["base"] - .5 < c.z < s["top"] + .5 and gap(hull([c]), s["full"]) < 0:
