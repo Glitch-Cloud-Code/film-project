@@ -35,7 +35,7 @@ def main():
     p = sub.add_parser("models"); p.add_argument("text", nargs="?", default="")
     p = sub.add_parser("add"); p.add_argument("model"); p.add_argument("--at", nargs=2, type=float, required=True, metavar=("X", "Y")); p.add_argument("--turn", type=float); p.add_argument("--count", type=int, default=1); p.add_argument("--spread", type=float, default=.3); p.add_argument("--lie", action="store_true", help="on its back, for tools and weapons"); p.add_argument("--size", type=float, help="height in metres"); p.add_argument("--on-ground", action="store_true"); p.add_argument("--scene"); p.add_argument("--no-pictures", action="store_true")
     p = sub.add_parser("show"); p.add_argument("x", type=float); p.add_argument("y", type=float); p.add_argument("--wide", type=float, default=3); p.add_argument("--scene")
-    p = sub.add_parser("list"); p.add_argument("--scene"); p = sub.add_parser("remove"); p.add_argument("names", nargs="+"); p.add_argument("--scene"); p = sub.add_parser("snapshot"); p.add_argument("name", nargs="?", default="village_layout")
+    p = sub.add_parser("list"); p.add_argument("--scene"); p = sub.add_parser("remove"); p.add_argument("names", nargs="+"); p.add_argument("--scene"); p = sub.add_parser("snapshot"); p.add_argument("name", nargs="?", default="village_rebuild")
     a = ap.parse_args(); os.makedirs(wm.STATE, exist_ok=True); sc = getattr(a, "scene", None)
     if a.cmd in ("models", "add"):
         M = build_kit.models()

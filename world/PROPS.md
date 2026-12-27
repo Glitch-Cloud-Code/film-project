@@ -21,7 +21,7 @@ A prop lands on the highest surface below 1.5 m. `--on-ground` ignores tables.
 their real size. `--scene dungeon_NAME` places in a dungeon.
 
 `python props.py snapshot` writes a copy of the open file to
-`village/village_layout_backup.blend`. Do this before big changes. It does not
+`village/village_rebuild_backup.blend`. Do this before big changes. It does not
 save the open file. `snapshot NAME` writes `village/NAME_backup.blend`.
 
 Furniture inside a house belongs to the house recipe: see `BUILD_KIT.md`.
