@@ -1,0 +1,122 @@
+{
+ "about": "treasure chest: wood box with a domed lid, iron straps and a brass lock",
+ "parts": [
+  {
+   "id": "body",
+   "shape": "box",
+   "size": [
+    0.4,
+    0.25,
+    0.2
+   ],
+   "at": [
+    0,
+    0,
+    0.0
+   ],
+   "color": "#6a4a26"
+  },
+  {
+   "id": "lid",
+   "shape": "box",
+   "size": [
+    0.42,
+    0.27,
+    0.09
+   ],
+   "at": [
+    0,
+    0,
+    0.2
+   ],
+   "top": [
+    0.85,
+    0.75
+   ],
+   "color": "#7a5228"
+  },
+  {
+   "id": "strapL",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.26,
+    0.2
+   ],
+   "at": [
+    -0.12,
+    0,
+    0.0
+   ],
+   "color": "#5a5a5a"
+  },
+  {
+   "id": "strapR",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.26,
+    0.2
+   ],
+   "at": [
+    0.12,
+    0,
+    0.0
+   ],
+   "color": "#5a5a5a"
+  },
+  {
+   "id": "lidStrapL",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.28,
+    0.09
+   ],
+   "at": [
+    -0.12,
+    0,
+    0.2
+   ],
+   "top": [
+    0.85,
+    0.75
+   ],
+   "color": "#5a5a5a"
+  },
+  {
+   "id": "lidStrapR",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.28,
+    0.09
+   ],
+   "at": [
+    0.12,
+    0,
+    0.2
+   ],
+   "top": [
+    0.85,
+    0.75
+   ],
+   "color": "#5a5a5a"
+  },
+  {
+   "id": "lock",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.02,
+    0.06
+   ],
+   "at": [
+    0,
+    0.13,
+    0.17
+   ],
+   "color": "#c9a227"
+  }
+ ]
+}
