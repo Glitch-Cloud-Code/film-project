@@ -126,7 +126,9 @@ solver. Post is the user's job.
   ball trees, which were removed after the new trees stood. REBUILD_PLAN
   section 6 (life) is done 2026-12-27: market_path, stall goods, door-yard
   props at all 15 houses and 13 characters; all of it unsaved in the live
-  session. The plan file is now fully checked off.
+  session. Open in the plan: section 7 (last touches), 8 (woods, dungeon
+  entrance, animals) and 9 (dungeon under_wood). Copy of the live scene:
+  world/village/village_rebuild_backup.blend (`props.py snapshot`).
 - Make, place and animate characters with world/character.py
   (world/CHARACTERS.md) and dungeons with world/dungeon.py
   (world/DUNGEON.md). Both are tested on a copy of the village only;
@@ -159,8 +161,8 @@ solver. Post is the user's job.
   six EEVEE cameras, writes out/qa/report.json and report.md, exits 1
   on new issues; known-good exceptions live in qa/ignore.json. QA reads
   the saved scene; it never edits scenes.
-- Asset library: world/ai_assets/ holds 52 generated props (gen_*.glb)
-  and their reference images (refs/), used by the cottages. Make
+- Asset library: world/ai_assets/ holds the props: 75 recipes in
+  prop_specs/, the older generated gen_*.glb and reference images (refs/). Make
   new ones with world/ai_assets/tripio.py (world/ai_assets/TRIPIO.md):
   it borrows the GPU from Basalt and gives it back. Its failure tests
   pass; a real run next to Basalt is still to be done. The PolyStrata
@@ -169,14 +171,9 @@ solver. Post is the user's job.
   gitignored.
 - Prop texturing: use world/ai_assets/crease_tex.py (guide: CREASE_TEX.md
   beside it). It splits a prop into numbered patches along its creases; a
-  spec in crease_specs/ assigns patches to parts. Painted into
-  textured/: barrel, bed, bookcase, chair, crate, oil_lantern,
-  candle_lantern, candle_lantern_lit, pot, sack, tankard, veg_potato,
-  fruit_apple, fruit_banana, fruit_cherry, fruit_coconut, fruit_grape, fruit_lemon, fruit_orange, fruit_pineapple, fruit_strawberry, fruit_watermelon, veg_cabbage, veg_carrot, veg_cucumber, veg_garlic, veg_leek, veg_onion, veg_pumpkin, veg_radish, veg_turnip, cloth_belt.
-  Specs exist for all of them except bookcase, chair, pot and tankard
-  (painted before the spec workflow; re-run look if they need
-  retuning). The other 20 props (all cloth and tool, bullseye_lantern)
-  still carry their generated textures. What to paint
+  spec in crease_specs/ assigns patches to parts. The small
+  props (fruit, vegetables, cloth, tools, furniture, weapons) come from
+  prop_kit recipes instead. What to paint
   and make next, with status: world/ai_assets/ASSET_PLAN.md.
 - GLB export must pass use_active_scene=True. Without it every open scene
   is written into the file and re-imports multiply the scenes in Blender.

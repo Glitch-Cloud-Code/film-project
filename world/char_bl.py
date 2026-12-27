@@ -124,11 +124,19 @@ class Walker:
             o = h[0] - Vector((0, 0, .002))
         return out[::-1]
 
+    def ground(self, x, y):
+        te = self.sc.objects.get("terrain")
+        if te is None or "dungeon" in self.sc:
+            return None
+        m = te.matrix_world.inverted(); ok, p, _n, _i = te.ray_cast(m @ Vector((x, y, 200)), (m.to_3x3() @ Vector((0, 0, -1))).normalized()); return (te.matrix_world @ p).z if ok else None
+
     def stand(self, x, y, z=None, near=1.6, what="there"):
         """The place at x, y or the nearest free one."""
         for r in [0] + [i * .25 for i in range(1, int(near / .25) + 1)]:
             for i in range(max(1, int(r * 20))):
                 a = 2 * math.pi * i / max(1, int(r * 20)); X, Y = x + r * math.cos(a), y + r * math.sin(a); P = self.places(X, Y)
+                if z is None and P:                               # never a roof: a place without a height is near the ground
+                    G = self.ground(X, Y); P = [v for v in P if G is None or v < G + 2.6]
                 if P:
                     p = P[0] if z is None else min(P, key=lambda v: abs(v - z))
                     if z is None or abs(p - z) < 4:

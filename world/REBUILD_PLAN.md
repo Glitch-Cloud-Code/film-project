@@ -148,6 +148,40 @@ out `--to`, so it stays where it is. One recipe per house, furnished inside
       four walkers loop west/middle/east house groups, routes checked from above.
       Snapshot `people_done`
 
+### 7. Last touches in the village
+QA 19:40: section 6 accepted, with two faults that came from the tools and are
+fixed: barrels, sacks and crates were as tall as a person (`props.py` now uses
+real sizes, all placed props are corrected), and the innkeeper stood on the
+tavern ROOF (`character.py` no longer picks a roof).
+- [ ] innkeeper_tom stands in the doorway now: put them one step outside the
+      tavern door, looking at the road, not in the way of walker2
+- [ ] everyone who only stands gets something to do, with `script ... --loop`:
+      the smith faces the anvil and hammers, sellers talk, wave and beckon,
+      guards look and salute, the hobo sits on the ground or drinks, the farmer
+      picks things up, the innkeeper waves. Mix in `idle` or `look` pauses
+- [ ] the yard props are smaller now. Look at each house once
+      (`props.py show X Y --wide 5`): a barrel, sack or crate that stands alone in the
+      grass moves to the wall. Nothing on a path
+
+### 8. Woods (`LANDSCAPE.md`)
+- [ ] `west_wood`: a dense wood in the free north-west (x -76 to -30, y 12 to 32),
+      oak and pine mixed, bushes, rocks. Keep 3 m from the creek and the houses.
+      A winding path from the west end of the road to a clearing in it
+- [ ] `deep_wood`: a dark pine wood in the south (x -60 to 30, y -50 to -62),
+      joined to `south_wood`, with a path from the coop2 or granary3 path
+- [ ] a dungeon entrance in the clearing of `west_wood`: `kits/dungeon_gate.json`,
+      a mossy stone arch with a dark doorway, steps, two torches or lanterns
+      and broken walls beside it. Draft first
+- [ ] animals (`CHARACTERS.md`): three boars in `deep_wood`, a pack of three
+      wolves in `west_wood`, on slow `--loop` walks that stay in the woods
+
+### 9. Dungeon (`DUNGEON.md`)
+- [ ] a dungeon `under_wood`, theme crypt, about 12 rooms with a boss hall:
+      `plan` until the map is good (every room reachable, a real way to the
+      boss), then `build`, then `populate` (goblins, one boss). Open every picture. It is its
+      own scene, so the village stays as it is. Go back to the village scene at
+      the end (`dungeon.py close`)
+
 ## Problems
 
 (none yet)

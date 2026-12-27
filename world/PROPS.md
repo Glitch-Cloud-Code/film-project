@@ -17,8 +17,8 @@ every image it prints.
    printed; `python props.py list` shows all.
 
 A prop lands on the highest surface below 1.5 m. `--on-ground` ignores tables.
-`--size 0.5` sets the height in metres; normally leave it out, props have
-their real size. `--scene dungeon_NAME` places in a dungeon.
+`--size 0.5` sets the height in metres; normally leave it out, `models`
+shows the real sizes. `props.py resize` gives all placed props that size again. `--scene dungeon_NAME` places in a dungeon.
 
 `python props.py snapshot` writes a copy of the open file to
 `village/village_rebuild_backup.blend`. Do this before big changes. It does not

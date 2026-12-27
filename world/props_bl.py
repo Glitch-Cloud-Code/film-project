@@ -45,6 +45,16 @@ def ccmd_prop_add(q):
     sc.view_layers[0].update(); return dict(lines=lines, made=made)
 
 
+def ccmd_prop_resize(q):
+    sc = char_scene(q); sc.view_layers[0].update(); L = []
+    for o in prop_all(sc):
+        f = q["scale"].get(o["prop_model"], 1.0) / o.matrix_world.to_scale().x
+        if abs(f - 1) < .02:
+            continue
+        lo = min((o.matrix_world @ Vector(c)).z for c in o.bound_box); p = o.matrix_world.translation.copy(); p.z = lo; o.matrix_world = Matrix.Translation(p) @ Matrix.Scale(f, 4) @ Matrix.Translation(-p) @ o.matrix_world; L.append("%s x %.2f" % (o.name, f))
+    sc.view_layers[0].update(); return dict(lines=L or ["All props have their real size."])
+
+
 def ccmd_prop_remove(q):
     sc = char_scene(q); A = {o.name: o for o in prop_all(sc)}; bad = [n for n in q["names"] if n not in A]
     if bad:
