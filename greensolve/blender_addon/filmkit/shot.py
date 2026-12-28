@@ -16,8 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import bpy
 import numpy as np
-from bpy.props import (BoolProperty, EnumProperty, FloatProperty, IntProperty,
-                       PointerProperty, StringProperty)
+from bpy.props import (BoolProperty, CollectionProperty, EnumProperty,
+                       FloatProperty, IntProperty, PointerProperty, StringProperty)
 from bpy.types import Operator, Panel, PropertyGroup
 from mathutils import Matrix, Vector
 
@@ -126,7 +126,7 @@ def step_prepare(context, props):
     src = bpy.path.abspath(props.footage)
     if not os.path.exists(src):
         raise StepError("choose the footage first")
-    for kind in ("plate", "hint", "boost"):
+    for kind in ("plate", "hint", "boost", "subjects"):
         for old in glob.glob(os.path.join(folder(props, kind), "*.png")):
             os.remove(old)
     if src.lower().endswith(MOVIES):
@@ -154,7 +154,7 @@ def step_prepare(context, props):
         yield from in_threads(one, range(1, len(files) + 1), "copying frames")
 
     n = need_plate(props)
-    marks, sizes, state = [], [], {"mask": None}
+    marks, sizes, follower = [], [], im.Follower()
 
     def analyse(frame):
         img = read(frame_file(props, "plate", frame))[..., :3]
@@ -168,29 +168,157 @@ def step_prepare(context, props):
             batch = range(start, min(n + 1, start + workers))
             for frame, (small, big, shape) in zip(batch,
                                                   pool.map(analyse, batch)):
-                # the mask follows the one before it, so this part is in order
-                mask = im.rough_mask(small, state["mask"])
-                if mask is None:
-                    mask = np.zeros(small.shape[:2], bool)
-                    state["mask"] = None
-                else:
-                    state["mask"] = mask
+                # each frame follows the one before it, so this is in order
+                labels = follower.follow(small)
+                save_labels(props, frame, labels)
+                mask = (labels > 0) & (labels < im.STUDIO)
                 sizes.append(int(mask.sum()))
-                full = np.repeat(np.repeat(mask, 2, 0), 2, 1)
-                write(frame_file(props, "hint", frame), full)
                 marks.append(im.find_marks(big, im.is_green(small), mask))
-                yield frame / n, "finding actor and crosses"
+                yield frame / n, "finding people, props and crosses"
+    yield from _walk_back(props, follower.births)
+    yield 1.0, "listing people and props"
+    found = _list_subjects(props, n, follower.alone)
+    write_hints(props, n, None)
     chains = im.link_marks(marks)
     save_json(props, "crosses.json", dict(
         width=shape[1], height=shape[0], frames=n, chains=chains))
     lowest = min(len(m) for m in marks)
     lost = sum(s == 0 for s in sizes)
-    note = f"{n} frames, {len(chains)} crosses, at least {lowest} per frame"
+    note = (f"{n} frames, {found} people and props, {len(chains)} crosses, "
+            f"at least {lowest} per frame")
     if lost:
-        note += f"; no actor found in {lost} frames"
+        note += f"; nobody found in {lost} frames"
     if lowest < 8:
         note += "; fewer than 8 crosses is risky"
     return note
+
+
+def save_labels(props, frame, labels):
+    write(frame_file(props, "subjects", frame), labels / np.float32(255))
+
+
+def load_labels(props, frame):
+    """Half-size picture with the number of the subject in every pixel."""
+    path = frame_file(props, "subjects", frame)
+    if os.path.isfile(path):
+        return np.round(read(path)[..., 0] * 255).astype(np.uint8)
+    # shot folder of Film Kit 2.0: one actor
+    return (read(frame_file(props, "hint", frame))[::2, ::2, 0] > 0.5
+            ).astype(np.uint8)
+
+
+def _walk_back(props, births):
+    """Follow late arrivals back to the picture edge."""
+    for k, birth in births:
+        later = None
+        speed = np.zeros(2)
+        for frame in range(birth - 1, 0, -1):
+            labels = load_labels(props, frame)
+            if (labels == k).any():
+                break
+            if later is None:
+                later = load_labels(props, birth) == k
+                if not later.any():
+                    break
+                if birth < count(props):
+                    ahead = load_labels(props, birth + 1) == k
+                    if ahead.any():
+                        speed = im._centre(later) - im._centre(ahead)
+            img = im.half(read(frame_file(props, "plate", frame))[..., :3])
+            mask = im.trace_back(img, labels, later, speed)
+            if mask is None:
+                break
+            labels[mask] = k
+            save_labels(props, frame, labels)
+            if not (mask[:, :3].any() or mask[:, -3:].any()):
+                speed = im._centre(mask) - im._centre(later)
+            later = mask
+            yield 1.0, "following late arrivals back"
+
+
+def _list_subjects(props, n, alone):
+    """Write subjects.json and one small picture of each subject."""
+    stats = {}
+    for frame in range(1, n + 1):
+        labels = load_labels(props, frame)
+        areas = np.bincount(labels.ravel(), minlength=256)
+        for k in np.nonzero(areas[1:im.STUDIO])[0] + 1:
+            stats.setdefault(int(k), []).append((int(areas[k]), frame))
+    for old in glob.glob(os.path.join(folder(props, "thumbs"), "*.png")):
+        os.remove(old)
+    items, people, things = [], 0, 0
+    for k in sorted(stats):
+        if len(stats[k]) < min(8, n):
+            continue
+        area, best = alone.get(k) or max(stats[k])
+        ys, xs = np.nonzero(load_labels(props, best) == k)
+        tall, wide = int(np.ptp(ys)) + 1, int(np.ptp(xs)) + 1
+        person = tall > 1.3 * wide and tall > 0.2 * labels.shape[0]
+        people, things = people + person, things + (not person)
+        side = max(tall, wide) // 2 + 6
+        cy, cx = (ys.min() + ys.max()) // 2, (xs.min() + xs.max()) // 2
+        img = im.half(read(frame_file(props, "plate", best))[..., :3])
+        pad = np.pad(img, ((side, side), (side, side), (0, 0)))
+        crop = pad[cy:cy + 2 * side, cx:cx + 2 * side]
+        pick = (np.arange(128) * crop.shape[0] / 128).astype(int)
+        write(os.path.join(folder(props, "thumbs"), f"{k}.png"),
+              crop[pick][:, pick])
+        items.append(dict(id=k, area=int(area), person=bool(person),
+                          frames=len(stats[k]),
+                          name=(f"Person {people}" if person
+                                else f"Prop {things}")))
+    save_json(props, "subjects.json", items)
+    fill_subjects(props, True)
+    return len(items)
+
+
+def fill_subjects(props, again=False):
+    """Copy subjects.json to the list in the panel."""
+    path = os.path.join(folder(props), "subjects.json")
+    items = [dict(id=1, area=1, name="Person 1")]
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as fh:
+            items = json.load(fh)
+    if again or not len(props.subjects):
+        props.subjects.clear()
+        for item in items:
+            new = props.subjects.add()
+            new.name, new.number, new.area = (item["name"], item["id"],
+                                              item["area"])
+            new.person = item.get("person", True)
+        best = max(items, key=lambda q: (q["name"].startswith("Person"),
+                                         q["area"]), default=None)
+        if best:
+            props.measured = str(best["id"])
+    return props.subjects
+
+
+def groups_of(props):
+    """{number: [numbers that belong to it]} for the ticked subjects."""
+    subjects = {s.number: s for s in fill_subjects(props) if s.use}
+    out = {}
+    for k, s in subjects.items():
+        root, seen = k, set()
+        while root not in seen:
+            seen.add(root)
+            up = int(subjects[root].part_of or 0)
+            if up not in subjects:
+                break
+            root = up
+        out.setdefault(root, []).append(k)
+    if not out:
+        raise StepError("tick at least one person or prop in the list")
+    return out
+
+
+def write_hints(props, n, groups):
+    """Rough mask for CorridorKey: the chosen subjects, all of them if None."""
+    keep = (np.array([k for g in groups.values() for k in g]) if groups
+            else np.arange(1, im.STUDIO))
+    for frame in range(1, n + 1):
+        mask = np.isin(load_labels(props, frame), keep)
+        write(frame_file(props, "hint", frame),
+              np.repeat(np.repeat(mask, 2, 0), 2, 1))
 
 
 def _movie_to_plate(props, src):
@@ -325,9 +453,13 @@ def step_track(context, props):
 # ---------------------------------------------------------------- step 3
 
 def step_floor(context, props):
-    """Find the floor and the scale, and follow the feet of the actor."""
+    """Find the floor and the scale, and follow the feet of everyone."""
     data = load_json(props, "camera.json", 2)
     n = data["frames"]
+    groups = groups_of(props)
+    names_of = {s.number: s.name for s in props.subjects}
+    main = int(props.measured or 0)
+    main = next((k for k, g in groups.items() if main in g), min(groups))
     lens = im.Lens(data["f_px"], *data["k"], data["width"], data["height"])
     cams = {int(k): np.array(v) for k, v in data["cameras"].items()}
     names = list(data["points"])
@@ -363,39 +495,67 @@ def step_floor(context, props):
             return None
         return o + d * ((centre - o) @ normal) / s
 
-    feet, other, heights = [], [], []
     blank = [math.nan] * 3
+    feet = {k: [] for k in groups}
+    other = {k: [] for k in groups}
+    touch = {k: [] for k in groups}     # who touches whom, per frame
+    doubt = {k: [] for k in groups}     # feet of another are close below
+    size = {s.number: s.area for s in props.subjects}
+    things = {s.number for s in props.subjects if not s.person}
+    on_body = {k: [] for k in groups}   # in front of a body, fully visible
+    heights = []
     for frame in range(1, n + 1):
-        mask = (read(frame_file(props, "hint", frame))[..., 0] > 0.5
-                if frame in cams else np.zeros((1, 1), bool))
-        ys, xs = np.nonzero(mask)
-        # a cut-off actor shows no feet: that frame is filled in from the rest
-        if not len(ys) or ys.max() >= mask.shape[0] - 4:
-            feet.append(blank)
-            other.append(blank)
-            continue
-        low = ys.max()
-        fx = np.median(xs[ys >= low - 2])
-        foot = on_floor(frame, fx, low)
-        feet.append(blank if foot is None else foot)
-        tall = low - ys.min()
-        away = np.abs(xs - fx) > 0.09 * tall
-        second = blank
-        if away.any() and ys[away].max() > low - 0.13 * tall:
-            sy = ys[away].max()
-            hit = on_floor(frame, np.median(xs[away & (ys >= sy - 2)]), sy)
-            second = blank if hit is None else hit
-        other.append(second)
-        if foot is not None:
-            o, d = ray(frame, np.median(xs[ys <= ys.min() + 2]), ys.min())
-            flat = d - (d @ normal) * normal
-            s = ((foot - o) @ flat) / (flat @ flat)
-            heights.append((o + d * s - centre) @ normal)
-        if frame % 10 == 0:
+        labels = load_labels(props, frame)
+        for k, group in groups.items():
+            mask = np.isin(labels, group)
+            ys, xs = np.nonzero(mask)
+            rim = np.unique(labels[im.grow(mask, 2) & ~mask]) if len(ys) else ()
+            touch[k].append([j for j, g in groups.items() if j != k
+                             and any(i in rim for i in g)])
+            foot = second = None
+            unsure = body = False
+            low = ys.max() if len(ys) else 0
+            # a cut-off subject shows no feet: filled in from other frames
+            if frame in cams and len(ys) and low < mask.shape[0] - 2:
+                fx = np.median(xs[ys >= low - 1])
+                under = labels[low + 1:low + 6,
+                               max(0, int(fx) - 3):int(fx) + 4]
+                body = (len(ys) > 0.75 * size[k] and k in things
+                        and np.isin(under, sum((groups[j] for j in groups
+                                                if j != k), [])).all())
+                if not (under > 0).any():       # else someone hides them
+                    foot = on_floor(frame, 2 * fx + 0.5, 2 * low + 1)
+            if foot is not None:
+                tall = low - ys.min()
+                near = labels[low + 1:low + 1 + int(0.12 * tall),
+                              max(0, int(fx - 0.25 * tall)):
+                              int(fx + 0.25 * tall)]
+                unsure = bool(((near > 0) & ~np.isin(near, group)
+                               & (near < im.STUDIO)).any())
+                away = np.abs(xs - fx) > 0.09 * tall
+                if away.any() and ys[away].max() > low - 0.13 * tall:
+                    sy = ys[away].max()
+                    second = on_floor(
+                        frame, 2 * np.median(xs[away & (ys >= sy - 1)]) + 0.5,
+                        2 * sy + 1)
+                if k == main and ys.min() > 2 and not touch[k][-1]:
+                    o, d = ray(frame, 2 * np.median(xs[ys <= ys.min() + 1])
+                               + 0.5, 2 * ys.min())
+                    flat = d - (d @ normal) * normal
+                    s = ((foot - o) @ flat) / (flat @ flat)
+                    heights.append((o + d * s - centre) @ normal)
+            doubt[k].append(unsure)
+            on_body[k].append(bool(body))
+            feet[k].append(blank if foot is None else foot)
+            other[k].append(blank if second is None else second)
+        if frame % 5 == 0:
             yield frame / n, "following the feet"
-    if not heights:
-        raise StepError("the feet are never visible, so the actor cannot be "
-                        "placed")
+    if not np.isfinite(np.array(feet[main])).any():
+        raise StepError(f"the feet of {names_of[main]} are never visible, so "
+                        "the shot cannot be placed")
+    if props.scale_mode == "height" and not heights:
+        raise StepError(f"{names_of[main]} is never fully visible and alone: "
+                        "choose another under Height of, or use Two crosses")
     if props.scale_mode == "distance":
         if len(chosen) != 2:
             raise StepError("select exactly the 2 crosses you measured in the "
@@ -404,8 +564,22 @@ def step_floor(context, props):
         scale = props.distance / np.linalg.norm(a - b)
     else:
         scale = props.actor_height / float(np.median(heights))
-    feet = im.smooth(feet, max(2, props.fps // 10))
-    origin = feet[0]
+    # in a short contact the lower foot may be behind the other person, so the
+    # way before and after counts; in a long one the visible foot must do
+    for k in [k for k in groups if k not in things]:
+        start = None
+        for f in range(n + 1):
+            if f < n and (doubt[k][f] or not np.isfinite(feet[k][f][0])):
+                start = f if start is None else start
+            elif start is not None:
+                if f - start <= 2 * props.fps:
+                    for g in range(start, f):
+                        feet[k][g] = other[k][g] = blank
+                start = None
+    notes, air = _settle(feet, other, touch, on_body, size, things, main,
+                         0.15 / scale, names_of)
+    feet = {k: im.smooth(v, max(2, props.fps // 10)) for k, v in feet.items()}
+    origin = feet[main][0]
     ahead = cams[min(cams)][:3, :3] @ np.array([0, 0, -1.0])
     ahead -= (ahead @ normal) * normal
     ahead /= np.linalg.norm(ahead)
@@ -424,11 +598,59 @@ def step_floor(context, props):
     save_json(props, "placed.json", dict(
         width=data["width"], height=data["height"], frames=n,
         f_px=data["f_px"], k=data["k"], cameras=poses,
-        feet=[move(f) for f in feet], other=[move(f) for f in other]))
+        subjects=[dict(id=k, name=names_of[k], parts=groups[k],
+                       held=air[k],
+                       feet=[move(f) for f in feet[k]],
+                       other=[move(f) for f in other[k]])
+                  for k in [main] + [k for k in groups if k != main]]))
     off = np.abs((pts[index] - centre) @ normal).max() * scale * 1000
-    tall = float(np.median(heights)) * scale
-    return (f"floor from {len(index)} crosses, flat to {off:.0f} mm, "
-            f"actor {tall:.2f} m tall")
+    text = f"floor from {len(index)} crosses, flat to {off:.0f} mm"
+    if heights:
+        tall = float(np.median(heights)) * scale
+        text += f", {names_of[main]} {tall:.2f} m tall"
+    return "; ".join([text] + notes)
+
+
+def _settle(feet, other, touch, on_body, size, things, main, slack, names):
+    """Correct the floor points of things that do not stand on the floor.
+
+    The lowest point of a lifted prop seems to be on the floor far behind it.
+    So a prop is held when the body of a person is right below it, or when it
+    touches somebody and its point has left the place where it stood. It then
+    takes the place of that person. Returns notes and the held frames.
+    """
+    notes, air = [], {k: [] for k in feet}
+    for k in feet:
+        points = np.array(feet[k], float)
+        rest, held, up = None, 0, False
+        for f in range(len(points)) if k in things else ():
+            big = [j for j in touch[k][f] if size[j] > 1.5 * size[k]]
+            seen = np.isfinite(points[f, 0])
+            if not big:
+                up = False
+                # only a place where it stood still counts, not the way up
+                if seen and (rest is None or f == 0 or not np.linalg.norm(
+                        points[f] - points[f - 1]) > 0.1 * slack):
+                    rest = points[f].copy()
+                continue
+            if on_body[k][f]:
+                up = True
+            elif seen:
+                up = rest is None or np.linalg.norm(points[f] - rest) > slack
+            if up:
+                holder = max(big, key=lambda j: size[j])
+                feet[k][f] = feet[holder][f]
+                other[k][f] = [math.nan] * 3
+                held += 1
+                air[k].append(f + 1)
+            # while it only touches, rest stays where it stood before
+        if held:
+            notes.append(f"{names[k]} is held in {held} frames")
+        if k != main and not np.isfinite(np.array(feet[k], float)).any():
+            feet[k] = list(feet[main])
+            notes.append(f"{names[k]} never shows its feet: placed at "
+                         f"{names[main]}")
+    return notes, air
 
 
 # ---------------------------------------------------------------- step 4
@@ -471,7 +693,10 @@ def _key_frames(props):
 def step_key(context, props):
     """Key the plate with CorridorKey, guided by the rough mask."""
     n = need_plate(props)
+    groups = groups_of(props)
     node_mod, ops_mod = corridorkey()
+    yield 0.0, "writing the rough masks"
+    write_hints(props, n, groups)
     scene = bpy.data.scenes.new("FK_key")
     try:
         scene.frame_start, scene.frame_end = 1, n
@@ -516,6 +741,26 @@ def step_key(context, props):
 
 # ---------------------------------------------------------------- step 5
 
+def placed_subjects(data):
+    """Subjects of placed.json, also of a file from Film Kit 2.0."""
+    if "subjects" in data:
+        return data["subjects"]
+    old = dict(id=1, name="Person 1", parts=[1], feet=data["feet"],
+               other=data["other"])
+    if "level" in data:
+        old["level"] = data["level"]
+    return [old]
+
+
+def kind_of(kind, subject):
+    """Folder name: actor, actor2, actor3 ..."""
+    return kind if subject["id"] == 1 else f"{kind}{subject['id']}"
+
+
+def object_name(base, subject):
+    return base if subject["id"] == 1 else f"{base}_{subject['id']}"
+
+
 def step_actor(context, props):
     """Straighten the lens, remove green spill, make the relight pass."""
     data = load_json(props, "placed.json", 3)
@@ -524,10 +769,23 @@ def step_actor(context, props):
     if len(keyed) < n:
         raise StepError(f"keying has {len(keyed)} of {n} frames: run step 4")
     u, v = im.Lens(data["f_px"], *data["k"], w, h).source_maps()
-    levels = {}
+    subjects = placed_subjects(data)
+    levels = {s["id"]: {} for s in subjects}
+    everyone = len(fill_subjects(props))
 
     def one(frame):
         img = read(keyed[frame - 1])
+        if everyone == 1:
+            return cut_out(frame, subjects[0], img)
+        labels = load_labels(props, frame)
+        masks = im.ownership(labels, [s["parts"] for s in subjects])
+        for s, mask in zip(subjects, masks):
+            mask = np.repeat(np.repeat(mask, 2, 0), 2, 1)
+            mask = np.pad(mask, ((0, h - mask.shape[0]),
+                                 (0, w - mask.shape[1])), mode="edge")
+            cut_out(frame, s, img * mask[..., None])
+
+    def cut_out(frame, subject, img):
         actor = np.zeros((h, w, 4), np.float32)
         light = np.zeros((h, w, 4), np.float32)
         light[...] = (0.5, 0.5, 0.5, 1)
@@ -544,15 +802,18 @@ def step_actor(context, props):
             rgb = np.clip(rgb, 0, 1) * (alpha > 0.004)[..., None]
             actor[box] = np.concatenate([rgb, alpha[..., None]], -1)
             light[box] = im.relight_pass(rgb, alpha)
-            levels[frame] = float(np.median(light[box][..., 2][alpha > 0.9])
+            levels[subject["id"]][frame] = float(np.median(light[box][..., 2][alpha > 0.9])
                                   if (alpha > 0.9).any() else 0.5)
-        write(frame_file(props, "actor", frame), actor)
-        write(frame_file(props, "relight", frame), light, 16)
+        write(frame_file(props, kind_of("actor", subject), frame), actor)
+        write(frame_file(props, kind_of("relight", subject), frame), light, 16)
 
     yield from in_threads(one, range(1, n + 1), "preparing the actor")
-    data["level"] = float(np.median(list(levels.values()))) ** 2
+    for s in subjects:
+        s["level"] = float(np.median(list(levels[s["id"]].values())
+                                     or [0.5])) ** 2
+    data["subjects"] = subjects
     save_json(props, "placed.json", data)
-    return f"actor ready, {n} frames"
+    return f"{len(subjects)} cut out and ready, {n} frames"
 
 
 # ---------------------------------------------------------------- step 6
@@ -604,14 +865,16 @@ def _fresh_material(name):
     return mat, mat.node_tree.nodes, mat.node_tree.links
 
 
-def _actor_material(props, frames, level):
+def _actor_material(props, frames, subject):
     """Plate colour lit by the lights of the scene.
 
     The surface direction comes from the relight pass, so any sun, lamp, sky
     or shadow in the world acts on the actor. Named value nodes are what the
     sliders of the panel change.
     """
-    mat, nodes, links = _fresh_material(MATERIAL)
+    mat, nodes, links = _fresh_material(object_name(MATERIAL, subject))
+
+    level = subject["level"]
 
     def math_node(kind, a, b=None):
         node = nodes.new("ShaderNodeMath")
@@ -637,8 +900,10 @@ def _actor_material(props, frames, level):
         links.new(factor, node.inputs["Scale"])
         return node.outputs[0]
 
-    plate = _picture(nodes, frame_file(props, "actor", 1), frames, False)
-    light = _picture(nodes, frame_file(props, "relight", 1), frames, True)
+    plate = _picture(nodes, frame_file(props, kind_of("actor", subject), 1),
+                     frames, False)
+    light = _picture(nodes, frame_file(props, kind_of("relight", subject), 1),
+                     frames, True)
     split = nodes.new("ShaderNodeSeparateColor")
     links.new(light.outputs[0], split.inputs[0])
     round_ = value_node("roundness")
@@ -688,9 +953,11 @@ def _actor_material(props, frames, level):
     return mat
 
 
-def _caster_material(props, frames):
-    mat, nodes, links = _fresh_material("FK_Shadow_mat")
-    plate = _picture(nodes, frame_file(props, "actor", 1), frames, False)
+def _caster_material(props, frames, subject):
+    mat, nodes, links = _fresh_material(object_name("FK_Shadow_mat",
+                                                     subject))
+    plate = _picture(nodes, frame_file(props, kind_of("actor", subject), 1),
+                     frames, False)
     clear = nodes.new("ShaderNodeBsdfTransparent")
     solid = nodes.new("ShaderNodeBsdfDiffuse")
     cut = nodes.new("ShaderNodeMixShader")
@@ -741,10 +1008,29 @@ def main_sun(scene):
     return max(suns, key=lambda o: o.data.energy, default=None)
 
 
+def card_depths(depths, gap=0.01):
+    """Keep the cards apart. EEVEE draws a card black when the clear part of
+    another card lies in the same plane, e.g. a person and a held prop."""
+    out, last = list(depths), None
+    for i in sorted(range(len(out)), key=lambda i: (-out[i], i)):
+        out[i] = max(0.1, out[i] if last is None
+                     else min(out[i], last - gap))
+        last = out[i]
+    return out
+
+
+def shadow_memory(scene):
+    """Give EEVEE its largest shadow memory. The village has over 160 lamps;
+    with the usual 512 MB it runs full at night and drops other shadows in
+    every frame, which flickers."""
+    scene.eevee.shadow_pool_size = "1024"
+
+
 def step_build(context, props):
     """Put camera and actor into the scene, under one empty."""
     data = load_json(props, "placed.json", 3)
-    if "level" not in data:
+    subjects = placed_subjects(data)
+    if not all("level" in s for s in subjects):
         raise StepError("run step 5 first")
     n, w, h = data["frames"], data["width"], data["height"]
     scene = context.scene
@@ -770,6 +1056,7 @@ def step_build(context, props):
     scene.render.fps = props.fps
     scene.frame_start, scene.frame_end = 1, n
     scene.eevee.taa_render_samples = 32
+    shadow_memory(scene)
 
     old = bpy.data.objects.get(SPOT)
     at = old.matrix_world.copy() if old and old.library is None else None
@@ -787,26 +1074,35 @@ def step_build(context, props):
     cam = _object(CAMERA, lens, spot, scene)
     scene.camera = cam
     a, b = w / 2 / data["f_px"], h / 2 / data["f_px"]
-    mesh = _card(CARD, [(-a, -b, -1), (a, -b, -1), (a, b, -1), (-a, b, -1)])
-    card = _object(CARD, mesh, spot, scene)
-    mesh.materials.append(_actor_material(props, n, data["level"]))
-    # The card cannot shade itself: a second, unseen card makes the shadow.
-    card.visible_shadow = False
-    shade = _object(CASTER, mesh.copy(), spot, scene)
-    shade.data.materials.clear()
-    shade.data.materials.append(_caster_material(props, n))
-    shade.visible_camera = False
-    shade.visible_diffuse = shade.visible_glossy = False
+    for obj in list(bpy.data.objects):      # people of an earlier build
+        if obj.library is None and obj.name.startswith((CARD, CASTER,
+                                                        CONTACT)):
+            bpy.data.objects.remove(obj)
     dark = _contact_material()
-    dots = []
-    for i in range(2):
-        flat = _card(f"{CONTACT}{i}", [(-1, -1, 0), (1, -1, 0), (1, 1, 0),
-                                       (-1, 1, 0)])
-        flat.materials.append(dark)
-        dot = _object(f"{CONTACT}{i}", flat, spot, scene)
-        dot.scale = (0.19, 0.19, 0.19)
-        dot.visible_shadow = False
-        dots.append(dot)
+    corners = [(-a, -b, -1), (a, -b, -1), (a, b, -1), (-a, b, -1)]
+    parts = []
+    for s in subjects:
+        mesh = _card(object_name(CARD, s), corners)
+        card = _object(object_name(CARD, s), mesh, spot, scene)
+        mesh.materials.append(_actor_material(props, n, s))
+        # The card cannot shade itself: a second, unseen card makes the shadow.
+        card.visible_shadow = False
+        shade = _object(object_name(CASTER, s), mesh.copy(), spot, scene)
+        shade.data.materials.clear()
+        shade.data.materials.append(_caster_material(props, n, s))
+        shade.visible_camera = False
+        shade.visible_diffuse = shade.visible_glossy = False
+        dots = []
+        for i in range(2):
+            name = object_name(f"{CONTACT}{i}", s)
+            flat = _card(name, [(-1, -1, 0), (1, -1, 0), (1, 1, 0),
+                                (-1, 1, 0)])
+            flat.materials.append(dark)
+            dot = _object(name, flat, spot, scene)
+            dot.scale = (0.19, 0.19, 0.19)
+            dot.visible_shadow = False
+            dots.append(dot)
+        parts.append((s, card, dots))
 
     last = None
     for f in range(1, n + 1):
@@ -817,23 +1113,27 @@ def step_build(context, props):
         if last and last.dot(turn) < 0:
             turn.negate()
         last = turn.copy()
-        foot = Vector(data["feet"][f - 1])
-        depth = -(Matrix(pose).inverted() @ foot).z * 0.97
-        for obj in (cam, card):
+        for obj in [cam] + [p[1] for p in parts]:
             obj.rotation_mode = "QUATERNION"
             obj.location, obj.rotation_quaternion = place, turn
             obj.keyframe_insert("location", frame=f)
             obj.keyframe_insert("rotation_quaternion", frame=f)
-        card.scale = (depth,) * 3
-        card.keyframe_insert("scale", frame=f)
-        for dot, p in zip(dots, (foot, data["other"][f - 1])):
-            seen = p is not None and None not in p
-            dot.hide_render = dot.hide_viewport = not seen
-            dot.keyframe_insert("hide_render", frame=f)
-            dot.keyframe_insert("hide_viewport", frame=f)
-            if seen:
-                dot.location = Vector(p) + Vector((0, 0, 0.03))
-                dot.keyframe_insert("location", frame=f)
+        inverse = Matrix(pose).inverted()
+        depths = card_depths([-(inverse @ Vector(s["feet"][f - 1])).z * 0.97
+                              for s, _, _ in parts])
+        for (s, card, dots), depth in zip(parts, depths):
+            foot = Vector(s["feet"][f - 1])
+            card.scale = (depth,) * 3
+            card.keyframe_insert("scale", frame=f)
+            for dot, p in zip(dots, (foot, s["other"][f - 1])):
+                seen = (p is not None and None not in p
+                        and f not in s.get("held", ()))
+                dot.hide_render = dot.hide_viewport = not seen
+                dot.keyframe_insert("hide_render", frame=f)
+                dot.keyframe_insert("hide_viewport", frame=f)
+                if seen:
+                    dot.location = Vector(p) + Vector((0, 0, 0.03))
+                    dot.keyframe_insert("location", frame=f)
         if f % 40 == 0:
             yield 0.3 + 0.6 * f / n, "building the shot"
     apply_look(props, context)
@@ -845,7 +1145,7 @@ def step_build(context, props):
 
 
 def face_light(scene):
-    """Place the unseen shadow card for the present sun.
+    """Place the unseen shadow cards for the present sun.
 
     Every point of it slides along the sun direction until half its height is
     left. That keeps the shadow on the ground where it was, but takes the card
@@ -854,8 +1154,8 @@ def face_light(scene):
     degrees or less. The four corners are keyed, because this is a shear.
     """
     props = scene.filmkit_shot
-    shade, spot = bpy.data.objects.get(CASTER), bpy.data.objects.get(SPOT)
-    if not shade or not spot or not props.work:
+    spot = bpy.data.objects.get(SPOT)
+    if not spot or not props.work:
         return
     path = os.path.join(bpy.path.abspath(props.work), "placed.json")
     if not os.path.isfile(path):
@@ -867,7 +1167,7 @@ def face_light(scene):
     ray = Vector((0, 1, -1))
     if sun:
         ray = (spot.matrix_world.to_3x3().inverted_safe()
-                  @ (sun.matrix_world.to_3x3() @ Vector((0, 0, -1))))
+               @ (sun.matrix_world.to_3x3() @ Vector((0, 0, -1))))
     travel = Vector((ray.x, ray.y, 0))
     drop = max(-ray.z, 0.2 * travel.length, 1e-3)   # very low sun: 11 degrees
     slide = travel / drop       # sideways way per metre of height
@@ -878,35 +1178,39 @@ def face_light(scene):
     angle = math.atan2(travel.y, travel.x) - math.atan2(look.y, look.x)
     angle = (angle + math.pi / 2) % math.pi - math.pi / 2
     turn = math.copysign(max(0.0, abs(angle) - math.pi / 4), angle)
-    mesh = shade.data
-    corners = [v.co.copy() for v in bpy.data.objects[CARD].data.vertices]
-    shade.animation_data_clear()
-    mesh.animation_data_clear()
-    shade.matrix_basis = Matrix.Identity(4)
-    for f in frames:
-        pose, foot = Matrix(data["cameras"][str(f)]), Vector(data["feet"][f - 1])
-        depth = -(pose.inverted() @ foot).z
-        spin = Matrix.Rotation(turn, 3, "Z")
-        for vertex, corner in zip(mesh.vertices, corners):
-            p = spin @ (pose @ (corner * depth) - foot)
-            p += slide * (0.5 * p.z) + travel * 0.03
-            p.z *= 0.5
-            vertex.co = p + foot
-            vertex.keyframe_insert("co", frame=f)
+    spin = Matrix.Rotation(turn, 3, "Z")
+    for s in placed_subjects(data):
+        shade = bpy.data.objects.get(object_name(CASTER, s))
+        card = bpy.data.objects.get(object_name(CARD, s))
+        if not shade or not card:
+            continue
+        mesh = shade.data
+        corners = [v.co.copy() for v in card.data.vertices]
+        shade.animation_data_clear()
+        mesh.animation_data_clear()
+        shade.matrix_basis = Matrix.Identity(4)
+        for f in frames:
+            pose, foot = Matrix(data["cameras"][str(f)]), Vector(s["feet"][f - 1])
+            depth = -(pose.inverted() @ foot).z
+            for vertex, corner in zip(mesh.vertices, corners):
+                p = spin @ (pose @ (corner * depth) - foot)
+                p += slide * (0.5 * p.z) + travel * 0.03
+                p.z *= 0.5
+                vertex.co = p + foot
+                vertex.keyframe_insert("co", frame=f)
 
 
 # ---------------------------------------------------------------- look
 
 def apply_look(props, _context=None):
-    for name, keys in ((MATERIAL, ("strength", "flatten", "roundness",
-                                   "brightness")),
-                       ("FK_Contact_mat", ("contact",))):
-        mat = bpy.data.materials.get(name)
-        if mat:
-            for key in keys:
-                node = mat.node_tree.nodes.get(key)
-                if node:
-                    node.outputs[0].default_value = getattr(props, key)
+    keys = ("strength", "flatten", "roundness", "brightness", "contact")
+    for mat in bpy.data.materials:
+        if mat.library or not mat.name.startswith((MATERIAL, "FK_Contact_mat")):
+            continue
+        for key in keys:
+            node = mat.node_tree.nodes.get(key)
+            if node:
+                node.outputs[0].default_value = getattr(props, key)
 
 
 def apply_time(props, _context=None):
@@ -927,6 +1231,8 @@ def _after_load(_file):
     for scene in bpy.data.scenes:
         if scene.library is None and scene.background_set:
             apply_time(scene.filmkit_shot)
+            if bpy.data.objects.get(CAMERA):
+                shadow_memory(scene)
 
 
 def _choose_footage(self, _context):
@@ -939,7 +1245,42 @@ def _choose_footage(self, _context):
         self.work = os.path.join(os.path.dirname(base), name + "_filmkit")
 
 
+_names = {}     # Blender needs the enum texts to stay alive
+
+
+def _others(self, _context):
+    items = [("0", "itself", "Has its own place on the floor")]
+    items += [(str(s.number), s.name, f"Belongs to {s.name}: same distance")
+              for s in self.id_data.filmkit_shot.subjects
+              if s.number != self.number]
+    _names[self.number] = items
+    return items
+
+
+def _everyone(self, _context):
+    items = [(str(s.number), s.name, "") for s in self.subjects]
+    _names["all"] = items or [("1", "Person 1", "")]
+    return _names["all"]
+
+
+class FilmKitSubject(PropertyGroup):
+    """One person or prop. The name is the standard one of the group."""
+    number: IntProperty()
+    area: IntProperty()
+    person: BoolProperty()
+    use: BoolProperty(name="Use", default=True,
+                      description="Off: leave it out of the shot")
+    part_of: EnumProperty(
+        name="Part of", items=_others,
+        description="For a thing that somebody holds or throws all the time")
+
+
 class FilmKitShot(PropertyGroup):
+    subjects: CollectionProperty(type=FilmKitSubject)
+    measured: EnumProperty(
+        name="Height of", items=_everyone,
+        description="Whose height you enter. FK_Spot is at the feet of this "
+                    "person in the first frame")
     footage: StringProperty(
         name="Footage", subtype="FILE_PATH", update=_choose_footage,
         description="Movie file, or one picture of a picture sequence")
@@ -962,7 +1303,7 @@ class FilmKitShot(PropertyGroup):
         ("selected", "Selected", "Use the crosses selected in the Movie Clip "
                                  "Editor")])
     scale_mode: EnumProperty(name="Size from", items=[
-        ("height", "Actor height", "Head to floor, shoes included"),
+        ("height", "A height", "Top to floor, shoes included"),
         ("distance", "Two crosses", "Measured distance between the two "
                                     "selected crosses")])
     actor_height: FloatProperty(name="Height (m)", default=1.75, min=0.3,
@@ -1002,7 +1343,7 @@ STEPS = {
     "track": ("2  Track camera", step_track),
     "floor": ("3  Find floor", step_floor),
     "key": ("4  Key with CorridorKey", step_key),
-    "actor": ("5  Prepare actor", step_actor),
+    "actor": ("5  Prepare people and props", step_actor),
     "build": ("6  Build shot", step_build),
 }
 
@@ -1156,6 +1497,7 @@ class FILMKIT_OT_output(Operator):
             return {"CANCELLED"}
         r = scene.render
         r.use_sequencer = False
+        shadow_memory(scene)
         r.image_settings.media_type = "VIDEO"
         r.image_settings.file_format = "FFMPEG"
         r.ffmpeg.format, r.ffmpeg.codec = "MPEG4", "H264"
@@ -1170,11 +1512,40 @@ class FILMKIT_OT_output(Operator):
         return {"FINISHED"}
 
 
+_previews = None
+
+
+def _thumb(props, number):
+    path = os.path.join(bpy.path.abspath(props.work), "thumbs",
+                        f"{number}.png")
+    if _previews is None or not os.path.isfile(path):
+        return 0
+    key = f"{path} {os.path.getmtime(path)}"
+    if key not in _previews:
+        _previews.load(key, path, "IMAGE")
+    return _previews[key].icon_id
+
+
 class VIEW3D_PT_filmkit_shot(Panel):
     bl_label = "Film Kit: green screen to world"
     bl_space_type, bl_region_type = "VIEW_3D", "UI"
     bl_category = "Film Kit"
     bl_order = 0
+
+    def _subjects(self, layout, p):
+        if not len(p.subjects):
+            return
+        box = layout.box()
+        box.label(text="People and props", icon="COMMUNITY")
+        for s in p.subjects:
+            row = box.row(align=True)
+            row.prop(s, "use", text="")
+            row.template_icon(icon_value=_thumb(p, s.number), scale=2.2)
+            col = row.column(align=True)
+            col.active = s.use
+            col.prop(s, "name", text="")
+            if len(p.subjects) > 1:
+                col.prop(s, "part_of")
 
     def draw(self, context):
         p, layout = context.scene.filmkit_shot, self.layout
@@ -1200,9 +1571,11 @@ class VIEW3D_PT_filmkit_shot(Panel):
 
         step("prepare", "footage", "work", "squeeze", "max_width",
              "fps")
+        self._subjects(layout, p)
         step("track", "lens")
-        size = "actor_height" if p.scale_mode == "height" else "distance"
-        step("floor", "floor_mode", "scale_mode", size)
+        size = (("measured", "actor_height") if p.scale_mode == "height"
+                else ("measured", "distance"))
+        step("floor", "floor_mode", "scale_mode", *size)
         step("key")
         step("actor")
         step("build", "world", "world_scene")
@@ -1219,11 +1592,14 @@ class VIEW3D_PT_filmkit_shot(Panel):
         layout.operator("filmkit.output", icon="RENDER_ANIMATION")
 
 
-CLASSES = (FilmKitShot, FILMKIT_OT_step, FILMKIT_OT_drop, FILMKIT_OT_light,
+CLASSES = (FilmKitSubject, FilmKitShot, FILMKIT_OT_step, FILMKIT_OT_drop, FILMKIT_OT_light,
            FILMKIT_OT_refresh, FILMKIT_OT_output, VIEW3D_PT_filmkit_shot)
 
 
 def register():
+    global _previews
+    import bpy.utils.previews
+    _previews = bpy.utils.previews.new()
     for cls in CLASSES:
         bpy.utils.register_class(cls)
     bpy.types.Scene.filmkit_shot = PointerProperty(type=FilmKitShot)
@@ -1231,6 +1607,10 @@ def register():
 
 
 def unregister():
+    global _previews
+    if _previews is not None:
+        bpy.utils.previews.remove(_previews)
+        _previews = None
     if _after_load in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(_after_load)
     del bpy.types.Scene.filmkit_shot

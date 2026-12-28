@@ -57,3 +57,64 @@ def test_light_and_dark_marks_are_found():
     marks = im.find_marks(im.boost(img[..., 1]), im.is_green(img), None)
     assert len(marks) == 2
     assert abs(marks[0][0] - 120) < 3 and abs(marks[0][1] - 124) < 3
+
+
+def _stage(*things):
+    """Half-size green plate with textured boxes (x, y, w, h, colour)."""
+    img = np.zeros((270, 480, 3), np.float32)
+    img[..., 1] = 0.7
+    for x, y, w, h, colour in things:
+        stripes = 0.85 + 0.15 * np.sin(np.arange(h) / 4)[:, None, None]
+        img[y:y + h, x:x + w] = np.float32(colour) * stripes
+    return img
+
+
+def test_person_keeps_number_behind_another():
+    follower = im.Follower()
+    for t in range(80):
+        labels = follower.follow(_stage(
+            (40 + 4 * t, 80, 40, 120, (0.2, 0.2, 0.8)),      # walks behind
+            (200, 70, 50, 150, (0.8, 0.3, 0.3))))            # stands in front
+    front, back = labels[100, 220], labels[100, 40 + 4 * 79 + 20]
+    assert follower.count == 2 and front != back
+    assert (labels == back).sum() > 0.95 * 40 * 120
+    assert labels[100, 100] == 0
+    # number 2 or 1, but the same as at the start
+    start = im.Follower().follow(_stage((40, 80, 40, 120, (0.2, 0.2, 0.8)),
+                                        (200, 70, 50, 150, (0.8, 0.3, 0.3))))
+    assert start[100, 60] == back
+
+
+def test_equipment_and_crosses_are_no_subjects():
+    follower = im.Follower()
+    for _ in range(3):
+        labels = follower.follow(_stage(
+            (440, 0, 40, 270, (0.3, 0.2, 0.1)),              # post at the edge
+            (100, 100, 24, 5, (0.9, 0.9, 0.9)),              # cross
+            (110, 91, 5, 24, (0.9, 0.9, 0.9)),
+            (250, 80, 40, 120, (0.7, 0.3, 0.3))))
+    assert follower.count == 1
+    assert labels[100, 460] == im.STUDIO
+
+
+def test_late_arrival_is_followed_back_to_the_edge():
+    follower, plates, seen = im.Follower(), [], []
+    for t in range(20):
+        x = -30 + 4 * t
+        plates.append(_stage((max(0, x), 80, 40 + min(0, x), 120,
+                              (0.2, 0.2, 0.8))))
+        seen.append(follower.follow(plates[-1]))
+    number, birth = follower.births[0]
+    later = seen[birth - 1] == number
+    for t in range(birth - 2, 4, -1):
+        later = im.trace_back(plates[t], seen[t], later, (-4, 0))
+        assert later is not None and later.sum() > 0.9 * 120 * max(
+            1, 40 + min(0, -30 + 4 * t))
+
+
+def test_ownership_covers_soft_edges_once():
+    labels = np.zeros((60, 100), np.uint8)
+    labels[10:50, 20:50], labels[10:50, 50:80] = 1, 2
+    a, b = im.ownership(labels, [[1], [2]], reach=10)
+    assert a[30, 15] and not b[30, 15] and b[30, 85] and not a[30, 85]
+    assert (a & b).any(0).sum() == 4

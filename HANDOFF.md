@@ -98,7 +98,16 @@ solver. Post is the user's job.
   key, actor, build, relight, render. Guide: greensolve/blender_addon/FILMKIT.md.
   The village sun, sky and lamps light the actor through a surface pass made
   from the matte. Tested headless and in a real window on the same clip, also
-  scaled up to 4K. Not tested: an actor who walks, Pocket 3 footage.
+  scaled up to 4K; the user ran it on the practice clip and is happy with it.
+- Several people and props (2026-12-28): step 1 numbers everyone (class
+  Follower in filmkit/imaging.py), each gets a card, light and shadow. Checked
+  on a composited clip with known positions: second person within 7 cm, also
+  while hidden. Not tested: real footage of several people, Pocket 3 footage.
+- Trap: two cards in the same plane render black in EEVEE; card_depths() in
+  filmkit/shot.py keeps them 1 cm apart.
+- Night flicker solved: EEVEE's shadow memory ran full (about 2470 of 2048
+  tiles, 165 lamps). Film Kit sets shadow_pool_size 1024 on build, on file
+  load and on render.
 - plates come down to 1920 wide in step 1 (delivery size), so the 4K solve
   decision above holds for the AprilTag backup only.
 
