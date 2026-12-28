@@ -13,6 +13,7 @@ join `sample_footage/` directly; everything else resolves through
 | `layouts/` | `set_layout.json` (measured tag records) and `set_layout_points.json` (solver corners built by `build_layout.py`). | Points file yes |
 | `print/` | Printable A4 marker sheets from `make_print_sheet.py`. | Yes |
 | `demo/` | Demo pipeline artifacts: footage.mp4, solved csv, report, stills, corridorkey_out. | Yes |
+| `external/` | Third-party test clips and everything made from them. Ignored by git: licences forbid hosting. | Download again |
 | `sample_footage/` | The real sample clip `replica_apriltag.mp4` plus derived reports. `frames/` and `annotated/` are regenerable and stay out of git. | Parts |
 | `synthetic/run_NNN/` | Generated synthetic solver tests. One numbered run per scenario. | Yes |
 | `test_footage/run_NNN/` | Generated test-footage generations. One numbered run per generation. | Yes |

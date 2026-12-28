@@ -36,3 +36,6 @@ world/village/*_backup.blend
 
 # - exported dungeons (dungeon.py export makes them again)
 world/dungeon/
+
+# - third-party test clips: licence forbids re-hosting, never commit
+greensolve/data/external/

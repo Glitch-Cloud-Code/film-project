@@ -1,5 +1,9 @@
 # Markers: print and placement
 
+Since 2026-12-28 the main method is tape crosses on the green walls and floor
+(12 or more visible, some depth between them) plus one measured 2 x 2 m floor
+square. See `plate_test/README.md`. The AprilTag steps below are the backup.
+
 ## What to print
 
 - Sheets live in `data\print\`: `marker_sheet_00.png` and `marker_sheet_01.png`.

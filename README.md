@@ -20,6 +20,8 @@ Post-production (keying, compositing) is the user's job with CorridorKey
 - `world/` — Blender-built game world. Scene work happens through the
   BlenderMCP bridge against the live session; the old scene-build
   scripts were removed 2026-12-27 (git history keeps them).
+- `greensolve/plate_test/` — real green-screen clip into the village with
+  tape crosses instead of AprilTags; see its README.md.
 - `greensolve/tests/` — fast pytest unit tests plus slow scenario demos.
 - `AGENTS.md`, `DOCS.md` — agent rules; documentation upkeep rules.
 - `BACKLOG.md` — known gaps and next steps.

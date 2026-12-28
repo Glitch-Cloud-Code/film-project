@@ -35,8 +35,10 @@ solver. Post is the user's job.
   extension.
 - Camera: DJI Osmo Pocket 3. Fixed lens about 7.33 mm, 13.2 mm sensor.
   Film 4K, deliver 1080p, solve on 4K. Frame rate 60 fps.
-- Markers: AprilTag 36h11 printed on A4 matte paper, placed across the
-  room and set. The known focal length fixes the metric scale.
+- Markers (changed 2026-12-28): tape crosses on the green walls and floor,
+  tracked with Blender's tracker; one measured 2 x 2 m floor square gives
+  scale and floor. Tested in greensolve/plate_test/README.md. The AprilTag
+  solver stays as a backup.
 - Set: two floors, green-screen floor, markers on walls and floor,
   props marked and possibly occluding markers.
 - Software budget zero: OpenCV (Apache), Blender (GPL), AprilTag (BSD).
@@ -47,13 +49,16 @@ solver. Post is the user's job.
 - Windows. Workspace X:\film-project. Git repo, branch main, remote
   https://github.com/Glitch-Cloud-Code/film-project.git (auth via
   Windows Credential Manager; no gh CLI installed).
-- User Blender: D:\Blender\blender.exe, 5.2.0 LTS. Portable Blender
+- User Blender: C:\Program Files\Blender Foundation\Blender 5.3\blender.exe,
+  5.3.1. The 5.2 program is gone (D:\Blender has no blender.exe). Portable Blender
   4.5.18: X:\tools\blender-4.5.18-windows-x64\blender.exe (lacks
   image_settings.media_type; use 5.2 for MPEG-4 output).
 - System Python 3.11, OpenCV 5.1, numpy 2.3. No ffmpeg on PATH; encode
   with mp4v, not HEVC.
 - CorridorKey 2.0: OFX bundle plus Blender extension (id corridorkey)
-  under Blender 5.2 user extensions. Film Kit panel addon lives in
+  under Blender 5.2 user extensions. It is not installed in 5.3 and declares
+  support below 5.3.0 only; plate_test/07_key_plate.py loads it for one
+  background run, which worked. Film Kit panel addon lives in
   %APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\filmkit.
 - Hardware: Ryzen 5 3600X, 64 GB RAM, RTX 3070. Background EEVEE is
   about 15 s per frame at 720p; plan render times around it. Blender 5.2
@@ -81,6 +86,13 @@ solver. Post is the user's job.
   inspectable scene (footage plate, 3D markers, room, person, footage
   card); the scene camera is verified at 0.0 mm against ground truth.
   key_test_footage.py keys the clip headless through CorridorKey.
+
+### Real plate test — done 2026-12-28
+
+- A real green-screen clip went through tracking, CorridorKey and placement on
+  the village road: 215 of 215 frames, 0.17 px, foot steady within about 1 cm.
+  Steps, results and traps: greensolve/plate_test/README.md. Not done: light
+  match, contact shadow, clean edges, Pocket 3 footage.
 
 ### World (world/) — MCP-built, village layout is current
 
@@ -241,7 +253,10 @@ open the copy in Blender and save it as `village_layout.blend`.
 0. Village: save the copy above as village_layout.blend; four single fence posts of old
    yards (`yard11_p3_3`, `yard14_*`) and the timeline end (250) wait for the user's decision.
 
-1. Real footage is blocked on user measurements: tag size, set layout
+1. Next: film a short Pocket 3 clip with tape crosses and the measured floor
+   square, and run it through plate_test. CorridorKey needs a Blender 5.2 or a
+   version that supports 5.3 for normal use. Only for the AprilTag backup:
+   user measurements of tag size, set layout
    (data/layouts/set_layout.json), Pocket 3 rolling-shutter readout.
    When ready: make_print_sheet.py, build_layout.py, solve on set, swap
    intrinsics to 7.33 mm / 13.2 mm, re-run the import scripts.
