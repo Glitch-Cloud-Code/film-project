@@ -14,7 +14,8 @@ Post-production (keying, compositing) is the user's job with CorridorKey
   per-frame pose solve, sequence pipeline, synthetic scene renderer.
 - `greensolve/scripts/` — one task per script: encode, validate,
   import, solve, key, export, print, build layout, Blender import.
-- `greensolve/blender_addon/filmkit/` — Blender panel for the keying step.
+- `greensolve/blender_addon/filmkit/` — Blender panel for the whole way from
+  footage to relit shot. Guide: `greensolve/blender_addon/FILMKIT.md`.
 - `greensolve/data/` — numbered run folders. `greensolve/paths.py`
   resolves the current run: the highest-numbered folder wins.
 - `world/` — Blender-built game world. Scene work happens through the

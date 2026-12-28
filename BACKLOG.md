@@ -85,7 +85,7 @@ that could regenerate it are gone, git history holds both.
 ## Open items
 
 - Real footage: next is a short Pocket 3 clip with tape crosses and a
-  measured floor square, run through greensolve/plate_test/README.md. The
+  measured floor square, run through Film Kit (greensolve/blender_addon/FILMKIT.md). The
   AprilTag route is the backup and still needs tag size and set layout.
 - Prop assets: world/ai_assets/ASSET_PLAN.md — paint the 40 started
   props (fruit, veg, cloth, tool, bullseye_lantern), then make and

@@ -58,8 +58,10 @@ solver. Post is the user's job.
 - CorridorKey 2.0: OFX bundle plus Blender extension (id corridorkey)
   under Blender 5.2 user extensions. It is not installed in 5.3 and declares
   support below 5.3.0 only; plate_test/07_key_plate.py loads it for one
-  background run, which worked. Film Kit panel addon lives in
-  %APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\filmkit.
+  background run, which worked; Film Kit does the same. Film Kit 2 is copied to
+  %APPDATA%\Blender Foundation\Blender\5.3\scripts\addons\filmkit (source:
+  greensolve/blender_addon/filmkit); the user still has to tick it. The 5.2
+  folder holds the old version.
 - Hardware: Ryzen 5 3600X, 64 GB RAM, RTX 3070. Background EEVEE is
   about 15 s per frame at 720p; plan render times around it. Blender 5.2
   needs the EEVEE engine names tried in order; the old
@@ -91,8 +93,14 @@ solver. Post is the user's job.
 
 - A real green-screen clip went through tracking, CorridorKey and placement on
   the village road: 215 of 215 frames, 0.17 px, foot steady within about 1 cm.
-  Steps, results and traps: greensolve/plate_test/README.md. Not done: light
-  match, contact shadow, clean edges, Pocket 3 footage.
+  Steps, results and traps: greensolve/plate_test/README.md.
+- Film Kit 2 does the whole way in one Blender panel: prepare, track, floor,
+  key, actor, build, relight, render. Guide: greensolve/blender_addon/FILMKIT.md.
+  The village sun, sky and lamps light the actor through a surface pass made
+  from the matte. Tested headless and in a real window on the same clip, also
+  scaled up to 4K. Not tested: an actor who walks, Pocket 3 footage.
+- plates come down to 1920 wide in step 1 (delivery size), so the 4K solve
+  decision above holds for the AprilTag backup only.
 
 ### World (world/) — MCP-built, village layout is current
 
@@ -254,14 +262,14 @@ open the copy in Blender and save it as `village_layout.blend`.
    yards (`yard11_p3_3`, `yard14_*`) and the timeline end (250) wait for the user's decision.
 
 1. Next: film a short Pocket 3 clip with tape crosses and the measured floor
-   square, and run it through plate_test. CorridorKey needs a Blender 5.2 or a
+   square, and run it through Film Kit. CorridorKey needs a Blender 5.2 or a
    version that supports 5.3 for normal use. Only for the AprilTag backup:
    user measurements of tag size, set layout
    (data/layouts/set_layout.json), Pocket 3 rolling-shutter readout.
    When ready: make_print_sheet.py, build_layout.py, solve on set, swap
    intrinsics to 7.33 mm / 13.2 mm, re-run the import scripts.
-2. Keying pass (CorridorKey via the Film Kit panel), relight pass and
-   EXR layer export for handoff — user's job, tooling ready.
+2. Keying and relighting are ready in Film Kit. EXR layer export for handoff
+   is not part of it.
 3. Fold detect_crosses into the solve as extra correspondences once
    real tag sizes and distances are measured. Known margins: a
    partially occluded tag can look like an L-shaped cross, and crosses

@@ -1,5 +1,7 @@
-"""Film Kit: Blender panel to import footage, run CorridorKey, and place the
-keyed result into a scene as an object.
+"""Film Kit: green-screen footage to a relit actor in a Blender world.
+
+shot.py holds the numbered steps and the relighting, imaging.py the maths.
+This file keeps the older single tools (panel "Film Kit: single tools").
 
 Install into the Blender addons folder, enable it, then open the N sidebar in
 the 3D view and find the Film Kit panel.
@@ -14,6 +16,18 @@ import re
 import bpy
 from bpy.props import EnumProperty, PointerProperty, StringProperty
 from bpy.types import Operator, Panel, PropertyGroup
+
+from . import shot
+
+bl_info = {
+    "name": "Film Kit",
+    "author": "film-project",
+    "version": (2, 0, 0),
+    "blender": (5, 2, 0),
+    "location": "3D View > N panel > Film Kit",
+    "description": "Green-screen footage to a relit actor in a 3D world",
+    "category": "Import-Export",
+}
 
 
 def _set_status(context, message):
@@ -227,10 +241,12 @@ class FilmKitLaunchCorridorKey(Operator):
 
 
 class VIEW3D_PT_filmkit(Panel):
-    bl_label = "Film Kit"
+    bl_label = "Film Kit: single tools"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = "Film Kit"
+    bl_order = 10
+    bl_options = {"DEFAULT_CLOSED"}
 
     def draw(self, context):
         props = context.scene.filmkit
@@ -267,9 +283,11 @@ def register():
     for cls in classes:
         bpy.utils.register_class(cls)
     bpy.types.Scene.filmkit = PointerProperty(type=FilmKitProps)
+    shot.register()
 
 
 def unregister():
+    shot.unregister()
     del bpy.types.Scene.filmkit
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

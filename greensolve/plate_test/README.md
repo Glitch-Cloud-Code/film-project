@@ -1,5 +1,8 @@
 # Plate test: actor from green screen into the village, without AprilTags
 
+Record of the first test. For new shots use the Film Kit panel, which does all
+of this: `greensolve/blender_addon/FILMKIT.md`.
+
 Tested 2026-12-28 on "Matchmove Test Wide" from
 https://www.hollywoodcamerawork.com/green-screen-plates.html (215 frames,
 1080p, 30 fps). The clip and all outputs live in
