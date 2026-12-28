@@ -112,6 +112,9 @@ def li_outside(sc):
     """Lights beside a part called ...outlamp... burn only when the lamps are on."""
     P = [o.matrix_world @ v.co for o in sc.objects if o.type == "MESH" and "outlamp" in o.name for v in o.data.vertices]; num = 0
     for o in sc.objects:
+        if o.type == "MESH" and "outlamp" in o.name:
+            o.visible_shadow = False                              # the flame is round the light and would hide it
+    for o in sc.objects:
         if o.type == "LIGHT" and o.data.type == "POINT" and COL not in [c.name for c in o.users_collection] and any((o.matrix_world.translation - p).length < .45 for p in P):
             e = o.get("power", o.data.energy); o["power"] = e; o["outside"] = 1; li_drive(o.data, "energy", "%g*n" % e, n="lamps"); num += 1
     return num

@@ -222,7 +222,7 @@ PARTS = {
     "window": (dict(WALLPART, size=[.9, 1.1], sill=1.0, shape="square", pattern="cross", colors=[], frame="wood_dark", ledge=True, hood=False, shutters="", flowers=False, lit=False, sections=8), "`pattern`: plain, cross, diamond, stained, twin, rose."),
     "timber": (dict(on=None, spacing=1.2, rails=[], braces=True, material="wood_dark", width=.16), "Timber frame on one wall ('hall.front') or all walls ('hall')."),
     "buttress": (dict(WALLPART, width=.5, depth=.7, height=.8, material="stone"), "Wall support. `height`: part of the wall height."),
-    "chimney": (dict(on=None, at=["50%", "50%"], size=[.7, .7], above=.8, material="stone"), "On a room: at [x%, y%]. On a wall ('hall.left'): at '50%', stands outside."),
+    "chimney": (dict(on=None, at=["50%", "50%"], size=[.7, .7], above=.8, material="stone", stack=False), "`stack`: true starts at the floor of that room, for a stack that comes up from a fireplace below. On a room: at [x%, y%]. On a wall ('hall.left'): at '50%', stands outside."),
     "porch": (dict(WALLPART, size=[2.0, 1.4], height=2.3, pitch=40, material="shingles", posts="wood_dark"), "Small roof on two posts in front of a door."),
     "stall": (dict(PLACE, size=[2.6, 1.8], height=2.1, material="wood_mid", cloth="stripes:#a02020,#e0d8c0", roof="gable", counter=.9, shelf=True), "Market stall. `roof`: gable or slope."),
     "gallery": (dict(PLACE, size=[4.0, 1.6], height=2.4, material="wood_mid", posts=3, railing=["front"], access="ladder"), "Raised platform (tribune) on posts. `access`: ladder, stairs or none, at its right end."),
@@ -234,7 +234,7 @@ PARTS = {
     "bench": (dict(PLACE, size=[2.0, .45], back=True, material="wood_mid"), "Bench or church pew. You sit looking to the front."),
     "table": (dict(PLACE, size=[1.6, .8], height=.8, solid=False, material="wood_mid"), "`solid`: true makes a block, for an altar or counter."),
     "hatch": (dict(on=None, at=[0, 0], access="ladder", rot=0, width=.8, railing=True, material="wood_mid"), "INSIDE: hole in the floor of an upper room ('on': 'loft') with a ladder or stairs from the room below. `at` = middle of the hole. `rot`: 0, 90, 180, 270; at 0 you climb towards the back."),
-    "partition": (dict(on=None, along="y", at="50%", door="50%", door_size=[.95, 2.0], thick=.12, material="plaster", frame="wood_dark"), "INSIDE: wall that divides a room. `along`: y runs front to back, x runs left to right. `at`: where, from the left or front. `door`: where along it, or \"\" for none."),
+    "partition": (dict(on=None, along="y", at="50%", door="50%", span=[], door_size=[.95, 2.0], thick=.12, material="plaster", frame="wood_dark"), "INSIDE: wall that divides a room. `span`: [from, to] in metres makes only a part of it; `door` then counts from the start of that part. `along`: y runs front to back, x runs left to right. `at`: where, from the left or front. `door`: where along it, or \"\" for none."),
     "beams": (dict(on=None, count=4, material="wood_dark"), "INSIDE: ceiling beams under an upper floor."),
     "prop": (dict(PLACE, model=None, height=0.0), "INSIDE: a finished model: bed, bookcase, chair, crate, barrel, sack, pot, tankard, candle_lantern, candle_lantern_lit, oil_lantern."),
     "fireplace": (dict(PLACE, size=[1.6, .65], height=0.0, material="stone", lit=True), "INSIDE: hearth with hood up to the ceiling."),
@@ -254,7 +254,7 @@ PARTS = {
 # size of the finished models: metres high, as they stand
 MODELS = dict(bed=1.04, bookcase=1.35, chair=.95, crate=.6, barrel=.9, sack=.55, pot=.4, tankard=.16, candle_lantern=.4, candle_lantern_lit=.42, oil_lantern=.4)
 FREE = [k for k, (d, _) in PARTS.items() if "out" in d]
-LISTS = dict(size=2, at=None, colors=None, rails=None, railing=None, points=None, profile=None, path=None)
+LISTS = dict(size=2, span=None, at=None, colors=None, rails=None, railing=None, points=None, profile=None, path=None)
 
 
 def number(v): return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
@@ -524,7 +524,10 @@ class Kit:
             W, D = r.x1 - r.x0, r.y1 - r.y0; at = self.pos(p["at"], W if p["along"] == "y" else D); L = (D if p["along"] == "y" else W) - 2 * r.t
             if not r.t + .5 < at < (W if p["along"] == "y" else D) - r.t - .5:
                 raise KitError("leaves less than 0.5 m on one side")
-            F = Frame((r.x0 + at, r.y0 + r.t, r.z0), (0, 1, 0), (-1, 0, 0)) if p["along"] == "y" else Frame((r.x0 + r.t, r.y0 + at, r.z0)); p.update(F=F, L=L)
+            F = Frame((r.x0 + at, r.y0 + r.t, r.z0), (0, 1, 0), (-1, 0, 0)) if p["along"] == "y" else Frame((r.x0 + r.t, r.y0 + at, r.z0)); s = p["span"] or [0, L]
+            if len(s) != 2 or not 0 <= s[0] < s[1] <= L + .011:
+                raise KitError("`span` is [from, to], between 0 and %.2f" % L)
+            p.update(G=F, full=L, start=s[0]); F = F.at((s[0], 0, 0)); L = min(s[1], L) - s[0]; p.update(F=F, L=L)
             if p["door"] != "":
                 w, h = p["door_size"]; u = self.pos(p["door"], L); p["u"] = u
                 if u - w / 2 < .1 or u + w / 2 > L - .1 or h > r.H - .1:
@@ -826,12 +829,15 @@ class Kit:
             r = self.room(p["on"])
             if not (isinstance(p["at"], list) and len(p["at"]) == 2):
                 raise KitError("`at` must be [x%, y%], for example [\"80%\", \"50%\"]")
-            F = Frame((r.x0 + self.pos(p["at"][0], r.x1 - r.x0), r.y0 + self.pos(p["at"][1], r.y1 - r.y0), r.z0)); z0 = r.H - .3
+            F = Frame((r.x0 + self.pos(p["at"][0], r.x1 - r.x0), r.y0 + self.pos(p["at"][1], r.y1 - r.y0), r.z0)); z0 = .02 if p["stack"] else r.H - .3
         t = r
         while t.child:                                            # up past every floor above
             t = self.rooms[t.child]
         top = t.z0 - r.z0 + t.H + (t.rise() or (t.roof or {}).get("height", 0) * .5) + p["above"]
-        m.box(F, (-w / 2, -d / 2, z0), (w / 2, d / 2, top), mat, skip="-z"); m.box(F, (-w / 2 - .08, -d / 2 - .08, top), (w / 2 + .08, d / 2 + .08, top + .14), mat); m.box(F, (-w / 4, -d / 4, top + .14), (w / 4, d / 4, top + .32), "brick")
+        first = m.g + 1; m.box(F, (-w / 2, -d / 2, z0), (w / 2, d / 2, top), mat, skip="-z")
+        if p["stack"] and "." not in p["on"]:
+            self.solid.append((p["id"], r.id, m.solids(first)))
+        m.box(F, (-w / 2 - .08, -d / 2 - .08, top), (w / 2 + .08, d / 2 + .08, top + .14), mat); m.box(F, (-w / 4, -d / 4, top + .14), (w / 4, d / 4, top + .32), "brick")
 
     def p_porch(self, m, p):
         r, wn = self.wall_of(p["on"]); G, _ = r.wall(wn); F = G.at((p["where"][0], 0, 0)); w, d = p["size"]; h = p["height"]
@@ -921,7 +927,7 @@ class Kit:
                 x = u + s * (w / 2 + .01); m.box(F, (x - .05, -t / 2 - .03, .03), (x + .05, t / 2 + .03, h + .05), p["frame"])
             m.box(F, (u - w / 2 - .1, -t / 2 - .035, h), (u + w / 2 + .1, t / 2 + .035, h + .1), p["frame"], "x")
         if across:
-            tan = math.tan(math.radians(r.roof["pitch"])); m.prism(F, [(0, H), (L, H), (L, H + r.t * tan), (L / 2, H + r.rise()), (0, H + r.t * tan)], -t / 2, t / 2, mat)
+            tan = math.tan(math.radians(r.roof["pitch"])); A, M, z = p["start"], p["full"], lambda x: H + r.t * tan + min(x, p["full"] - x) * 2 / p["full"] * (r.rise() - r.t * tan); m.prism(p["G"], [(A, H), (A + L, H)] + [(x, z(x)) for x in sorted({A, A + L} | ({M / 2} if A < M / 2 < A + L else set()), reverse=True)], -t / 2, t / 2, mat)
         self.solid.append((p["id"], r.id, m.solids(first)))
 
     def p_beams(self, m, p):

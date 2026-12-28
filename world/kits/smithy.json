@@ -1,0 +1,1223 @@
+{
+ "note": "Smithy: stone forge with a wide opening to the road, brick hearth, anvil, bellows and bench; plastered shop on the right with a counter and weapons on the wall. Grindstone outside on the left.",
+ "kind": "building",
+ "parts": [
+  {
+   "part": "room",
+   "id": "forge",
+   "size": [
+    5.2,
+    4.4
+   ],
+   "height": 2.8,
+   "wall": "stone",
+   "base": "stone",
+   "base_height": 0.35,
+   "floor": "cobble"
+  },
+  {
+   "part": "gable_roof",
+   "id": "forge_roof",
+   "on": "forge",
+   "ridge": "x",
+   "pitch": 40,
+   "overhang": 0.4,
+   "material": "slate"
+  },
+  {
+   "part": "room",
+   "id": "shop",
+   "attach": "forge.right",
+   "at": 2.3,
+   "size": [
+    3.2,
+    3.4
+   ],
+   "height": 2.3,
+   "wall": "plaster",
+   "base": "stone",
+   "base_height": 0.35,
+   "floor": "planks",
+   "gable": "planks"
+  },
+  {
+   "part": "gable_roof",
+   "id": "shop_roof",
+   "on": "shop",
+   "ridge": "x",
+   "pitch": 38,
+   "overhang": 0.3,
+   "material": "slate"
+  },
+  {
+   "part": "timber",
+   "id": "shop_timber",
+   "on": "shop.front"
+  },
+  {
+   "part": "archway",
+   "id": "forge_opening",
+   "on": "forge.front",
+   "at": "50%",
+   "size": [
+    3.4,
+    2.35
+   ],
+   "shape": "square",
+   "frame": "wood_dark"
+  },
+  {
+   "part": "archway",
+   "id": "shop_arch",
+   "on": "forge.right",
+   "at": 1.75,
+   "size": [
+    1.1,
+    2.0
+   ],
+   "frame": "stone_light"
+  },
+  {
+   "part": "door",
+   "id": "shop_door",
+   "on": "shop.front",
+   "at": 0.75,
+   "size": [
+    0.9,
+    1.9
+   ]
+  },
+  {
+   "part": "window",
+   "id": "shop_window",
+   "on": "shop.front",
+   "at": 2.3,
+   "sill": 1.0,
+   "size": [
+    0.9,
+    0.8
+   ],
+   "pattern": "diamond"
+  },
+  {
+   "part": "window",
+   "id": "forge_side_window",
+   "on": "forge.left",
+   "at": 1.3,
+   "sill": 1.3,
+   "size": [
+    0.9,
+    0.8
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "window",
+   "id": "shop_side_window",
+   "on": "shop.right",
+   "at": 1.7,
+   "sill": 1.1,
+   "size": [
+    0.8,
+    0.8
+   ],
+   "pattern": "cross"
+  },
+  {
+   "part": "fireplace",
+   "id": "hearth",
+   "against": "forge.back",
+   "at": 2.6,
+   "size": [
+    2.0,
+    0.95
+   ],
+   "material": "brick",
+   "lit": true
+  },
+  {
+   "part": "chimney",
+   "id": "forge_chimney",
+   "on": "forge",
+   "at": [
+    "50%",
+    "82%"
+   ],
+   "size": [
+    1.0,
+    0.85
+   ],
+   "above": 0.9,
+   "material": "brick"
+  },
+  {
+   "part": "lathe",
+   "id": "anvil_stump",
+   "on": "forge.floor",
+   "at": [
+    0,
+    -0.75
+   ],
+   "sides": 8,
+   "material": "wood_dark",
+   "profile": [
+    [
+     0.33,
+     0
+    ],
+    [
+     0.29,
+     0.46
+    ]
+   ]
+  },
+  {
+   "part": "outline",
+   "id": "anvil",
+   "on": "forge.floor",
+   "at": [
+    0,
+    -0.75
+   ],
+   "z": 0.46,
+   "thick": 0.2,
+   "material": "iron",
+   "points": [
+    [
+     -0.2,
+     0
+    ],
+    [
+     0.2,
+     0
+    ],
+    [
+     0.17,
+     0.07
+    ],
+    [
+     0.09,
+     0.12
+    ],
+    [
+     0.1,
+     0.2
+    ],
+    [
+     0.26,
+     0.24
+    ],
+    [
+     0.26,
+     0.36
+    ],
+    [
+     -0.24,
+     0.36
+    ],
+    [
+     -0.52,
+     0.31
+    ],
+    [
+     -0.24,
+     0.2
+    ],
+    [
+     -0.1,
+     0.18
+    ],
+    [
+     -0.09,
+     0.12
+    ],
+    [
+     -0.17,
+     0.07
+    ]
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "hot_iron",
+   "on": "forge.floor",
+   "at": [
+    0,
+    -0.75
+   ],
+   "z": 0.84,
+   "from": [
+    -0.12,
+    0,
+    0
+   ],
+   "to": [
+    0.3,
+    0.05,
+    0
+   ],
+   "size": [
+    0.05,
+    0.04
+   ],
+   "material": "fire"
+  },
+  {
+   "part": "lathe",
+   "id": "quench",
+   "on": "forge.floor",
+   "at": [
+    1.35,
+    -0.35
+   ],
+   "sides": 10,
+   "material": "wood_mid",
+   "profile": [
+    [
+     0.3,
+     0
+    ],
+    [
+     0.36,
+     0.3
+    ],
+    [
+     0.32,
+     0.62
+    ]
+   ]
+  },
+  {
+   "part": "lathe",
+   "id": "quench_hoop",
+   "touch": true,
+   "on": "forge.floor",
+   "at": [
+    1.35,
+    -0.35
+   ],
+   "sides": 10,
+   "material": "iron",
+   "profile": [
+    [
+     0.37,
+     0.4
+    ],
+    [
+     0.355,
+     0.48
+    ]
+   ]
+  },
+  {
+   "part": "lathe",
+   "id": "quench_water",
+   "touch": true,
+   "on": "forge.floor",
+   "at": [
+    1.35,
+    -0.35
+   ],
+   "sides": 10,
+   "material": "glass",
+   "profile": [
+    [
+     0.29,
+     0.6
+    ],
+    [
+     0.29,
+     0.63
+    ]
+   ]
+  },
+  {
+   "part": "outline",
+   "id": "bellows_0",
+   "on": "forge.floor",
+   "at": [
+    -1.68,
+    1.226
+   ],
+   "z": 0.42,
+   "thick": 0.2,
+   "material": "cloth:#6b4128",
+   "points": [
+    [
+     -0.45,
+     0.05
+    ],
+    [
+     0.4,
+     0.2
+    ],
+    [
+     0.62,
+     0.24
+    ],
+    [
+     0.62,
+     0.32
+    ],
+    [
+     0.4,
+     0.36
+    ],
+    [
+     -0.45,
+     0.62
+    ]
+   ]
+  },
+  {
+   "part": "outline",
+   "id": "bellows_1",
+   "on": "forge.floor",
+   "at": [
+    -1.68,
+    1.4740000000000002
+   ],
+   "z": 0.42,
+   "thick": 0.2,
+   "material": "wood_mid",
+   "points": [
+    [
+     -0.45,
+     0.05
+    ],
+    [
+     0.4,
+     0.2
+    ],
+    [
+     0.62,
+     0.24
+    ],
+    [
+     0.62,
+     0.32
+    ],
+    [
+     0.4,
+     0.36
+    ],
+    [
+     -0.45,
+     0.62
+    ]
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "bellows_leg0",
+   "touch": true,
+   "on": "forge.floor",
+   "at": [
+    -2.03,
+    1.1500000000000001
+   ],
+   "size": [
+    0.07,
+    0.07
+   ],
+   "material": "wood_dark",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    0,
+    0,
+    0.55
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "bellows_leg1",
+   "touch": true,
+   "on": "forge.floor",
+   "at": [
+    -2.03,
+    1.55
+   ],
+   "size": [
+    0.07,
+    0.07
+   ],
+   "material": "wood_dark",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    0,
+    0,
+    0.55
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "bellows_leg2",
+   "touch": true,
+   "on": "forge.floor",
+   "at": [
+    -1.38,
+    1.1500000000000001
+   ],
+   "size": [
+    0.07,
+    0.07
+   ],
+   "material": "wood_dark",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    0,
+    0,
+    0.55
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "bellows_leg3",
+   "touch": true,
+   "on": "forge.floor",
+   "at": [
+    -1.38,
+    1.55
+   ],
+   "size": [
+    0.07,
+    0.07
+   ],
+   "material": "wood_dark",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    0,
+    0,
+    0.55
+   ]
+  },
+  {
+   "part": "lathe",
+   "id": "coal",
+   "on": "forge.floor",
+   "at": [
+    1.85,
+    1.4
+   ],
+   "sides": 9,
+   "material": "cloth:#1b1a1c",
+   "profile": [
+    [
+     0.5,
+     0
+    ],
+    [
+     0.38,
+     0.2
+    ],
+    [
+     0.12,
+     0.38
+    ],
+    [
+     0,
+     0.4
+    ]
+   ]
+  },
+  {
+   "part": "table",
+   "id": "workbench",
+   "on": "forge.floor",
+   "at": [
+    -1.98,
+    -0.35
+   ],
+   "size": [
+    0.6,
+    1.5
+   ],
+   "height": 0.85,
+   "material": "wood_dark"
+  },
+  {
+   "part": "prop",
+   "id": "bench_hammer",
+   "model": "tool_hammer",
+   "height": 0.31,
+   "on": "workbench.top",
+   "at": [
+    0,
+    -0.4
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "bench_axe",
+   "model": "tool_axe",
+   "height": 0.68,
+   "on": "workbench.top",
+   "at": [
+    0,
+    0.25
+   ]
+  },
+  {
+   "part": "shelf",
+   "id": "tool_shelf",
+   "against": "forge.back",
+   "at": 0.8,
+   "z": 1.35,
+   "items": "none",
+   "size": [
+    0.9,
+    0.25
+   ]
+  },
+  {
+   "part": "lantern",
+   "id": "forge_lantern",
+   "on": "forge.ceiling",
+   "at": [
+    0,
+    -1.2
+   ],
+   "drop": 0.35
+  },
+  {
+   "part": "table",
+   "id": "counter",
+   "on": "shop.floor",
+   "at": [
+    0.55,
+    0.1
+   ],
+   "size": [
+    1.3,
+    0.55
+   ],
+   "height": 0.95,
+   "solid": true,
+   "material": "wood_dark"
+  },
+  {
+   "part": "prop",
+   "id": "counter_helm",
+   "model": "wpn_helm_med",
+   "height": 0.28,
+   "on": "counter.top",
+   "at": [
+    -0.3,
+    0
+   ]
+  },
+  {
+   "part": "candle",
+   "id": "counter_candle",
+   "on": "counter.top",
+   "at": [
+    0.45,
+    0.1
+   ]
+  },
+  {
+   "part": "prop",
+   "id": "wall_sword0",
+   "model": "sword",
+   "height": 0.93,
+   "against": "shop.back",
+   "at": 0.55,
+   "z": 1.0,
+   "touch": true
+  },
+  {
+   "part": "prop",
+   "id": "wall_sword1",
+   "model": "sword",
+   "height": 0.93,
+   "against": "shop.back",
+   "at": 1.0,
+   "z": 1.0,
+   "touch": true
+  },
+  {
+   "part": "prop",
+   "id": "wall_sword2",
+   "model": "sword",
+   "height": 0.93,
+   "against": "shop.back",
+   "at": 1.45,
+   "z": 1.0,
+   "touch": true
+  },
+  {
+   "part": "prop",
+   "id": "wall_axe",
+   "model": "wpn_battleaxe",
+   "height": 0.9,
+   "against": "shop.back",
+   "at": 1.95,
+   "z": 1.0,
+   "touch": true
+  },
+  {
+   "part": "prop",
+   "id": "wall_shield",
+   "model": "shield_kite",
+   "height": 0.76,
+   "against": "shop.back",
+   "at": 2.5,
+   "z": 1.1,
+   "touch": true
+  },
+  {
+   "part": "chest",
+   "id": "shop_chest",
+   "on": "shop.floor",
+   "at": [
+    0.85,
+    1.15
+   ],
+   "size": [
+    0.8,
+    0.45
+   ],
+   "height": 0.45
+  },
+  {
+   "part": "lantern",
+   "id": "shop_lantern",
+   "on": "shop.ceiling",
+   "at": [
+    0,
+    -0.4
+   ],
+   "drop": 0.35
+  },
+  {
+   "part": "bar",
+   "id": "outlamp_arm_l",
+   "from": [
+    -2.15,
+    -2.23,
+    2.45
+   ],
+   "to": [
+    -2.15,
+    -2.52,
+    2.45
+   ],
+   "size": [
+    0.05,
+    0.05
+   ],
+   "material": "iron"
+  },
+  {
+   "part": "bar",
+   "id": "outlamp_brace_l",
+   "from": [
+    -2.15,
+    -2.24,
+    2.24
+   ],
+   "to": [
+    -2.15,
+    -2.48,
+    2.43
+   ],
+   "size": [
+    0.035,
+    0.035
+   ],
+   "material": "iron"
+  },
+  {
+   "part": "bar",
+   "id": "outlamp_rod_l",
+   "from": [
+    -2.15,
+    -2.47,
+    2.45
+   ],
+   "to": [
+    -2.15,
+    -2.47,
+    2.34
+   ],
+   "size": [
+    0.02,
+    0.02
+   ],
+   "material": "iron"
+  },
+  {
+   "part": "lathe",
+   "id": "outlamp_cap_l",
+   "at": [
+    -2.15,
+    -2.47,
+    2.34
+   ],
+   "profile": [
+    [
+     0,
+     0.01
+    ],
+    [
+     0.03,
+     0.01
+    ],
+    [
+     0.11,
+     -0.06
+    ],
+    [
+     0.11,
+     -0.08
+    ],
+    [
+     0,
+     -0.08
+    ]
+   ],
+   "sides": 8,
+   "material": "iron"
+  },
+  {
+   "part": "lathe",
+   "id": "outlamp_body_l",
+   "at": [
+    -2.15,
+    -2.47,
+    2.0
+   ],
+   "profile": [
+    [
+     0,
+     0
+    ],
+    [
+     0.035,
+     0
+    ],
+    [
+     0.035,
+     0.12
+    ],
+    [
+     0,
+     0.12
+    ]
+   ],
+   "sides": 8,
+   "material": "plaster"
+  },
+  {
+   "part": "lathe",
+   "id": "outlamp_flame_l",
+   "at": [
+    -2.15,
+    -2.47,
+    2.12
+   ],
+   "profile": [
+    [
+     0,
+     0
+    ],
+    [
+     0.025,
+     0.03
+    ],
+    [
+     0,
+     0.09
+    ]
+   ],
+   "sides": 6,
+   "material": "fire"
+  },
+  {
+   "part": "light",
+   "id": "outlamp_light_l",
+   "at": [
+    -2.15,
+    -2.47,
+    2.16
+   ],
+   "power": 40,
+   "color": "#ffb060"
+  },
+  {
+   "part": "bar",
+   "id": "sign_arm",
+   "size": [
+    0.07,
+    0.07
+   ],
+   "material": "iron",
+   "from": [
+    2.15,
+    -2.15,
+    2.5
+   ],
+   "to": [
+    2.15,
+    -3.25,
+    2.5
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "sign_chain0",
+   "size": [
+    0.03,
+    0.03
+   ],
+   "material": "iron",
+   "from": [
+    2.15,
+    -2.45,
+    2.5
+   ],
+   "to": [
+    2.15,
+    -2.45,
+    2.3
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "sign_chain1",
+   "size": [
+    0.03,
+    0.03
+   ],
+   "material": "iron",
+   "from": [
+    2.15,
+    -3.1,
+    2.5
+   ],
+   "to": [
+    2.15,
+    -3.1,
+    2.3
+   ]
+  },
+  {
+   "part": "outline",
+   "id": "sign_board",
+   "at": [
+    2.15,
+    -2.78
+   ],
+   "z": 2.0,
+   "rot": 90,
+   "thick": 0.06,
+   "material": "wood_mid",
+   "points": [
+    [
+     -0.42,
+     -0.3
+    ],
+    [
+     0.42,
+     -0.3
+    ],
+    [
+     0.42,
+     0.3
+    ],
+    [
+     -0.42,
+     0.3
+    ]
+   ]
+  },
+  {
+   "part": "outline",
+   "id": "sign_anvil",
+   "at": [
+    2.15,
+    -2.78
+   ],
+   "z": 1.84,
+   "rot": 90,
+   "thick": 0.1,
+   "material": "iron",
+   "points": [
+    [
+     -0.17,
+     0
+    ],
+    [
+     0.17,
+     0
+    ],
+    [
+     0.07,
+     0.08
+    ],
+    [
+     0.08,
+     0.17
+    ],
+    [
+     0.2,
+     0.2
+    ],
+    [
+     0.2,
+     0.31
+    ],
+    [
+     -0.18,
+     0.31
+    ],
+    [
+     -0.33,
+     0.27
+    ],
+    [
+     -0.1,
+     0.17
+    ],
+    [
+     -0.07,
+     0.08
+    ]
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "forge_step",
+   "size": [
+    0.45,
+    0.3
+   ],
+   "material": "stone",
+   "from": [
+    -1.6,
+    -2.42,
+    -0.33
+   ],
+   "to": [
+    1.6,
+    -2.42,
+    -0.33
+   ]
+  },
+  {
+   "part": "outline",
+   "id": "grindstone",
+   "at": [
+    -3.4,
+    -1.2
+   ],
+   "z": 0.62,
+   "thick": 0.16,
+   "material": "stone_light",
+   "points": [
+    [
+     0.36,
+     0.0
+    ],
+    [
+     0.3117691453623979,
+     0.17999999999999997
+    ],
+    [
+     0.18000000000000002,
+     0.31176914536239786
+    ],
+    [
+     2.2043642384652358e-17,
+     0.36
+    ],
+    [
+     -0.1799999999999999,
+     0.3117691453623979
+    ],
+    [
+     -0.3117691453623979,
+     0.17999999999999997
+    ],
+    [
+     -0.36,
+     4.4087284769304716e-17
+    ],
+    [
+     -0.31176914536239786,
+     -0.18000000000000002
+    ],
+    [
+     -0.18000000000000016,
+     -0.31176914536239786
+    ],
+    [
+     -6.613092715395706e-17,
+     -0.36
+    ],
+    [
+     0.18000000000000002,
+     -0.31176914536239786
+    ],
+    [
+     0.3117691453623978,
+     -0.18000000000000016
+    ]
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "grind_leg00",
+   "at": [
+    -3.4,
+    -1.2
+   ],
+   "size": [
+    0.08,
+    0.08
+   ],
+   "material": "wood_dark",
+   "from": [
+    -0.40800000000000003,
+    -0.18,
+    -0.3
+   ],
+   "to": [
+    -0.085,
+    -0.18,
+    0.66
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "grind_leg01",
+   "at": [
+    -3.4,
+    -1.2
+   ],
+   "size": [
+    0.08,
+    0.08
+   ],
+   "material": "wood_dark",
+   "from": [
+    0.40800000000000003,
+    -0.18,
+    -0.3
+   ],
+   "to": [
+    0.085,
+    -0.18,
+    0.66
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "grind_leg10",
+   "at": [
+    -3.4,
+    -1.2
+   ],
+   "size": [
+    0.08,
+    0.08
+   ],
+   "material": "wood_dark",
+   "from": [
+    -0.40800000000000003,
+    0.18,
+    -0.3
+   ],
+   "to": [
+    -0.085,
+    0.18,
+    0.66
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "grind_leg11",
+   "at": [
+    -3.4,
+    -1.2
+   ],
+   "size": [
+    0.08,
+    0.08
+   ],
+   "material": "wood_dark",
+   "from": [
+    0.40800000000000003,
+    0.18,
+    -0.3
+   ],
+   "to": [
+    0.085,
+    0.18,
+    0.66
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "grind_axle",
+   "at": [
+    -3.4,
+    -1.2
+   ],
+   "size": [
+    0.05,
+    0.05
+   ],
+   "material": "iron",
+   "from": [
+    0,
+    -0.34,
+    0.62
+   ],
+   "to": [
+    0,
+    0.26,
+    0.62
+   ]
+  },
+  {
+   "part": "bar",
+   "id": "grind_crank",
+   "at": [
+    -3.4,
+    -1.2
+   ],
+   "size": [
+    0.05,
+    0.05
+   ],
+   "material": "iron",
+   "from": [
+    0,
+    -0.34,
+    0.62
+   ],
+   "to": [
+    0.16,
+    -0.34,
+    0.48
+   ]
+  }
+ ]
+}

@@ -196,13 +196,18 @@ solver. Post is the user's job.
 - GLB export must pass use_active_scene=True. Without it every open scene
   is written into the file and re-imports multiply the scenes in Blender.
 
-### Village look (saved in village_layout.blend 2026-12-28 02:09)
+### Village look (village_layout.blend saved 2026-12-28 02:14)
+
+**Not yet in village_layout.blend:** the redone tavern inside, new smithy and
+regraded bridge below. They are in the copy
+`village/village_after_smithy_backup.blend` (gitignored). When the user agrees,
+open the copy in Blender and save it as `village_layout.blend`.
 
 - `lighting.py` (world/LIGHTING.md): object `day_night`, property `time`
   0-24, drives sun, moon, sky, window glow, 11 street lamps and the light
   in the rooms. Rooms of kit buildings are dark with warm window light
   (`rooms`, collection `Room_Light`); run `rooms NAME` after moving or
-  building one. The smithy has no room light.
+  building one.
 - `meadow.py` (world/LANDSCAPE.md): grass and flowers in collection
   `Meadow`, marked `detail` so that walkers and props ignore them. Run
   `grow` again after changing roads, water, forests or buildings.
@@ -212,6 +217,14 @@ solver. Post is the user's job.
 - `fields.py`: field0 cabbage, field1 wheat, field2 pumpkin, field3 leek
   (collection `Fields`), with `field_lane` between them.
 - `props.py wall` leans brooms on walls and stands crates close to them.
+- Smithy: kit building `kits/smithy.json` (collection `Smithy`) at
+  (35.8, -16.1): open forge plus weapon shop. `smith_bran` works at the anvil.
+- Bridge on `road_main`: the ground was graded on both sides (base mesh and
+  carved terrain), and the road has `span: bank`, so the bridge covers the whole
+  bank. Backup before it: `village_before_bridge_backup.blend`.
+- Tavern: ground floor has an L bar with standing room and stairs; upstairs are
+  five guest rooms on a corridor. The hearth stack goes through the loft
+  (`chimney` with `stack`).
 - Tavern: kit building `kits/tavern.json` (drafted by Qwen from
   world/TAVERN_PLAN.md, kitchen moved to the back to fit the plot) at
   (8.5, -17), roof about 15 cm from house10. The old one is gone; its cart,
@@ -225,7 +238,7 @@ solver. Post is the user's job.
 
 ## Open items
 
-0. Village: rebuild the smithy (still the old shed); four single fence posts of old
+0. Village: save the copy above as village_layout.blend; four single fence posts of old
    yards (`yard11_p3_3`, `yard14_*`) and the timeline end (250) wait for the user's decision.
 
 1. Real footage is blocked on user measurements: tag size, set layout

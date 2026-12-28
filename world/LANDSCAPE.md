@@ -46,6 +46,10 @@ python landscape.py path church_path --from church --to road
   `cobble` or `stone`.
 - Where a road meets water, the tool builds a bridge. If you make the water
   later, the bridge comes by itself.
+- A bridge is only as good as its banks. On steep banks the road jumps up behind
+  the bridge: ask for the ground to be graded first (`road_main` was). A road with
+  `"span": "bank"` in its feature data gets a bridge over the whole bank, not
+  only over the water.
 - `--straight` makes a straight line. It does not go around things.
 
 ## Forests

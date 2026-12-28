@@ -91,6 +91,13 @@ the floor, the ladder and the railing.
 `on` is the upper room. Stairs need about 3.5 m of length, a ladder needs 0.6 m.
 Under a roof, put the hatch near the middle, where it is high.
 
+A `partition` can be only a part of a wall: `"span": [0, 2.9]` (metres), for example to
+make a corridor between guest rooms. `door` then counts from the start of that part.
+
+A fireplace on the ground floor needs its stack upstairs too: put a `chimney` on the
+upper room, right above the fireplace, with `"stack": true`. Without it the chimney
+starts at the ceiling and hangs in the air.
+
 **Light**: rooms are dark without it. Give each room one `lantern`, `candle` or
 lit `fireplace`.
 

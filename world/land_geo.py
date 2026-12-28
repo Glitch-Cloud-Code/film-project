@@ -304,11 +304,11 @@ def water_mesh(land, name):
     return m.pack()
 
 
-def spans(land, P, width):
-    """Pieces of a way that need a bridge."""
+def spans(land, P, width, full=False):
+    """Pieces of a way that need a bridge. full: reach over the whole carved bank, not only the water."""
     wet = np.zeros(len(P), bool)
     for n, d, Q, L, C in land.water:
-        D, I = near(P, Q); wet |= D < half_width(d, Q)[I] + d["bank"] * .45 + .5 * C[I] + .3
+        D, I = near(P, Q); wet |= D < half_width(d, Q)[I] + (d["bank"] + 1.3 * C[I] if full else d["bank"] * .45 + .5 * C[I] + .3)
     r = []; i = 0
     while i < len(P):
         if wet[i]:
@@ -348,7 +348,7 @@ def bridge(m, land, P, i0, i1, width, flat):
 
 
 def road_mesh(land, name):
-    d = land.f[name]; P = np.array(d["path"]); N, _ = normals(P); w = d["width"] / 2; S = spans(land, P, d["width"]); skip = np.zeros(len(P), bool); m = Mesh()
+    d = land.f[name]; P = np.array(d["path"]); N, _ = normals(P); w = d["width"] / 2; S = spans(land, P, d["width"], d.get("span") == "bank"); skip = np.zeros(len(P), bool); m = Mesh()
     for a, b in S:
         skip[a:b + 1] = True
     k = np.arange(0, len(P)); c = max(3, int(math.ceil(2 * w / .4)) + 1); rng = np.random.default_rng(hash_id(name)); wob = np.convolve(rng.uniform(-1, 1, len(P) + 8), np.ones(9) / 9, "valid") * .35 * min(1, w); wob2 = np.convolve(rng.uniform(-1, 1, len(P) + 8), np.ones(9) / 9, "valid") * .35 * min(1, w)
