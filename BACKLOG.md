@@ -92,8 +92,8 @@ that could regenerate it are gone, git history holds both.
   paint 34 new OSRS-style items (furnishings, crops and foliage,
   weapons and armor, gold), one item at a time.
 
-## Tracked stand-ins for virtual objects (idea, not decided)
-The actor holds a real stand-in with marks; Blender puts a virtual cup or
-sword in its place. Under discussion with the user since 2026-12-28. Open:
-which objects come first, how fast they move, whether fingers go in front of
-them. Do not build before the user has chosen.
+## Tracked stand-ins for virtual objects
+The actor holds a real stand-in with marks; Blender puts a virtual object in
+its place. The user chose sword or staff first (2026-12-28), cup later. Plan:
+greensolve/STAND_IN_STICK.md. Next: the user builds the stick and films the
+five test takes. No Film Kit code before that footage has been checked.

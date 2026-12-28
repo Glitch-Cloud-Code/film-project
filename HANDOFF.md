@@ -103,6 +103,8 @@ solver. Post is the user's job.
   Follower in filmkit/imaging.py), each gets a card, light and shadow. Checked
   on a composited clip with known positions: second person within 7 cm, also
   while hidden. Not tested: real footage of several people, Pocket 3 footage.
+- Next for virtual objects: the user builds and films a marked stick, plan in
+  greensolve/STAND_IN_STICK.md. No code for it yet.
 - Trap: two cards in the same plane render black in EEVEE; card_depths() in
   filmkit/shot.py keeps them 1 cm apart.
 - Night flicker solved: EEVEE's shadow memory ran full (about 2470 of 2048

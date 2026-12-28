@@ -29,6 +29,7 @@ trust. These rules are mandatory for every session and every commit.
 | world/DUNGEON.md | How to make dungeons with dungeon.py | dungeon.py commands, themes or rooms change |
 | world/TOOLKIT_PLAN.md | Work items and decisions for the character and dungeon tools | a tool item is added or done |
 | world/LANDSCAPE.md | How to make water, roads, forests (landscape.py), ground textures and grass (meadow.py) and fields (fields.py) | landscape.py, meadow.py or fields.py commands change |
+| greensolve/STAND_IN_STICK.md | Plan: marked green stick for a virtual sword or staff, test shoot | the stick is built, filmed, or the method changes |
 | greensolve/blender_addon/FILMKIT.md | User guide: footage to relit shot with the Film Kit panel | a step, slider or limit of Film Kit changes |
 | greensolve/plate_test/README.md | Real plate test without AprilTags: steps, result, traps | the scripts or the approach change |
 | greensolve/MARKERS.md | Marker printing and placement | marker conventions change |
