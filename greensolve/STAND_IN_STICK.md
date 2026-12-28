@@ -9,6 +9,8 @@ The actor holds a green stick with four coloured marks. CorridorKey removes
 the green, so the fingers stay and the virtual grip shows between them. The
 marks tell Blender where the stick is and where it points.
 
+![The stick to scale, on set, and as a virtual sword](stand_in_stick.png)
+
 ## Build the stick
 
 - A light, stiff round stick, 90 cm long, about 2.5 cm thick (plastic pipe or
