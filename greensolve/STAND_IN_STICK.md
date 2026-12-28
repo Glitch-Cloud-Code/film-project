@@ -92,6 +92,23 @@ corrections. If take 2 fails, a real prop is the better way.
   blade covers it only if it is at least as wide as the stick.
 - A blade that lights up its surroundings needs a lamp fixed to it in Blender.
 
+## Block with tags for a cup or lantern
+
+Print `data/print/tag_block_a4.pdf` (two versions, one A4 page each) at 100 %.
+It folds to a block of 65 mm with a 52 mm AprilTag 36h11 on each side, ids 100
+to 105. `python greensolve/scripts/make_tag_block.py` makes it again and writes
+the tag corners to `data/layouts/tag_block.json`.
+
+- Page 1, two greens, should key out like the screen. This is not tested with
+  CorridorKey or a real print. Page 2, black and white, is the fallback.
+- Film in 4K and read the tags from the original file. In a simulation nearly
+  all tags are read up to 3 m, at 4 m about half with 4 px smear. In footage
+  reduced to 1920 wide only up to 2 m.
+- Hold it by two opposite sides, so that the others stay visible.
+- To cover the block from every side, the virtual cup must be about 9 cm wide
+  or more.
+- If the printed side is not 65 mm, write down the measured size.
+
 ## If the test passes
 
 Film Kit gets one more step: find the four marks, work out the stick in every

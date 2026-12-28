@@ -104,7 +104,8 @@ solver. Post is the user's job.
   on a composited clip with known positions: second person within 7 cm, also
   while hidden. Not tested: real footage of several people, Pocket 3 footage.
 - Next for virtual objects: the user builds and films a marked stick, plan in
-  greensolve/STAND_IN_STICK.md. No code for it yet.
+  greensolve/STAND_IN_STICK.md. A printable tag block for cups is in
+  greensolve/data/print/tag_block_a4.pdf. No tracking code for either yet.
 - Trap: two cards in the same plane render black in EEVEE; card_depths() in
   filmkit/shot.py keeps them 1 cm apart.
 - Night flicker solved: EEVEE's shadow memory ran full (about 2470 of 2048
