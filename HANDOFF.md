@@ -196,13 +196,13 @@ solver. Post is the user's job.
 - GLB export must pass use_active_scene=True. Without it every open scene
   is written into the file and re-imports multiply the scenes in Blender.
 
-### Village look (saved in village_layout.blend 2026-12-28 01:53)
+### Village look (saved in village_layout.blend 2026-12-28 02:09)
 
 - `lighting.py` (world/LIGHTING.md): object `day_night`, property `time`
   0-24, drives sun, moon, sky, window glow, 11 street lamps and the light
   in the rooms. Rooms of kit buildings are dark with warm window light
   (`rooms`, collection `Room_Light`); run `rooms NAME` after moving or
-  building one. The smithy and the old tavern have no room light.
+  building one. The smithy has no room light.
 - `meadow.py` (world/LANDSCAPE.md): grass and flowers in collection
   `Meadow`, marked `detail` so that walkers and props ignore them. Run
   `grow` again after changing roads, water, forests or buildings.
@@ -212,9 +212,11 @@ solver. Post is the user's job.
 - `fields.py`: field0 cabbage, field1 wheat, field2 pumpkin, field3 leek
   (collection `Fields`), with `field_lane` between them.
 - `props.py wall` leans brooms on walls and stands crates close to them.
-- New tavern: drafted by Qwen in `kits/tavern.json` from
-  world/TAVERN_PLAN.md; the old tavern (collection `Tavern`) still stands
-  in the village until the draft is finished and checked.
+- Tavern: kit building `kits/tavern.json` (drafted by Qwen from
+  world/TAVERN_PLAN.md, kitchen moved to the back to fit the plot) at
+  (8.5, -17), roof about 15 cm from house10. The old one is gone; its cart,
+  crates and barrels are props `tavern_cart`, `tavern_crate_stack`,
+  `tavern_front_crate`, `tavern_barrel`, `tavern_big_barrel`.
 - Spawn shrine: `kits/shrine.json`, collection `Shrine`, at the west end of
   `road_main` on a levelled terrace (both terrain meshes, `terrain` and
   `terrain_carved`, were changed the same way). `hobo_pat` lives in the camp
@@ -223,7 +225,7 @@ solver. Post is the user's job.
 
 ## Open items
 
-0. Village: finish and place the tavern; four single fence posts of old
+0. Village: rebuild the smithy (still the old shed); four single fence posts of old
    yards (`yard11_p3_3`, `yard14_*`) and the timeline end (250) wait for the user's decision.
 
 1. Real footage is blocked on user measurements: tag size, set layout
