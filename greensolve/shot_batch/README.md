@@ -44,7 +44,10 @@ and run `finalq.sh S F "SHOT FIRST LAST" ...`. It renders in the background
 with a Film Kit bar, renders four frames a second time, compares them and looks
 for sudden changes of light (`fcheck.py`): other programs that take graphics
 memory make EEVEE drop shadows. `shot_N/setup.py`, if there, hides animals of the
-linked village for that render. `where.py` prints where a shot stands,
+linked village for that render. Check with
+`gcut.py` before a final render whether ground or furniture covers the actor by
+mistake; `setup_7.py` and `setup_25.py` cure it by bringing the picture closer to
+the camera, which does not change how it looks. `where.py` prints where a shot stands,
 `cuts.py` finds cuts in the film.
 
 ## Shots made from placed shots
