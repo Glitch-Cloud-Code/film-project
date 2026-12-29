@@ -112,17 +112,20 @@ solver. Post is the user's job.
 - Own Pocket 3 footage (2026-12-29): 27 clips, 1.mov to 27.mov, in
   greensolve/data/real_test_footage/ (gitignored). Clips 9 and 10 went through
   key, cube tracking and gold heaps in the village: works, clip 9 with marks
-  by hand. Those are test scripts; the other clips are unseen:
-  greensolve/tag_block_test/README.md.
-- Film Kit 2.1 follows tag cubes and lets the user correct them ("Cubes in the
+  by hand. Clip 3: a plain and a glowing ornate cube, one thrown, one put under
+  the shirt; final video shot_3/horadric_3.mp4. Those are test scripts; the
+  other clips are unseen: greensolve/tag_block_test/README.md.
+- Film Kit 2.2 follows tag cubes and lets the user correct them ("Cubes in the
   hands", guide in FILMKIT.md). cubes.py is the panel, cube_math.py the geometry
   (numpy, used on both sides), cube_follow.py the tracker: Film Kit starts it in
   the system Python, because Blender has no OpenCV. Corrections: cubes.json in
   the shot folder. Clip 10 needs no hand work, clip 9 needed 8 corrected frames
-  and one bridge. Check: python -m pytest greensolve/tests/test_filmkit_cubes.py
-  (starts Blender without a window, about 45 s). Not yet used by the user, and
-  the add-on in %APPDATA% is still the version without cubes: copy the .py
-  files. Removing the cube and fingers in front are not in Film Kit (BACKLOG.md).
+  and one bridge. Not yet used by the user. Removing the cube and fingers in
+  front are not in Film Kit (BACKLOG.md).
+- progress.py draws a bar for every running render, also of another Blender
+  (files in ~/.filmkit/renders). Checks, about 50 s: python -m pytest
+  greensolve/tests/test_filmkit_cubes.py greensolve/tests/test_filmkit_progress.py
+- Film Kit 2.2 is installed in %APPDATA% (Blender 5.3).
 - Trap: one visible side fits two tilts almost equally well. The mean score
   prefers the wrong one; cube_follow.py compares how much print is explained in
   total, and only the user can decide the rest.
