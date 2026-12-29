@@ -58,3 +58,39 @@ any folder for intermediate files, F is `greensolve/data/real_test_footage`.
 10 saves `gold_test.blend` in the shot folder. It links the village and does
 not change it. Set OMP_NUM_THREADS=1 for 01 and 02, they are far slower
 without.
+
+## Clip 3: ornate cubes, a throw and a cube under the shirt
+
+`3.mov` (557 frames, fixed camera). The white cube becomes a plain ornate cube,
+the green one a glowing cube that lights the hand, the shirt and the grass.
+The white cube is thrown over the shoulder, the green one goes under the shirt.
+Checked in stills, day and night, not as a movie.
+
+- CorridorKey removes the green cube in many frames and keeps it in others.
+  The layer script cuts out what is left with the followed outline.
+- Under the shirt it works because everything that is not green and not dark
+  trousers counts as lying in front. The virtual cube is gone after frame 490.
+- While the white cube flies, it is placed behind the body. Behind the shoulder
+  the outline of the body comes from the frames before and after.
+- The watch reflects green and gets a hole in the key; it is filled again.
+- Bridged by calculation, not seen: green 91-102, 317-329, 431-454, 462-468,
+  476-494; white 280-291. Small faults remain there: a grey patch at the chin
+  around 286, a pale scrap above the cube around 446.
+- The cube is sharp while the hand is blurred. Motion blur is not added.
+- The light from the cube is linked in two parts (body and world, fingers), so
+  that it does not draw a hard edge where the finger layer starts.
+
+`clip3/` holds the scripts in the order of their numbers, the finished tracks
+`r3_green.json` and `r3_white.json`, and `horadric.py`, which models the cube.
+01 to 07 are a record: they need frame lists read by eye and intermediate files
+that are not kept. 07 needs 07_key_clip and 08_clean_key after it. With the
+tracks and `greensolve/data/real_test_footage/shot_3` in place, 08 to 10 can be
+run again:
+
+| Script | Runs in | Arguments |
+| --- | --- | --- |
+| 08_layers3 | Python | WORK (with the tracks and gray/C3.npy) F |
+| 09_build3 | Blender | WORK, shot folder, x, y, turn, hour, frames or all, output, size in % |
+| 10_still3 | Blender | WORK, .blend, day frames, night frames |
+
+09 with `all` saves `horadric_test.blend` in the shot folder.
