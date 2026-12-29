@@ -23,6 +23,7 @@ from mathutils import Matrix, Vector
 
 from . import cubes
 from . import imaging as im
+from . import progress
 
 MOVIES = (".mp4", ".mov", ".mxf", ".mkv", ".avi")
 SPOT, CAMERA, CARD, CASTER = "FK_Spot", "FK_Camera", "FK_Actor", "FK_Shadow"
@@ -1574,6 +1575,7 @@ class VIEW3D_PT_filmkit_shot(Panel):
     def draw(self, context):
         p, layout = context.scene.filmkit_shot, self.layout
         status_box(p, layout)
+        progress.draw_box(layout)
 
         def step(key, *names):
             col = layout.column(align=True)
@@ -1617,10 +1619,12 @@ def register():
     bpy.types.Scene.filmkit_shot = PointerProperty(type=FilmKitShot)
     bpy.app.handlers.load_post.append(_after_load)
     cubes.register()
+    progress.register()
 
 
 def unregister():
     global _previews
+    progress.unregister()
     cubes.unregister()
     if _previews is not None:
         bpy.utils.previews.remove(_previews)

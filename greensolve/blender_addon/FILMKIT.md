@@ -165,6 +165,19 @@ metre.
 
 ## Render
 
+A bar shows how many frames are finished and about how long the rest takes.
+It is at the top of the Film Kit panel, in the status bar at the bottom of the
+window and in the header of the render window. It also shows renders of another
+Blender on this PC, such as one that Claude runs in the background, and stays
+for 10 minutes after the end. A single picture has no bar. "No news" means that
+no frame came for a long time: that Blender was probably closed.
+
+Background renders (for Claude and scripts) go through
+`greensolve/blender_addon/render_shot.py`, which reports to the same bar; its
+head explains the arguments. In the open Blender session, start an animation
+with `bpy.ops.render.render("INVOKE_DEFAULT", animation=True)`: without
+INVOKE_DEFAULT the window freezes and no bar can move.
+
 Press **Render movie**. It writes `shot.mp4` into the shot folder. At 1080p
 one frame takes about 2 s on the RTX 3070. Save the .blend to change it later.
 

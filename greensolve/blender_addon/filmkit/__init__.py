@@ -3,6 +3,7 @@
 shot.py holds the numbered steps and the relighting, imaging.py the maths.
 cubes.py follows printed tag cubes and lets the user correct them, with
 cube_math.py (geometry) and cube_follow.py (runs outside Blender).
+progress.py draws the bar of running renders.
 This file keeps the older single tools (panel "Film Kit: single tools").
 
 Install into the Blender addons folder, enable it, then open the N sidebar in
@@ -24,7 +25,7 @@ from . import shot
 bl_info = {
     "name": "Film Kit",
     "author": "film-project",
-    "version": (2, 1, 0),
+    "version": (2, 2, 0),
     "blender": (5, 2, 0),
     "location": "3D View > N panel > Film Kit",
     "description": "Green-screen footage to a relit actor in a 3D world",

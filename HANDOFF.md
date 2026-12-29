@@ -27,6 +27,9 @@ solver. Post is the user's job.
   (make_test_footage, import_test_footage, key_test_footage) are the
   exception: they build throwaway test scenes, never world scenes.
 - New scene objects go into named collections; never loose in root.
+- Renders by the assistant: ask the user before a final render, and use
+  greensolve/blender_addon/render_shot.py (background) or INVOKE_DEFAULT (live
+  session), so that the user sees the Film Kit progress bar.
 - Commit often; the repo is the rollback safety net.
 
 ## Locked decisions
