@@ -102,10 +102,16 @@ solver. Post is the user's job.
 - Several people and props (2026-12-28): step 1 numbers everyone (class
   Follower in filmkit/imaging.py), each gets a card, light and shadow. Checked
   on a composited clip with known positions: second person within 7 cm, also
-  while hidden. Not tested: real footage of several people, Pocket 3 footage.
+  while hidden. Not tested: real footage of several people.
 - Next for virtual objects: the user builds and films a marked stick, plan in
   greensolve/STAND_IN_STICK.md. A printable tag block for cups is in
-  greensolve/data/print/tag_block_a4.pdf. No tracking code for either yet.
+  greensolve/data/print/tag_block_a4.pdf.
+- Own Pocket 3 footage (2026-12-29): 27 clips, 1.mov to 27.mov, in
+  greensolve/data/real_test_footage/ (gitignored). Clips 9 and 10 went through
+  key, cube tracking and gold heaps in the village: works, clip 9 with marks
+  by hand. Test scripts only, not in Film Kit; the other clips are unseen:
+  greensolve/tag_block_test/README.md. Next idea: correct tracking by hand in
+  Film Kit (BACKLOG.md).
 - Trap: two cards in the same plane render black in EEVEE; card_depths() in
   filmkit/shot.py keeps them 1 cm apart.
 - Night flicker solved: EEVEE's shadow memory ran full (about 2470 of 2048

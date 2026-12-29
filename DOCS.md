@@ -32,6 +32,7 @@ trust. These rules are mandatory for every session and every commit.
 | greensolve/STAND_IN_STICK.md | Plan: marked green stick for a virtual sword or staff, fold-up tag block for a cup, test shoot | the stick is built, filmed, or the method changes |
 | greensolve/blender_addon/FILMKIT.md | User guide: footage to relit shot with the Film Kit panel | a step, slider or limit of Film Kit changes |
 | greensolve/plate_test/README.md | Real plate test without AprilTags: steps, result, traps | the scripts or the approach change |
+| greensolve/tag_block_test/README.md | Test on our own footage: tag blocks replaced by gold, result and lessons | the scripts or the approach change |
 | greensolve/MARKERS.md | Marker printing and placement | marker conventions change |
 | greensolve/data/README.md | Run folder layout | run layout changes |
 | PLAN.md, RESEARCH.md | Historical session notes | never; history only |

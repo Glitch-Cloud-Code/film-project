@@ -97,3 +97,15 @@ The actor holds a real stand-in with marks; Blender puts a virtual object in
 its place. The user chose sword or staff first (2026-12-28), cup later. Plan:
 greensolve/STAND_IN_STICK.md. Next: the user builds the stick and films the
 five test takes. No Film Kit code before that footage has been checked.
+The tag block works on real footage (greensolve/tag_block_test/README.md).
+
+### Correct the tracking by hand (idea of the user, 2026-12-29)
+A Film Kit step that shows the outline of the tracked object over the footage
+and marks doubtful frames. The user drags the outline into place on a bad
+frame, and the tracker redoes the frames around it. Needed by the gold test:
+- drag the four corners of one side, choose between the two possible tilts
+- a list of weak frames (low score, sudden jump)
+- bridge a range of frames from the frames around it
+- say which object is which
+Film Kit also needs: a camera solve from any mark on the cloth when crosses
+are few, an actor cut off by the picture edge, and scale without feet.
