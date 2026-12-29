@@ -2,7 +2,7 @@
 
 Read this file first. It carries the current state forward. Keep it
 current-state only: update it in the same commit as any state change and
-compress rather than append (rules in DOCS.md). Updated 2026-12-29.
+compress rather than append (rules in DOCS.md). Updated 2026-12-30.
 
 ## Project goal
 
@@ -113,8 +113,21 @@ solver. Post is the user's job.
   greensolve/data/real_test_footage/ (gitignored). Clips 9 and 10 went through
   key, cube tracking and gold heaps in the village: works, clip 9 with marks
   by hand. Clip 3: a plain and a glowing ornate cube, one thrown, one put under
-  the shirt; final video shot_3/horadric_3.mp4. Those are test scripts; the
-  other clips are unseen: greensolve/tag_block_test/README.md.
+  the shirt; final video shot_3/horadric_3.mp4. Those are test
+  scripts: greensolve/tag_block_test/README.md.
+- Shot batch (greensolve/shot_batch/README.md): every other clip becomes
+  shot_N/shot_N.blend, the user places it (FK_Spot) and says so, then it is
+  rendered to shot_N/shot_N.mp4. State 2026-12-30:
+  - done: 1, 5, 6, 13, 14, 18, 20, 22, 23, 24
+  - placed, final render running or queued: 7, 8 (runs forward), 25, 26
+    (swims up the creek), and two shots without an actor, shot_boar and
+    shot_wolves
+  - the user still has to place: 11, 12, 15, 16
+  - the user corrects the cube in the panel first, then places: 27
+  - dropped by the user: 2, 4, 17, 19, 21
+  - people or things in front of the actors are intended; raw clips are not
+    cut before they went through the pipeline
+- No push to GitHub before the user has tested the cube panel.
 - Film Kit 2.2 follows tag cubes and lets the user correct them ("Cubes in the
   hands", guide in FILMKIT.md). cubes.py is the panel, cube_math.py the geometry
   (numpy, used on both sides), cube_follow.py the tracker: Film Kit starts it in

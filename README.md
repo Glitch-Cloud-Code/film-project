@@ -20,6 +20,8 @@ Post-production (keying, compositing) is the user's job with CorridorKey
   Plan for a virtual sword or staff: `greensolve/STAND_IN_STICK.md`.
 - `greensolve/tag_block_test/` — test on our own footage: tag blocks in the
   hands replaced by gold and by ornate cubes. Result: its `README.md`.
+- `greensolve/shot_batch/` — scripts that prepared the other clips of our own
+  footage, one Blender file per shot. Steps and lessons: its `README.md`.
 - `greensolve/data/` — numbered run folders. `greensolve/paths.py`
   resolves the current run: the highest-numbered folder wins.
 - `world/` — Blender-built game world. Scene work happens through the

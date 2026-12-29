@@ -33,6 +33,7 @@ trust. These rules are mandatory for every session and every commit.
 | greensolve/blender_addon/FILMKIT.md | User guide: footage to relit shot with the Film Kit panel | a step, slider or limit of Film Kit changes |
 | greensolve/plate_test/README.md | Real plate test without AprilTags: steps, result, traps | the scripts or the approach change |
 | greensolve/tag_block_test/README.md | Test on our own footage: tag blocks replaced by gold and ornate cubes, result and lessons | the scripts or the approach change |
+| greensolve/shot_batch/README.md | Our clips prepared one by one for placing in the village: steps, clean-up, final render, lessons | the scripts or the list of used clips change |
 | greensolve/MARKERS.md | Marker printing and placement | marker conventions change |
 | greensolve/data/README.md | Run folder layout | run layout changes |
 | PLAN.md, RESEARCH.md | Historical session notes | never; history only |

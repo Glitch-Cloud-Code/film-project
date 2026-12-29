@@ -1,12 +1,13 @@
 """Render a saved shot in the background, with a bar in every open Film Kit.
 
 blender -b --factory-startup --python render_shot.py -- SHOT.blend OUTFOLDER
-    FRAMES NAME
+    FRAMES NAME [SETUP.py]
 
 FRAMES is 1-557 or 1,60,200. Pictures become OUTFOLDER/f_0001.png and so on;
 frames that are already there are skipped. Two halves with the same NAME can
 run side by side and show as one bar. Render a copy of the .blend if somebody
-still works in it.
+still works in it. SETUP.py runs after the file is opened, for changes that
+a .blend cannot keep, such as hiding things of the linked village.
 """
 
 import os
@@ -19,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import filmkit                                                  # noqa: E402
 from filmkit import progress                                    # noqa: E402
 
-blend, out, frames, name = sys.argv[sys.argv.index("--") + 1:]
+blend, out, frames, name, *setup = sys.argv[sys.argv.index("--") + 1:]
 if "-" in frames:
     first, last = map(int, frames.split("-"))
     frames = range(first, last + 1)
@@ -30,6 +31,9 @@ bpy.ops.wm.open_mainfile(filepath=os.path.abspath(blend))
 scene = bpy.context.scene
 if bpy.data.objects.get("FK_Spot"):
     bpy.ops.filmkit.refresh()
+for path in setup:
+    with open(path, encoding="utf-8") as file:
+        exec(compile(file.read(), path, "exec"))
 r = scene.render
 r.use_sequencer = False
 r.image_settings.media_type = "IMAGE"
