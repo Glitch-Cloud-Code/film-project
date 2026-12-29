@@ -21,6 +21,7 @@ from bpy.props import (BoolProperty, CollectionProperty, EnumProperty,
 from bpy.types import Operator, Panel, PropertyGroup
 from mathutils import Matrix, Vector
 
+from . import cubes
 from . import imaging as im
 
 MOVIES = (".mp4", ".mov", ".mxf", ".mkv", ".avi")
@@ -1139,6 +1140,7 @@ def step_build(context, props):
     apply_look(props, context)
     apply_time(props)
     face_light(scene)
+    cubes.place(scene, only_existing=False)
     scene.frame_set(1)
     return ("shot built. Move the empty FK_Spot to place it, then press "
             "Drop to ground")
@@ -1286,6 +1288,7 @@ class FilmKitShot(PropertyGroup):
         description="Movie file, or one picture of a picture sequence")
     work: StringProperty(
         name="Shot folder", subtype="DIR_PATH",
+        update=lambda self, _context: cubes.refresh(self.id_data),
         description="All files of this shot go here")
     squeeze: FloatProperty(
         name="Widen", default=1.0, min=0.5, max=2.5,
@@ -1348,12 +1351,8 @@ STEPS = {
 }
 
 
-class FILMKIT_OT_step(Operator):
-    bl_idname = "filmkit.step"
-    bl_label = "Film Kit step"
-    bl_description = "Run this step"
-
-    step: EnumProperty(items=[(k, v[0], "") for k, v in STEPS.items()])
+class StepRunner:
+    """Runs a step function in pieces. STEPS: {name: (label, function)}"""
     _job = _timer = None
 
     @classmethod
@@ -1382,7 +1381,7 @@ class FILMKIT_OT_step(Operator):
 
     def execute(self, context):
         props = context.scene.filmkit_shot
-        self._job = STEPS[self.step][1](context, props)
+        self._job = self.STEPS[self.step][1](context, props)
         props.busy = True
         if bpy.app.background:
             while True:
@@ -1412,6 +1411,15 @@ class FILMKIT_OT_step(Operator):
             context.window_manager.event_timer_remove(self._timer)
             return result
         return {"RUNNING_MODAL"}
+
+
+class FILMKIT_OT_step(StepRunner, Operator):
+    bl_idname = "filmkit.step"
+    bl_label = "Film Kit step"
+    bl_description = "Run this step"
+    STEPS = STEPS
+
+    step: EnumProperty(items=[(k, v[0], "") for k, v in STEPS.items()])
 
 
 class FILMKIT_OT_drop(Operator):
@@ -1526,6 +1534,22 @@ def _thumb(props, number):
     return _previews[key].icon_id
 
 
+def status_box(p, layout):
+    box = layout.box()
+    if p.busy:
+        box.progress(factor=p.progress, text=p.status)
+        box.label(text="Esc stops the step")
+    else:
+        col = box.column(align=True)
+        words, line = p.status.split(), ""
+        for word in words:
+            if len(line) + len(word) > 38:
+                col.label(text=line)
+                line = ""
+            line += word + " "
+        col.label(text=line)
+
+
 class VIEW3D_PT_filmkit_shot(Panel):
     bl_label = "Film Kit: green screen to world"
     bl_space_type, bl_region_type = "VIEW_3D", "UI"
@@ -1549,19 +1573,7 @@ class VIEW3D_PT_filmkit_shot(Panel):
 
     def draw(self, context):
         p, layout = context.scene.filmkit_shot, self.layout
-        box = layout.box()
-        if p.busy:
-            box.progress(factor=p.progress, text=p.status)
-            box.label(text="Esc stops the step")
-        else:
-            col = box.column(align=True)
-            words, line = p.status.split(), ""
-            for word in words:
-                if len(line) + len(word) > 38:
-                    col.label(text=line)
-                    line = ""
-                line += word + " "
-            col.label(text=line)
+        status_box(p, layout)
 
         def step(key, *names):
             col = layout.column(align=True)
@@ -1604,10 +1616,12 @@ def register():
         bpy.utils.register_class(cls)
     bpy.types.Scene.filmkit_shot = PointerProperty(type=FilmKitShot)
     bpy.app.handlers.load_post.append(_after_load)
+    cubes.register()
 
 
 def unregister():
     global _previews
+    cubes.unregister()
     if _previews is not None:
         bpy.utils.previews.remove(_previews)
         _previews = None

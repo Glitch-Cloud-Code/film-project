@@ -15,7 +15,8 @@ Post-production (keying, compositing) is the user's job with CorridorKey
 - `greensolve/scripts/` — one task per script: encode, validate,
   import, solve, key, export, print, build layout, Blender import.
 - `greensolve/blender_addon/filmkit/` — Blender panel for the whole way from
-  footage to relit shot. Guide: `greensolve/blender_addon/FILMKIT.md`.
+  footage to relit shot, with tracking of tag cubes in the hands and
+  correction by hand. Guide: `greensolve/blender_addon/FILMKIT.md`.
   Plan for a virtual sword or staff: `greensolve/STAND_IN_STICK.md`.
 - `greensolve/tag_block_test/` — test on our own footage: tag blocks in the
   hands replaced by heaps of gold. Result: its `README.md`.

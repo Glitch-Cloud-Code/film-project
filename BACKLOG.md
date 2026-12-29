@@ -99,13 +99,15 @@ greensolve/STAND_IN_STICK.md. Next: the user builds the stick and films the
 five test takes. No Film Kit code before that footage has been checked.
 The tag block works on real footage (greensolve/tag_block_test/README.md).
 
-### Correct the tracking by hand (idea of the user, 2026-12-29)
-A Film Kit step that shows the outline of the tracked object over the footage
-and marks doubtful frames. The user drags the outline into place on a bad
-frame, and the tracker redoes the frames around it. Needed by the gold test:
-- drag the four corners of one side, choose between the two possible tilts
-- a list of weak frames (low score, sudden jump)
-- bridge a range of frames from the frames around it
-- say which object is which
+### Correct the tracking by hand (done 2026-12-29)
+Film Kit, part "Cubes in the hands" (greensolve/blender_addon/FILMKIT.md):
+outline over the footage, list of doubtful frames, drag the corners, choose the
+tilt, redo around a correction, bridge, not visible, undo, one empty per cube.
+Open for virtual objects in the hands:
+- take the paper cube out of the picture and put the fingers in front of the
+  object; so far only as test scripts (greensolve/tag_block_test, 06 to 10)
+- use the outline of the cubes in the rough masks of step 1
+- two cubes with the same paper are told apart only by hand
+
 Film Kit also needs: a camera solve from any mark on the cloth when crosses
 are few, an actor cut off by the picture edge, and scale without feet.
