@@ -159,8 +159,9 @@ The rest of post is the user's job.
   the user has to set it to Local.
 - The user chose look D, floating chat text with the old-school colours and
   motions. post/chat/ draws the lines and adds a panel to Resolve
-  (Workspace > Scripts > Chat Text, installed). The user has not tried the panel
-  yet. Possible next: text that follows the head by itself.
+  (Workspace > Scripts > Chat Text, installed). Lines have 20 spare seconds to drag
+  out. The user tracks text to heads by hand in Fusion (steps in post/README.md).
+  Possible next: do that tracking by script.
 
 ### World (world/) — MCP-built, village layout is current
 

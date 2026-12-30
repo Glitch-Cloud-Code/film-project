@@ -64,9 +64,18 @@ function M.draw(text, color, motion, seconds, fps, w, h)
   return dir, count
 end
 
+-- time to read a line: 2 s to notice it plus 14 letters a second, at least 3 s
+function M.reading_time(text)
+  text = text:gsub("^[%a%d]+:%s*", ""):gsub("^[%a%d]+:%s*", "")
+  local _, letters = text:gsub("[^\128-\191]", "")   -- UTF-8 letters, not bytes
+  return math.min(math.max(3, math.ceil((2 + letters / 14) * 2) / 2), 60)
+end
+
+-- seconds 0 = by the length of the text
 function M.add(resolve, text, color, motion, seconds)
   if not text:match("%S") then return false, "Type a line first." end
-  if not seconds or seconds <= 0 or seconds > 60 then return false, "Seconds: more than 0, at most 60." end
+  if not seconds or seconds < 0 or seconds > 60 then return false, "Seconds: 0 to 60." end
+  if seconds == 0 then seconds = M.reading_time(text) end
   local project = resolve:GetProjectManager():GetCurrentProject()
   local timeline = project and project:GetCurrentTimeline()
   if not timeline then return false, "Open a timeline first." end
@@ -83,12 +92,13 @@ function M.add(resolve, text, color, motion, seconds)
   local clip = clips and clips[1]
   if not clip then return false, "Resolve did not import " .. dir end
   clip:SetClipProperty("Clip Name", text)
-  local track = M.free_track(timeline, at, at + count)
+  local shown = math.max(math.floor(seconds * fps + 0.5), 1)   -- the rest is spare, to drag out
+  local track = M.free_track(timeline, at, at + shown)
   if not track then return false, "Cannot add a video track." end
-  local items = pool:AppendToTimeline({{mediaPoolItem = clip, startFrame = 0, endFrame = count - 1,
+  local items = pool:AppendToTimeline({{mediaPoolItem = clip, startFrame = 0, endFrame = shown - 1,
                                         mediaType = 1, trackIndex = track, recordFrame = at}})
   if not (items and items[1]) then return false, "The clip is in the media pool, but not on the timeline." end
-  return true, "Added on track V" .. track .. ". Drag it above the head."
+  return true, string.format("Added on V%d, %g s. Drag its end to show it up to 20 s longer.", track, seconds)
 end
 
 function M.open(resolve, fu, bmd)
@@ -99,8 +109,8 @@ function M.open(resolve, fu, bmd)
       ui:LineEdit{ID = "Text", PlaceholderText = "Type a line, or wave:red:Hello"},
       ui:HGroup{ui:Label{Text = "Colour"}, ui:ComboBox{ID = "Color"},
                 ui:Label{Text = "Motion"}, ui:ComboBox{ID = "Motion"}},
-      ui:HGroup{ui:Label{Text = "Seconds"},
-                ui:DoubleSpinBox{ID = "Seconds", Value = 3, Minimum = 0.2, Maximum = 60, SingleStep = 0.5},
+      ui:HGroup{ui:Label{Text = "Seconds (0 = auto)"},
+                ui:DoubleSpinBox{ID = "Seconds", Value = 0, Minimum = 0, Maximum = 60, SingleStep = 0.5},
                 ui:Button{ID = "Add", Text = "Add at playhead"}},
       ui:Label{ID = "Status", Text = "", WordWrap = true},
     }})

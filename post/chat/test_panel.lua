@@ -4,6 +4,10 @@ local M = dofile("X:/film-project/post/chat/panel.lua")
 assert(M.frame_of("01:00:02:10", 50) == 180110)
 assert(M.frame_of("nonsense", 50) == nil)
 
+assert(M.reading_time("Hi") == 3)
+assert(M.reading_time("wave:red:Hi") == 3)
+assert(M.reading_time(("ж"):rep(70)) == 7)
+
 local tracks, placed, imported = {{name = "Video 1", items = {}}}, nil, nil
 local timeline = {
   GetSetting = function(_, k) return ({timelineFrameRate = "50", timelineResolutionWidth = "1920", timelineResolutionHeight = "1080"})[k] end,
@@ -30,7 +34,9 @@ assert(not M.add(resolve, "  ", "yellow", "none", 1))
 local ok, say = M.add(resolve, 'Он сказал "100%" & left', "red", "wave", 0.2)
 assert(ok, say)
 assert(tracks[2].name == "Chat" and placed.trackIndex == 2 and placed.recordFrame == 180110 and placed.endFrame == 9)
-assert(io.open(imported.FilePath:format(9), "rb"), "last picture missing")
+assert(io.open(imported.FilePath:format(9 + 20 * 50), "rb"), "last picture missing")
 ok, say = M.add(resolve, "second line at the same time", "yellow", "none", 0.2)
 assert(ok and tracks[3].name == "Chat 2" and placed.trackIndex == 3, say)
+ok, say = M.add(resolve, ("word "):rep(14), "glow1", "slide", 0)
+assert(ok and placed.endFrame == 349, say)
 print("panel ok")

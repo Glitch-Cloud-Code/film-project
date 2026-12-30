@@ -8,6 +8,8 @@ Effects can be typed in front of the line, as in the game, or given with
 """
 import argparse
 import math
+import os
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -18,6 +20,8 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 FONT, SIZE, SCALE = "C:/Windows/Fonts/tahomabd.ttf", 14, 3
 LINE = 17                  # line height in game pixels
+SPARE = 20                 # seconds drawn past the end, so the clip can be dragged longer
+TURN = 2 * math.pi / 31    # one wave takes 31 steps, a whole number, so pictures repeat
 WRAP = 28                  # longer lines are cut in two
 PLAIN = dict(yellow=0xFFFF00, red=0xFF0000, green=0x00FF00, cyan=0x00FFFF,
              purple=0xFF00FF, white=0xFFFFFF)
@@ -93,24 +97,28 @@ class Line:
 
     def shift(self, i, step):
         if self.motion == "wave":
-            return 0, math.sin(i / 2 + step / 5) * 5
+            return 0, math.sin(i / 2 + step * TURN) * 5
         if self.motion == "wave2":
-            return math.sin(i / 5 + step / 5) * 5, math.sin(i / 3 + step / 5) * 5
+            return math.sin(i / 5 + step * TURN) * 5, math.sin(i / 3 + step * TURN) * 5
         if self.motion == "shake":
             return 0, math.sin(i / 1.5 + step) * max(7 - step / 8, 0)
         return 0, 0
 
     def draw(self, step):
         """RGBA picture at a game step, SCALE times as large."""
+        if self.motion in ("scroll", "slide") or self.color.startswith("glow"):
+            again = step % self.total        # past the end these start over
+        else:
+            again = step
         img = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         d.fontmode = "1"
         ox = oy = 0
         if self.motion == "scroll":
-            ox = self.wide - 2 * self.wide * step / self.total
+            ox = self.wide - 2 * self.wide * again / self.total
         if self.motion == "slide":
             edge = LINE * len(self.rows)
-            oy = min(step - 25, 0) * edge / 25 + max(step - (self.total - 25), 0) * edge / 25
+            oy = min(again - 25, 0) * edge / 25 + max(again - (self.total - 25), 0) * edge / 25
         glyphs, n = [], 0
         for r, row in enumerate(self.rows):
             left = self.pad + (self.wide - self.font.getlength(row)) / 2
@@ -118,7 +126,7 @@ class Line:
                 dx, dy = self.shift(n, step)
                 glyphs.append((round(left + self.font.getlength(row[:k]) + dx + ox),
                                round(self.pad + r * LINE + dy + oy), ch,
-                               color_at(self.color, step, self.total, n, self.count)))
+                               color_at(self.color, again, self.total, n, self.count)))
                 n += 1
         for x, y, ch, _ in glyphs:
             d.text((x + 1, y + 1), ch, font=self.font, fill=(0, 0, 0, 255))
@@ -147,18 +155,33 @@ def paste(frame, pic, cx, cy):
 
 
 def write(line, seconds, fps, out, size=(1920, 1080)):
-    """PNG sequence with alpha, the line in the middle of the picture."""
+    """PNG sequence with alpha, the line in the middle of the picture.
+
+    SPARE seconds longer than asked. Equal pictures are saved once and linked.
+    """
     out.mkdir(parents=True, exist_ok=True)
-    count = max(round(seconds * fps), 1)
+    count = max(round((seconds + SPARE) * fps), 1)
+    first, same = {}, []       # picture -> its first frame; (frame, first frame)
+    for f in range(count):
+        pic = line.draw(int(f / fps * 50 + 1e-6))
+        k = first.setdefault(pic.tobytes(), f)
+        if k != f:
+            same.append((f, k))
+    name = lambda f: out / f"chat_{f:04d}.png"
 
     def save(f):
         canvas = np.zeros((size[1], size[0], 4), np.uint8)
         paste(canvas, line.draw(int(f / fps * 50 + 1e-6)), size[0] / 2, size[1] / 2)
         ok, data = cv2.imencode(".png", canvas, [cv2.IMWRITE_PNG_COMPRESSION, 1])
-        (out / f"chat_{f:04d}.png").write_bytes(data.tobytes())
+        name(f).write_bytes(data.tobytes())
 
     with ThreadPoolExecutor(6) as pool:
-        list(pool.map(save, range(count)))
+        list(pool.map(save, first.values()))
+    for f, k in same:
+        try:
+            os.link(name(k), name(f))
+        except OSError:              # drive without links
+            shutil.copyfile(name(k), name(f))
     (out / "count.txt").write_text(str(count))      # last: says the clip is whole
     return count
 
