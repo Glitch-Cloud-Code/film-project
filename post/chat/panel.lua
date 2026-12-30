@@ -40,7 +40,7 @@ function M.free_track(timeline, first, last)
       return index
     end
     local free = true
-    for _, item in pairs(timeline:GetItemListInTrack("video", index) or {}) do
+    for _, item in ipairs(timeline:GetItemListInTrack("video", index) or {}) do   -- not pairs: Resolve adds a number, __flags
       if item:GetStart() < last and item:GetEnd() > first then free = false end
     end
     if free then return index end

@@ -15,7 +15,8 @@ local timeline = {
   GetTrackCount = function() return #tracks end,
   GetTrackName = function(_, _, i) return tracks[i].name end,
   SetTrackName = function(_, _, i, n) tracks[i].name = n end,
-  AddTrack = function() tracks[#tracks + 1] = {name = "?", items = {}}; return true end,
+  -- the real Resolve puts a number called __flags into its lists
+  AddTrack = function() tracks[#tracks + 1] = {name = "?", items = {__flags = 2097152}}; return true end,
   GetItemListInTrack = function(_, _, i) return tracks[i].items end,
 }
 local pool = {

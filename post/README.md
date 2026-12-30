@@ -28,7 +28,8 @@ line, delete the clip and add a new one.
   glow3, rainbow. Motions: wave, wave2, shake, scroll, slide.
 - They can also be typed in front of the line, as in the game: `wave:red:Hello`.
 - The panel needs no external scripting. It has drawn a line in the real
-  Resolve (2026-12-30); whether it landed on the timeline is not confirmed. Its logic is checked against a stand-in by `chat/test_panel.lua`.
+  Resolve (2026-12-30); adding a second line failed on a number that Resolve
+  puts into its lists (`__flags`), fixed, not confirmed yet. Its logic is checked against a stand-in by `chat/test_panel.lua`.
 - The letters are Tahoma Bold without smoothing, not the game's own font.
 
 ### Text that follows a head
