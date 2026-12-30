@@ -61,4 +61,29 @@ assert(not M.add(resolve, "x", "yellow", "none", 0.2, "Boar"))
 tracks[1].items = {clip(nil, 180100, 180400, 0)}          -- a Fusion clip has no file
 ok, say = M.add(resolve, "x", "yellow", "none", 0.2, "Purple hoodie")
 assert(not ok and say:find("Fusion"))
+
+-- the window: every box it uses exists, the list fills, Add with no text complains
+tracks[1].items = {clip("X:\\films\\shot_13.mp4", 180100, 180400, 100)}
+local boxes, tree = {}, nil
+local ui = setmetatable({}, {__index = function(_, kind)
+  return function(_, t)
+    if type(t) ~= "table" then t = {} end
+    t.kind, t.list = kind, {}
+    t.AddItem = function(self, v) table.insert(self.list, v) end
+    t.Clear = function(self) self.list = {} end
+    if t.ID then assert(not boxes[t.ID]); boxes[t.ID] = t end
+    return t
+  end
+end})
+local win = {On = setmetatable({}, {__index = function(t, k) local v = {}; rawset(t, k, v); return v end}),
+             GetItems = function() return boxes end, Show = function() end, Hide = function() end}
+local disp = {AddWindow = function(_, _, t) tree = t; return win end, ExitLoop = function() end}
+function disp.RunLoop()
+  assert(#boxes.Who.list == 5 and #boxes.Color.list > 5 and #boxes.Motion.list > 3)
+  boxes.Text.Text, boxes.Color.CurrentText, boxes.Motion.CurrentText = "", "yellow", "none"
+  win.On.Add.Clicked()
+  assert(boxes.Status.Text ~= "" and not boxes.Status.Text:find("Error"), boxes.Status.Text)
+end
+M.open(resolve, {UIManager = ui}, {UIDispatcher = function() return disp end})
+assert(tree.kind == "HGroup" and #tree == 3 and #tree[2] == 8)
 print("panel ok")

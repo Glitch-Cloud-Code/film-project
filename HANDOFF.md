@@ -163,7 +163,8 @@ The rest of post is the user's job.
   out. Fusion's tracker was too unreliable for the user, so the panel has a Follow
   choice: text goes over a head by itself, from paths in post/chat/heads/
   (17 shots, actors and villagers).
-- Open: Follow is not confirmed in the real Resolve. A shot that is rendered
+- Open: the user has added a followed line in the real Resolve; whether it sits
+  right is not confirmed, nor the look of the new window layout. A shot that is rendered
   again with another camera or move needs its paths worked out again.
 
 ### World (world/) — MCP-built, village layout is current

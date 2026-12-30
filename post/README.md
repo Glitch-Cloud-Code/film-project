@@ -26,9 +26,8 @@ To change a line, delete the clip and add a new one.
 - Colours: yellow, white, cyan, red, green, purple, flash1 to flash3, glow1 to
   glow3, rainbow. Motions: wave, wave2, shake, scroll, slide.
 - They can also be typed in front of the line, as in the game: `wave:red:Hello`.
-- The panel needs no external scripting. It has drawn a line in the real
-  Resolve (2026-12-30); adding a second line failed on a number that Resolve
-  puts into its lists (`__flags`), fixed, not confirmed yet. Its logic is checked against a stand-in by `chat/test_panel.lua`.
+- The panel needs no external scripting. It works in the real
+  Resolve (2026-12-30). Its logic is checked against a stand-in by `chat/test_panel.lua`.
 - The letters are Tahoma Bold without smoothing, not the game's own font.
 
 ### Text that follows a head
@@ -50,8 +49,8 @@ beforehand and lie in `chat/heads/`.
 - White shirt and Purple hoodie are the actors. Villagers and animals too small
   or hidden are left out. In shot 20 the villagers are followed behind the
   actor and out of the picture as well.
-- Following is checked against the stand-in timeline and on the footage, not
-  yet in the real Resolve.
+- A followed line was added in the real Resolve on 2026-12-30 (shot 23). Whether it
+  sits right there is for the user to say; on the footage itself it does.
 
 By hand, for other footage: put text and shot in a New Fusion Clip, add a Tracker as
 a side branch of MediaIn1, track, then connect the Merge's Center to Tracker1 >

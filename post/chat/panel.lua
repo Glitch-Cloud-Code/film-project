@@ -167,18 +167,29 @@ end
 function M.open(resolve, fu, bmd)
   local ui = fu.UIManager
   local disp = bmd.UIDispatcher(ui)
-  local win = disp:AddWindow({ID = "ChatText", WindowTitle = "Chat Text", Geometry = {200, 200, 460, 260},
-    ui:VGroup{
-      ui:LineEdit{ID = "Text", PlaceholderText = "Type a line, or wave:red:Hello"},
-      ui:HGroup{ui:Label{Text = "Follow"}, ui:ComboBox{ID = "Who"},
-                ui:Button{ID = "Look", Text = "Who is here?"}},
-      ui:HGroup{ui:Label{Text = "Colour"}, ui:ComboBox{ID = "Color"},
-                ui:Label{Text = "Motion"}, ui:ComboBox{ID = "Motion"}},
-      ui:HGroup{ui:Label{Text = "Seconds (0 = auto)"},
-                ui:DoubleSpinBox{ID = "Seconds", Value = 0, Minimum = 0, Maximum = 60, SingleStep = 0.5},
-                ui:Button{ID = "Add", Text = "Add at playhead"}},
-      ui:Label{ID = "Status", Text = "", WordWrap = true},
-    }})
+  -- one row: a name in a column of fixed width, then the controls
+  local function row(name, ...)
+    return ui:HGroup{Weight = 0, Spacing = 8,
+      ui:Label{Text = name, Weight = 0, MinimumSize = {60, 28}, MaximumSize = {60, 28},
+               Alignment = {AlignLeft = true, AlignVCenter = true}}, ...}
+  end
+  local field, button, most = {80, 28}, {120, 28}, {2000, 28}     -- boxes keep their height
+  local win = disp:AddWindow({ID = "ChatText", WindowTitle = "Chat Text", Geometry = {200, 200, 460, 330},
+                              MinimumSize = {420, 310}},
+    -- gaps, not Margin: Resolve moves the group by its Margin and cuts off the right side
+    ui:HGroup{Spacing = 0, ui:HGap(8), ui:VGroup{Weight = 1, Spacing = 10,
+      ui:VGap(2),
+      row("Text", ui:LineEdit{ID = "Text", Weight = 1, MinimumSize = field, MaximumSize = most, PlaceholderText = "Type a line, or wave:red:Hello"}),
+      row("Follow", ui:ComboBox{ID = "Who", Weight = 1, MinimumSize = field, MaximumSize = most},
+          ui:Button{ID = "Look", Text = "Who is here?", Weight = 0, MinimumSize = button, MaximumSize = most}),
+      row("Colour", ui:ComboBox{ID = "Color", Weight = 1, MinimumSize = field, MaximumSize = most}),
+      row("Motion", ui:ComboBox{ID = "Motion", Weight = 1, MinimumSize = field, MaximumSize = most}),
+      row("Seconds", ui:DoubleSpinBox{ID = "Seconds", Weight = 0, MinimumSize = field, MaximumSize = most, Value = 0, Minimum = 0, Maximum = 60, SingleStep = 0.5},
+          ui:Label{Text = "0 = long enough to read", Weight = 1, Alignment = {AlignLeft = true, AlignVCenter = true}}),
+      ui:Button{ID = "Add", Text = "Add at playhead", Weight = 0, MinimumSize = {120, 32}},
+      ui:Label{ID = "Status", Text = "", Weight = 1, WordWrap = true, MinimumSize = {120, 40},
+               Alignment = {AlignLeft = true, AlignTop = true}},
+    }, ui:HGap(8)})
   local it = win:GetItems()
   for _, c in ipairs(COLORS) do it.Color:AddItem(c) end
   for _, m in ipairs(MOTIONS) do it.Motion:AddItem(m) end
