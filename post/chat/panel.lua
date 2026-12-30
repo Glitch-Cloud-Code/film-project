@@ -1,0 +1,124 @@
+-- Chat text panel for DaVinci Resolve: Workspace > Scripts > Chat Text.
+-- Type a line, choose colour and motion, press Add: the line is drawn by
+-- chat_text.py and put at the playhead on a video track called "Chat".
+-- Runs inside Resolve, so external scripting can stay off.
+
+local ROOT = "X:/film-project/post/chat/"
+local PYTHON = "C:/Python311/python.exe"
+local COLORS = {"yellow", "white", "cyan", "red", "green", "purple", "flash1", "flash2", "flash3",
+                "glow1", "glow2", "glow3", "rainbow"}
+local MOTIONS = {"none", "wave", "wave2", "shake", "scroll", "slide"}
+
+local M = {}
+
+local function read(path)
+  local f = io.open(path, "rb")
+  if not f then return nil end
+  local s = f:read("*a"); f:close()
+  return s
+end
+
+function M.frame_of(timecode, fps)
+  local h, m, s, f = timecode:match("(%d+)[:;](%d+)[:;](%d+)[:;](%d+)")
+  if not h then return nil end
+  return ((tonumber(h) * 60 + tonumber(m)) * 60 + tonumber(s)) * math.floor(fps + 0.5) + tonumber(f)
+end
+
+-- a video track called Chat, Chat 2, ... that is empty from first to last
+function M.free_track(timeline, first, last)
+  local n = 1
+  while true do
+    local name = n == 1 and "Chat" or "Chat " .. n
+    local index
+    for i = 1, timeline:GetTrackCount("video") do
+      if timeline:GetTrackName("video", i) == name then index = i end
+    end
+    if not index then
+      if not timeline:AddTrack("video") then return nil end
+      index = timeline:GetTrackCount("video")
+      timeline:SetTrackName("video", index, name)
+      return index
+    end
+    local free = true
+    for _, item in pairs(timeline:GetItemListInTrack("video", index) or {}) do
+      if item:GetStart() < last and item:GetEnd() > first then free = false end
+    end
+    if free then return index end
+    n = n + 1
+  end
+end
+
+-- draws the line; gives folder and number of pictures, or nil and the reason
+function M.draw(text, color, motion, seconds, fps, w, h)
+  local dir = ROOT .. "clips/" .. os.date("%Y%m%d_%H%M%S") .. "_" .. math.random(1000, 9999)
+  local note, log = dir .. ".txt", dir .. ".log"
+  local f, why = io.open(note, "wb")
+  if not f then return nil, "cannot write " .. tostring(why) end
+  f:write(text); f:close()
+  -- only our own words and numbers go on the command line, never the text
+  os.execute(string.format('""%s" "%schat_text.py" --textfile "%s" --color %s --motion %s --seconds %g --fps %g --size %d %d --out "%s" > "%s" 2>&1"',
+    PYTHON, ROOT, note, color, motion, seconds, fps, w, h, dir, log))
+  local count = tonumber(read(dir .. "/count.txt") or "")
+  if not count then return nil, "drawing failed, see " .. log end
+  os.remove(log)
+  return dir, count
+end
+
+function M.add(resolve, text, color, motion, seconds)
+  if not text:match("%S") then return false, "Type a line first." end
+  if not seconds or seconds <= 0 or seconds > 60 then return false, "Seconds: more than 0, at most 60." end
+  local project = resolve:GetProjectManager():GetCurrentProject()
+  local timeline = project and project:GetCurrentTimeline()
+  if not timeline then return false, "Open a timeline first." end
+  local fps = tonumber(timeline:GetSetting("timelineFrameRate"))
+  local w = tonumber(timeline:GetSetting("timelineResolutionWidth"))
+  local h = tonumber(timeline:GetSetting("timelineResolutionHeight"))
+  local at = M.frame_of(timeline:GetCurrentTimecode() or "", fps or 0)
+  if not (fps and w and h and at) then return false, "Cannot read the playhead. Go to the Edit page." end
+
+  local dir, count = M.draw(text, color, motion, seconds, fps, w, h)
+  if not dir then return false, count end
+  local pool = project:GetMediaPool()
+  local clips = pool:ImportMedia({{FilePath = dir .. "/chat_%04d.png", StartIndex = 0, EndIndex = count - 1}})
+  local clip = clips and clips[1]
+  if not clip then return false, "Resolve did not import " .. dir end
+  clip:SetClipProperty("Clip Name", text)
+  local track = M.free_track(timeline, at, at + count)
+  if not track then return false, "Cannot add a video track." end
+  local items = pool:AppendToTimeline({{mediaPoolItem = clip, startFrame = 0, endFrame = count - 1,
+                                        mediaType = 1, trackIndex = track, recordFrame = at}})
+  if not (items and items[1]) then return false, "The clip is in the media pool, but not on the timeline." end
+  return true, "Added on track V" .. track .. ". Drag it above the head."
+end
+
+function M.open(resolve, fu, bmd)
+  local ui = fu.UIManager
+  local disp = bmd.UIDispatcher(ui)
+  local win = disp:AddWindow({ID = "ChatText", WindowTitle = "Chat Text", Geometry = {200, 200, 440, 210},
+    ui:VGroup{
+      ui:LineEdit{ID = "Text", PlaceholderText = "Type a line, or wave:red:Hello"},
+      ui:HGroup{ui:Label{Text = "Colour"}, ui:ComboBox{ID = "Color"},
+                ui:Label{Text = "Motion"}, ui:ComboBox{ID = "Motion"}},
+      ui:HGroup{ui:Label{Text = "Seconds"},
+                ui:DoubleSpinBox{ID = "Seconds", Value = 3, Minimum = 0.2, Maximum = 60, SingleStep = 0.5},
+                ui:Button{ID = "Add", Text = "Add at playhead"}},
+      ui:Label{ID = "Status", Text = "", WordWrap = true},
+    }})
+  local it = win:GetItems()
+  for _, c in ipairs(COLORS) do it.Color:AddItem(c) end
+  for _, m in ipairs(MOTIONS) do it.Motion:AddItem(m) end
+  local function go()
+    it.Status.Text = "Drawing..."
+    local ran, ok, say = pcall(M.add, resolve, it.Text.Text, it.Color.CurrentText, it.Motion.CurrentText, it.Seconds.Value)
+    it.Status.Text = ran and say or ("Error: " .. tostring(ok))
+    if ran and ok then it.Text.Text = "" end
+  end
+  win.On.Add.Clicked = go
+  win.On.Text.ReturnPressed = go
+  win.On.ChatText.Close = function() disp:ExitLoop() end
+  win:Show()
+  disp:RunLoop()
+  win:Hide()
+end
+
+return M

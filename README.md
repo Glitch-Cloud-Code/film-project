@@ -28,7 +28,7 @@ the custom software only.
 - `world/` — Blender-built game world. Scene work happens through the
   BlenderMCP bridge against the live session; the old scene-build
   scripts were removed 2026-12-27 (git history keeps them).
-- `post/` — link to DaVinci Resolve and message bubble concepts. Guide:
+- `post/` — link to DaVinci Resolve and floating chat text for it. Guide:
   `post/README.md`.
 - `greensolve/plate_test/` — real green-screen clip into the village with
   tape crosses instead of AprilTags; see its README.md.

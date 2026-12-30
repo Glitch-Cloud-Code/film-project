@@ -45,3 +45,7 @@ greensolve/data/real_test_footage/
 
 # - bubble concepts: frames of our own footage (post/bubbles/concepts.py)
 post/bubbles/concepts/
+
+# - chat lines drawn for Resolve, and the effects demo
+post/chat/clips/2*
+post/chat/demo*

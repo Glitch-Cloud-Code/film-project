@@ -157,8 +157,10 @@ The rest of post is the user's job.
 - post/resolve_link.py reads the open project (Python 3.10 only). Not tested
   against a project yet: external scripting was off in Resolve's preferences,
   the user has to set it to Local.
-- post/bubbles/concepts.py draws five bubble looks on our own shots. The user
-  still has to choose one; then build the bubble maker in Resolve.
+- The user chose look D, floating chat text with the old-school colours and
+  motions. post/chat/ draws the lines and adds a panel to Resolve
+  (Workspace > Scripts > Chat Text, installed). The user has not tried the panel
+  yet. Possible next: text that follows the head by itself.
 
 ### World (world/) — MCP-built, village layout is current
 
