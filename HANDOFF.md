@@ -118,8 +118,7 @@ solver. Post is the user's job.
 - Shot batch (greensolve/shot_batch/README.md): every other clip becomes
   shot_N/shot_N.blend, the user places it (FK_Spot) and says so, then it is
   rendered to shot_N/shot_N.mp4. State 2026-12-30:
-  - done: 1, 5, 6, 13, 14, 18, 20, 22, 23, 24
-  - placed, final render running or queued: 7, 8 (runs forward), 25, 26
+  - done: 1, 5, 6, 7, 8 (runs forward), 13, 14, 18, 20, 22, 23, 24, 25, 26
     (swims up the creek), and two shots without an actor, shot_boar and
     shot_wolves
   - the user still has to place: 11, 12, 15, 16
