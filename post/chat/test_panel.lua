@@ -24,7 +24,8 @@ local pool = {
   AppendToTimeline = function(_, l)
     placed = l[1]
     local a, b = placed.recordFrame, placed.recordFrame + placed.endFrame + 1
-    table.insert(tracks[placed.trackIndex].items, {GetStart = function() return a end, GetEnd = function() return b end})
+    table.insert(tracks[placed.trackIndex].items, {GetStart = function() return a end, GetEnd = function() return b end,
+                                                 GetMediaPoolItem = function() return {GetClipProperty = function() return "" end} end})
     return {{}}
   end,
 }
@@ -40,4 +41,24 @@ ok, say = M.add(resolve, "second line at the same time", "yellow", "none", 0.2)
 assert(ok and tracks[3].name == "Chat 2" and placed.trackIndex == 3, say)
 ok, say = M.add(resolve, ("word "):rep(14), "glow1", "slide", 0)
 assert(ok and placed.endFrame == 349, say)
+
+-- following: shot 13 cut in at its frame 100, zoomed, below the chat tracks
+local function clip(path, start, stop, offset)
+  return {GetStart = function() return start end, GetEnd = function() return stop end,
+          GetLeftOffset = function() return offset end,
+          GetProperty = function(_, k) return ({ZoomX = 1.5, Pan = 30, Tilt = -20})[k] end,
+          GetMediaPoolItem = function() return path and {GetClipProperty = function() return path end} end}
+end
+assert(#M.who(resolve) == 1)
+tracks[1].items = {clip("X:\\films\\shot_13.mp4", 180100, 180400, 100)}
+local names = M.who(resolve)
+assert(#names == 5 and names[2] == "White shirt" and names[3] == "Purple hoodie")
+local shot = M.shot_at(timeline, 180110, 50)
+assert(shot.frame == 110 and shot.view[1] == 1.5 and shot.view[3] == -20)
+ok, say = M.add(resolve, "Follow me", "yellow", "wave", 0.2, "Purple hoodie")
+assert(ok, say)
+assert(not M.add(resolve, "x", "yellow", "none", 0.2, "Boar"))
+tracks[1].items = {clip(nil, 180100, 180400, 0)}          -- a Fusion clip has no file
+ok, say = M.add(resolve, "x", "yellow", "none", 0.2, "Purple hoodie")
+assert(not ok and say:find("Fusion"))
 print("panel ok")

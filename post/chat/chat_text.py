@@ -7,6 +7,7 @@ Effects can be typed in front of the line, as in the game, or given with
 --color and --motion. One game step is 20 ms, so 50 fps shows every step.
 """
 import argparse
+import json
 import math
 import os
 import shutil
@@ -154,24 +155,71 @@ def paste(frame, pic, cx, cy):
     frame[y0:y1, x0:x1][on] = src[on]
 
 
-def write(line, seconds, fps, out, size=(1920, 1080)):
+class Follow:
+    """Where the middle of the text goes so that it stays over a head.
+
+    path: a person of heads/shot_N.json. start: frame of the film at which the
+    line begins. zoom, pan, tilt: the clip's own Transform in Resolve.
+    """
+
+    GAP, EDGE = 12, 14
+
+    def __init__(self, data, who, start, line, fps, shown, size=(1920, 1080), zoom=1, pan=0, tilt=0):
+        p = data["people"][who]
+        self.p, self.start, self.rate, self.size = p, start, data["fps"] / fps, size
+        fit = min(size[0] / data["size"][0], size[1] / data["size"][1]) * zoom
+        self.map = lambda x, y: ((x - data["size"][0] / 2) * fit + size[0] / 2 + pan,
+                                 (y - data["size"][1] / 2) * fit + size[1] / 2 - tilt)
+        self.head = p["head"] * fit
+        self.w = line.wide * SCALE
+        self.h = LINE * len(line.rows) * SCALE
+        # no room above the head for most of the line: put the text beside it
+        spots = [self.top(f) for f in range(0, max(shown, 1), 5)]
+        room = self.h + self.GAP + self.EDGE
+        self.beside = sum(y < room - 10 for _, y in spots) > len(spots) / 2
+        x = sum(q[0] for q in spots) / len(spots)
+        self.side = 1 if x < size[0] / 2 else -1
+
+    def top(self, f):
+        i = round(self.start + f * self.rate) - self.p["first"]
+        i = min(max(i, 0), len(self.p["x"]) - 1)
+        return self.map(self.p["x"][i], self.p["y"][i])
+
+    def at(self, f):
+        x, y = self.top(f)
+        if self.beside:
+            x += self.side * (self.head * .65 + self.GAP + self.w / 2)
+            y += self.h / 2 + self.head * .2
+        else:
+            y -= self.GAP + self.h / 2
+        w, h = self.w / 2 + self.EDGE, self.h / 2 + self.EDGE
+        return min(max(x, w), self.size[0] - w), min(max(y, h), self.size[1] - h)
+
+    def frames_left(self):
+        return int((self.p["first"] + len(self.p["x"]) - self.start) / self.rate)
+
+
+def write(line, seconds, fps, out, size=(1920, 1080), follow=None):
     """PNG sequence with alpha, the line in the middle of the picture.
 
     SPARE seconds longer than asked. Equal pictures are saved once and linked.
     """
     out.mkdir(parents=True, exist_ok=True)
     count = max(round((seconds + SPARE) * fps), 1)
-    first, same = {}, []       # picture -> its first frame; (frame, first frame)
+    if follow:                 # nothing to follow after the end of the shot
+        count = max(min(count, follow.frames_left()), round(seconds * fps), 1)
+    first, same, spot = {}, [], {}      # picture -> its first frame; (frame, first frame)
     for f in range(count):
         pic = line.draw(int(f / fps * 50 + 1e-6))
-        k = first.setdefault(pic.tobytes(), f)
+        spot[f] = tuple(map(round, follow.at(f))) if follow else (size[0] / 2, size[1] / 2)
+        k = first.setdefault((pic.tobytes(), spot[f]), f)
         if k != f:
             same.append((f, k))
     name = lambda f: out / f"chat_{f:04d}.png"
 
     def save(f):
         canvas = np.zeros((size[1], size[0], 4), np.uint8)
-        paste(canvas, line.draw(int(f / fps * 50 + 1e-6)), size[0] / 2, size[1] / 2)
+        paste(canvas, line.draw(int(f / fps * 50 + 1e-6)), *spot[f])
         ok, data = cv2.imencode(".png", canvas, [cv2.IMWRITE_PNG_COMPRESSION, 1])
         name(f).write_bytes(data.tobytes())
 
@@ -229,6 +277,10 @@ if __name__ == "__main__":
     ap.add_argument("--fps", type=float, default=50)
     ap.add_argument("--size", type=int, nargs=2, default=(1920, 1080))
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--heads", type=Path, help="heads/shot_N.json: the text follows --person")
+    ap.add_argument("--person")
+    ap.add_argument("--start", type=float, default=0, help="frame of the film where the line begins")
+    ap.add_argument("--view", type=float, nargs=3, default=(1, 0, 0), help="zoom, pan, tilt of the clip")
     ap.add_argument("--demo", action="store_true")
     a = ap.parse_args()
     if a.demo:
@@ -239,4 +291,8 @@ if __name__ == "__main__":
             ap.error("give --text or --textfile, and --out")
         if not 0 < a.seconds <= 60:
             ap.error("--seconds must be more than 0 and at most 60")
-        print(write(Line(text, a.color, a.motion, a.seconds), a.seconds, a.fps, a.out, a.size))
+        line, follow = Line(text, a.color, a.motion, a.seconds), None
+        if a.heads:
+            follow = Follow(json.loads(a.heads.read_text(encoding="utf-8")), a.person, a.start, line,
+                            a.fps, round(a.seconds * a.fps), a.size, *a.view)
+        print(write(line, a.seconds, a.fps, a.out, a.size, follow))

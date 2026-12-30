@@ -1,0 +1,35 @@
+shot_1.mp4	shot_1.json	White shirt	0	198
+horadric_3.mp4	shot_3.json	White shirt	0	556
+horadric_3.mp4	shot_3.json	Straw hat villager	16	114
+horadric_3.mp4	shot_3.json	Hobo Pat	0	556
+shot_5.mp4	shot_5.json	White shirt	0	191
+shot_7.mp4	shot_7.json	White shirt	0	460
+shot_8.mp4	shot_8.json	White shirt	0	504
+shot_13.mp4	shot_13.json	White shirt	0	450
+shot_13.mp4	shot_13.json	Purple hoodie	0	450
+shot_13.mp4	shot_13.json	Innkeeper Tom	0	450
+shot_13.mp4	shot_13.json	Green dress villager	52	450
+shot_14.mp4	shot_14.json	Purple hoodie	0	267
+shot_14.mp4	shot_14.json	White shirt	0	267
+shot_14.mp4	shot_14.json	Farmer Finn	0	267
+shot_18.mp4	shot_18.json	Purple hoodie	63	238
+shot_18.mp4	shot_18.json	Red hair villager	0	238
+shot_20.mp4	shot_20.json	Purple hoodie	0	945
+shot_20.mp4	shot_20.json	Straw hat villager	0	945
+shot_20.mp4	shot_20.json	Red hair villager	0	576
+shot_20.mp4	shot_20.json	Guard	0	945
+shot_20.mp4	shot_20.json	Hobo Pat	0	945
+shot_22.mp4	shot_22.json	Purple hoodie	0	366
+shot_22.mp4	shot_22.json	White shirt	0	366
+shot_22.mp4	shot_22.json	Guard	0	366
+shot_23.mp4	shot_23.json	Purple hoodie	0	487
+shot_23.mp4	shot_23.json	Guard	0	487
+shot_24.mp4	shot_24.json	White shirt	0	188
+shot_24.mp4	shot_24.json	Guard	166	269
+shot_6.mp4	shot_6.json	White shirt	0	47
+shot_25.mp4	shot_25.json	White shirt	0	1309
+shot_26.mp4	shot_26.json	White shirt	0	823
+shot_boar.mp4	shot_boar.json	Boar	0	399
+shot_wolves.mp4	shot_wolves.json	Wolf right	0	349
+shot_wolves.mp4	shot_wolves.json	Wolf front	0	349
+shot_wolves.mp4	shot_wolves.json	Wolf left	0	349

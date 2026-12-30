@@ -9,6 +9,8 @@ local COLORS = {"yellow", "white", "cyan", "red", "green", "purple", "flash1", "
                 "glow1", "glow2", "glow3", "rainbow"}
 local MOTIONS = {"none", "wave", "wave2", "shake", "scroll", "slide"}
 
+local NOBODY = "nobody (middle)"
+
 local M = {}
 
 local function read(path)
@@ -48,16 +50,65 @@ function M.free_track(timeline, first, last)
   end
 end
 
+-- people whose head paths we know: film name -> list of {name, heads, first, last}
+function M.index()
+  local films = {}
+  for line in (read(ROOT .. "heads/index.txt") or ""):gmatch("[^\r\n]+") do
+    local film, heads, name, first, last = line:match("^([^\t]+)\t([^\t]+)\t([^\t]+)\t(%d+)\t(%d+)$")
+    if film then
+      films[film] = films[film] or {}
+      table.insert(films[film], {name = name, heads = heads, first = tonumber(first), last = tonumber(last)})
+    end
+  end
+  return films
+end
+
+-- the topmost of our shots under the playhead: its people, the frame of the
+-- film there (they run at 50 fps) and the clip's own zoom, pan and tilt
+function M.shot_at(timeline, at, fps)
+  local films = M.index()
+  for t = timeline:GetTrackCount("video"), 1, -1 do
+    for _, item in ipairs(timeline:GetItemListInTrack("video", t) or {}) do
+      if item:GetStart() <= at and at < item:GetEnd() then
+        local media = item:GetMediaPoolItem()
+        local path = media and media:GetClipProperty("File Path") or ""
+        local people = type(path) == "string" and films[path:match("[^/\\]+$") or ""]
+        if people then
+          local function own(key, otherwise) return tonumber(item:GetProperty(key)) or otherwise end
+          return {people = people, frame = (item:GetLeftOffset() + at - item:GetStart()) * 50 / fps,
+                  view = {own("ZoomX", 1), own("Pan", 0), own("Tilt", 0)}}
+        end
+      end
+    end
+  end
+end
+
+-- names for the Follow list at the playhead
+function M.who(resolve)
+  local names = {NOBODY}
+  local project = resolve:GetProjectManager():GetCurrentProject()
+  local timeline = project and project:GetCurrentTimeline()
+  local fps = timeline and tonumber(timeline:GetSetting("timelineFrameRate"))
+  local at = fps and M.frame_of(timeline:GetCurrentTimecode() or "", fps)
+  local shot = at and M.shot_at(timeline, at, fps)
+  for _, p in ipairs(shot and shot.people or {}) do
+    if p.first <= shot.frame and shot.frame <= p.last then names[#names + 1] = p.name end
+  end
+  return names
+end
+
 -- draws the line; gives folder and number of pictures, or nil and the reason
-function M.draw(text, color, motion, seconds, fps, w, h)
+function M.draw(text, color, motion, seconds, fps, w, h, follow)
   local dir = ROOT .. "clips/" .. os.date("%Y%m%d_%H%M%S") .. "_" .. math.random(1000, 9999)
   local note, log = dir .. ".txt", dir .. ".log"
   local f, why = io.open(note, "wb")
   if not f then return nil, "cannot write " .. tostring(why) end
   f:write(text); f:close()
   -- only our own words and numbers go on the command line, never the text
-  os.execute(string.format('""%s" "%schat_text.py" --textfile "%s" --color %s --motion %s --seconds %g --fps %g --size %d %d --out "%s" > "%s" 2>&1"',
-    PYTHON, ROOT, note, color, motion, seconds, fps, w, h, dir, log))
+  local extra = follow and string.format('--heads "%sheads/%s" --person "%s" --start %g --view %g %g %g',
+    ROOT, follow.heads, follow.name, follow.frame, unpack(follow.view)) or ""
+  os.execute(string.format('""%s" "%schat_text.py" --textfile "%s" --color %s --motion %s --seconds %g --fps %g --size %d %d %s --out "%s" > "%s" 2>&1"',
+    PYTHON, ROOT, note, color, motion, seconds, fps, w, h, extra, dir, log))
   local count = tonumber(read(dir .. "/count.txt") or "")
   if not count then return nil, "drawing failed, see " .. log end
   os.remove(log)
@@ -72,7 +123,7 @@ function M.reading_time(text)
 end
 
 -- seconds 0 = by the length of the text
-function M.add(resolve, text, color, motion, seconds)
+function M.add(resolve, text, color, motion, seconds, person)
   if not text:match("%S") then return false, "Type a line first." end
   if not seconds or seconds < 0 or seconds > 60 then return false, "Seconds: 0 to 60." end
   if seconds == 0 then seconds = M.reading_time(text) end
@@ -85,7 +136,19 @@ function M.add(resolve, text, color, motion, seconds)
   local at = M.frame_of(timeline:GetCurrentTimecode() or "", fps or 0)
   if not (fps and w and h and at) then return false, "Cannot read the playhead. Go to the Edit page." end
 
-  local dir, count = M.draw(text, color, motion, seconds, fps, w, h)
+  local follow
+  if person and person ~= NOBODY then
+    local shot = M.shot_at(timeline, at, fps)
+    if not shot then return false, "No shot of ours under the playhead. A Fusion clip hides it: put the plain shot there." end
+    for _, p in ipairs(shot.people) do
+      if p.name == person and p.first <= shot.frame and shot.frame <= p.last then
+        follow = {heads = p.heads, name = p.name, frame = shot.frame, view = shot.view}
+      end
+    end
+    if not follow then return false, person .. " is not in the picture here. Press Who is here?" end
+  end
+
+  local dir, count = M.draw(text, color, motion, seconds, fps, w, h, follow)
   if not dir then return false, count end
   local pool = project:GetMediaPool()
   local clips = pool:ImportMedia({{FilePath = dir .. "/chat_%04d.png", StartIndex = 0, EndIndex = count - 1}})
@@ -98,15 +161,17 @@ function M.add(resolve, text, color, motion, seconds)
   local items = pool:AppendToTimeline({{mediaPoolItem = clip, startFrame = 0, endFrame = shown - 1,
                                         mediaType = 1, trackIndex = track, recordFrame = at}})
   if not (items and items[1]) then return false, "The clip is in the media pool, but not on the timeline." end
-  return true, string.format("Added on V%d, %g s. Drag its end to show it up to 20 s longer.", track, seconds)
+  return true, string.format("Added on V%d, %g s. Drag its end to show it longer.", track, seconds)
 end
 
 function M.open(resolve, fu, bmd)
   local ui = fu.UIManager
   local disp = bmd.UIDispatcher(ui)
-  local win = disp:AddWindow({ID = "ChatText", WindowTitle = "Chat Text", Geometry = {200, 200, 440, 210},
+  local win = disp:AddWindow({ID = "ChatText", WindowTitle = "Chat Text", Geometry = {200, 200, 460, 260},
     ui:VGroup{
       ui:LineEdit{ID = "Text", PlaceholderText = "Type a line, or wave:red:Hello"},
+      ui:HGroup{ui:Label{Text = "Follow"}, ui:ComboBox{ID = "Who"},
+                ui:Button{ID = "Look", Text = "Who is here?"}},
       ui:HGroup{ui:Label{Text = "Colour"}, ui:ComboBox{ID = "Color"},
                 ui:Label{Text = "Motion"}, ui:ComboBox{ID = "Motion"}},
       ui:HGroup{ui:Label{Text = "Seconds (0 = auto)"},
@@ -117,9 +182,22 @@ function M.open(resolve, fu, bmd)
   local it = win:GetItems()
   for _, c in ipairs(COLORS) do it.Color:AddItem(c) end
   for _, m in ipairs(MOTIONS) do it.Motion:AddItem(m) end
+  local function look()
+    local before = it.Who.CurrentText
+    local ran, names = pcall(M.who, resolve)
+    if not ran then it.Status.Text = "Error: " .. tostring(names); names = {NOBODY} end
+    it.Who:Clear()
+    for i, name in ipairs(names) do
+      it.Who:AddItem(name)
+      if name == before then it.Who.CurrentIndex = i - 1 end
+    end
+    if ran then it.Status.Text = #names > 1 and (#names - 1) .. " to follow here." or "Nobody to follow at the playhead." end
+  end
+  look()
+  win.On.Look.Clicked = look
   local function go()
     it.Status.Text = "Drawing..."
-    local ran, ok, say = pcall(M.add, resolve, it.Text.Text, it.Color.CurrentText, it.Motion.CurrentText, it.Seconds.Value)
+    local ran, ok, say = pcall(M.add, resolve, it.Text.Text, it.Color.CurrentText, it.Motion.CurrentText, it.Seconds.Value, it.Who.CurrentText)
     it.Status.Text = ran and say or ("Error: " .. tostring(ok))
     if ran and ok then it.Text.Text = "" end
   end

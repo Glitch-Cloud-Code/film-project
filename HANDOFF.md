@@ -160,8 +160,11 @@ The rest of post is the user's job.
 - The user chose look D, floating chat text with the old-school colours and
   motions. post/chat/ draws the lines and adds a panel to Resolve
   (Workspace > Scripts > Chat Text, installed). Lines have 20 spare seconds to drag
-  out. The user tracks text to heads by hand in Fusion (steps in post/README.md).
-  Possible next: do that tracking by script.
+  out. Fusion's tracker was too unreliable for the user, so the panel has a Follow
+  choice: text goes over a head by itself, from paths in post/chat/heads/
+  (17 shots, actors and villagers).
+- Open: Follow is not confirmed in the real Resolve. A shot that is rendered
+  again with another camera or move needs its paths worked out again.
 
 ### World (world/) — MCP-built, village layout is current
 

@@ -16,9 +16,8 @@ timeline. It changes nothing. It needs:
 In Resolve, on the Edit page: Workspace > Scripts > **Chat Text**. Put the
 playhead where the line starts, type it, choose colour, motion and seconds, press
 Add. The line lands on a video track called "Chat" ("Chat 2" and so on if that
-is taken), in the middle of the picture. Move it above the head with the
-clip's Position in the Inspector, or let it follow the head (below). To change a
-line, delete the clip and add a new one.
+is taken), in the middle of the picture, or over a head if you choose somebody at Follow.
+To change a line, delete the clip and add a new one.
 
 - Length: Seconds 0 picks the time from the length of the text (2 s plus 1 s
   for 14 letters, at least 3 s). Every line has 20 spare seconds: drag the
@@ -34,18 +33,35 @@ line, delete the clip and add a new one.
 
 ### Text that follows a head
 
-Names from the Resolve 18.6 manual. Not tried on our shots yet.
+No tracker needed: the head positions of all 17 finished shots are worked out
+beforehand and lie in `chat/heads/`.
 
-1. Edit page: put the text above its shot, set its length, leave its Position at 0.
-2. Select shot and text, right-click, New Fusion Clip. Open the Fusion page.
-3. Select MediaIn1 (the shot), add a Tracker from it as a side branch (its output stays free).
-4. Put the small box on something with contrast on the head (hairline, ear, beard).
-   Adaptive Mode: Best Match. Press Track from First Frame.
-5. Select the Merge. Right-click Center > Connect To > Tracker1 > Offset Position.
-6. In the Tracker, raise Y Offset 1 until the text is above the head.
+1. Playhead on the shot, where the line should start. Press **Who is here?**
+2. Choose the person at **Follow**, type the line, press Add. Leave the clip's
+   Position at 0: the movement is already in the pictures.
 
-If the box slips: go to the last good frame, Path Center > Track Center (Append),
-move the box to a new spot, track forward from the current frame.
+- The panel knows a shot by its file name (`shot_13.mp4`, `horadric_3.mp4`). It
+  takes trims and the clip's Zoom and Position into account as they are at
+  that moment, but not keyframed zooms, speed changes, rotation or crops.
+- After you trim, move or zoom the shot, delete the line and add it again.
+- A Fusion clip or compound clip hides the shot: put the plain shot there.
+- With no room above the head the text goes beside it. The text can be dragged
+  out up to 20 s, but not past the point where the person or the shot ends.
+- White shirt and Purple hoodie are the actors. Villagers and animals too small
+  or hidden are left out. In shot 20 the villagers are followed behind the
+  actor and out of the picture as well.
+- Following is checked against the stand-in timeline and on the footage, not
+  yet in the real Resolve.
+
+By hand, for other footage: put text and shot in a New Fusion Clip, add a Tracker as
+a side branch of MediaIn1, track, then connect the Merge's Center to Tracker1 >
+Offset Position. It slips easily when the head is covered.
+
+To work the paths out again (after a new render of a shot): `chat/matte_tops.py`
+reads the mattes, `chat/actor_heads.py` picks the actors (with marks read by
+eye), `chat/npc_heads.py` reads the villagers from the shot's .blend in Blender
+without saving it, `chat/merge_heads.py` writes `heads/`. Each file says how to
+call it.
 
 Files in `post/chat/`: `chat_text.py` draws the pictures (`--demo` makes `demo.mp4`
 with all effects), `panel.lua` is the window, `Chat Text.lua` the menu entry,
@@ -57,6 +73,3 @@ so do not delete lines that are in use.
 
 `python post/bubbles/concepts.py` draws the five looks the user chose from
 into `post/bubbles/concepts/` (gitignored, it shows the actors).
-
-Shots 13 and 14 have heads close to the top edge: there the text has to go
-beside the head, or may cover an NPC's hat.
