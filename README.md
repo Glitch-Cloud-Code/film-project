@@ -6,7 +6,8 @@ The solver recovers camera poses in 3D. The Blender world reproduces the
 scene, and the keyed footage composites into it.
 
 Post-production (keying, compositing) is the user's job with CorridorKey
-2.0. This repo holds the custom software only.
+2.0, except the message bubbles for DaVinci Resolve (`post/`). This repo holds
+the custom software only.
 
 ## Layout
 
@@ -27,6 +28,8 @@ Post-production (keying, compositing) is the user's job with CorridorKey
 - `world/` — Blender-built game world. Scene work happens through the
   BlenderMCP bridge against the live session; the old scene-build
   scripts were removed 2026-12-27 (git history keeps them).
+- `post/` — link to DaVinci Resolve and message bubble concepts. Guide:
+  `post/README.md`.
 - `greensolve/plate_test/` — real green-screen clip into the village with
   tape crosses instead of AprilTags; see its README.md.
 - `greensolve/tests/` — fast pytest unit tests plus slow scenario demos.

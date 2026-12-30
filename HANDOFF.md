@@ -11,7 +11,8 @@ movement is captured with printed AprilTag markers, solved into
 game-world camera motion, and the world is built in Blender. Keying and
 post-production are the user's job with CorridorKey 2.0 inside Blender.
 The assistant writes all custom software. Scope: world plus camera
-solver. Post is the user's job.
+solver, and since 2026-12-30 help with message bubbles in DaVinci Resolve.
+The rest of post is the user's job.
 
 ## Workflow rules (mandatory)
 
@@ -148,6 +149,16 @@ solver. Post is the user's job.
   load and on render.
 - plates come down to 1920 wide in step 1 (delivery size), so the 4K solve
   decision above holds for the AprilTag backup only.
+
+### Post (post/) — started 2026-12-30
+
+- The user cuts in DaVinci Resolve Studio 18.6.5 and wants a quick way to put
+  message bubbles above actors and NPCs. Guide: post/README.md.
+- post/resolve_link.py reads the open project (Python 3.10 only). Not tested
+  against a project yet: external scripting was off in Resolve's preferences,
+  the user has to set it to Local.
+- post/bubbles/concepts.py draws five bubble looks on our own shots. The user
+  still has to choose one; then build the bubble maker in Resolve.
 
 ### World (world/) — MCP-built, village layout is current
 

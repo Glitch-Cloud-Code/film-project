@@ -36,6 +36,7 @@ trust. These rules are mandatory for every session and every commit.
 | greensolve/shot_batch/README.md | Our clips prepared one by one for placing in the village: steps, clean-up, final render, lessons | the scripts or the list of used clips change |
 | greensolve/MARKERS.md | Marker printing and placement | marker conventions change |
 | greensolve/data/README.md | Run folder layout | run layout changes |
+| post/README.md | Link to DaVinci Resolve, message bubbles | the link, the bubble look or the scripts change |
 | PLAN.md, RESEARCH.md | Historical session notes | never; history only |
 
 ## Rules
